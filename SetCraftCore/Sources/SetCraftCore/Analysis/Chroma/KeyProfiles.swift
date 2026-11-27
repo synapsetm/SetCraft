@@ -31,7 +31,41 @@ public struct KeyProfiles: Sendable, Hashable, Codable {
         minor: [5.0, 2.0, 3.5, 4.5, 2.0, 4.0, 2.0, 4.5, 3.5, 2.0, 1.5, 4.0]
     )
 
-    public static let builtIn: [KeyProfiles] = [.krumhansl, .temperley]
+    // Faraldo, Á. (2017): *Tonality Estimation in Electronic Dance Music*, PhD,
+    // Universitat Pompeu Fabra. Werte aus den Abbildungen der Dissertation
+    // (dort als Zahlen abgedruckt), nicht aus Essentia.
+
+    /// EDMA – Median-Profile aus ~925 EDM-Tracks (KeyFinder-Datensatz u. a.), Abb. 6.5 oben.
+    public static let edma = KeyProfiles(
+        name: "edma",
+        major: [1.00, 0.29, 0.50, 0.40, 0.60, 0.56, 0.32, 0.80, 0.32, 0.45, 0.42, 0.39],
+        minor: [1.00, 0.31, 0.44, 0.58, 0.33, 0.49, 0.29, 0.78, 0.43, 0.29, 0.53, 0.32]
+    )
+
+    /// EDMM – EDMA mit manuell angepasstem Moll und flachem Dur, Abb. 6.5 unten.
+    /// Das flache Dur drängt fast alles nach Moll.
+    public static let edmm = KeyProfiles(
+        name: "edmm",
+        major: [Double](repeating: 1.00, count: 12),
+        minor: [1.00, 0.23, 0.44, 0.70, 0.33, 0.49, 0.29, 0.78, 0.43, 0.29, 0.53, 0.32]
+    )
+
+    /// BRAW – Median-Profile aus 600 Tracks (je halb Dur/Moll) des Beatport-Datensatzes
+    /// (= GiantSteps MTG Key, unser Train-Set), Abb. 6.12 oben.
+    public static let braw = KeyProfiles(
+        name: "braw",
+        major: [1.00, 0.16, 0.42, 0.16, 0.53, 0.37, 0.16, 0.77, 0.17, 0.38, 0.21, 0.30],
+        minor: [1.00, 0.23, 0.36, 0.39, 0.29, 0.38, 0.20, 0.74, 0.27, 0.22, 0.42, 0.23]
+    )
+
+    /// BGATE – BRAW mit auf 0 gesetzten nicht-diatonischen Stufen, Abb. 6.12 unten.
+    public static let bgate = KeyProfiles(
+        name: "bgate",
+        major: [1.00, 0.00, 0.42, 0.00, 0.53, 0.37, 0.00, 0.77, 0.00, 0.38, 0.21, 0.30],
+        minor: [1.00, 0.00, 0.36, 0.39, 0.00, 0.38, 0.00, 0.74, 0.27, 0.00, 0.42, 0.23]
+    )
+
+    public static let builtIn: [KeyProfiles] = [.krumhansl, .temperley, .edma, .edmm, .braw, .bgate]
 
     /// Profil für `mode` mit Tonika `tonic`: Wert an Tonklasse i = Grundprofil[(i − tonic) mod 12].
     func rotated(_ mode: CamelotKey.Mode, tonic: Int) -> [Double] {
