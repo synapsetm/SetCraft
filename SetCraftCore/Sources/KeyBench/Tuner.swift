@@ -8,14 +8,18 @@ import SetCraftCore
 ///
 /// 1. **Raster:** alle eingebauten Profile × Kosinus/Korrelation × einige
 ///    Oktav-Gewichtungen. Hier wird nichts angepasst, nur ausgewählt.
-/// 2. **Koordinatensuche** ab dem besten Rasterpunkt über die 22 Profilwerte
-///    (Tonika fest) und die Oktav-Gewichte (eine Referenz-Oktave fest bei 1).
-///    Kosinus und Korrelation sind skalierungs-invariant, die festen Werte
-///    nehmen also keine Freiheit weg.
-/// 3. **Kreuzvalidierung:** dieselbe Suche pro Fold auf den übrigen Folds,
-///    bewertet auf dem zurückgehaltenen Fold. Schätzt, wie viel des Gewinns
-///    über die Trainingsdaten hinaus trägt.
-/// 4. **Endgültige Suche** auf dem ganzen Train-Set.
+/// 2. **Koordinatensuche** ab dem besten Rasterpunkt, in drei Suchräumen:
+///    nur Oktav-Gewichte (eine Referenz-Oktave fest bei 1), nur die 22
+///    Profilwerte (Tonika fest) oder beides – je mit groben und feinen
+///    Schritten. Kosinus und Korrelation sind skalierungs-invariant, die festen
+///    Werte nehmen also keine Freiheit weg.
+/// 3. **Modellauswahl per Kreuzvalidierung:** jede Variante sucht pro Fold auf
+///    den übrigen Folds und wird auf dem zurückgehaltenen bewertet. Gewählt
+///    wird nach der 1-SE-Regel (Hastie/Tibshirani/Friedman, *The Elements of
+///    Statistical Learning*, §7.10) die einfachste Variante, die höchstens einen
+///    Standardfehler unter der besten liegt. Bringt sie keinen Gewinn, bleibt
+///    der Startpunkt.
+/// 4. **Endgültige Suche** mit der gewählten Variante auf dem ganzen Train-Set.
 struct Tuner: Sendable {
 
     struct Sample: Sendable {
@@ -37,6 +41,37 @@ struct Tuner: Sendable {
         case weight(Int)
     }
 
+    enum SearchSpace: String, CaseIterable, Sendable {
+        case weights = "nur Oktav-Gewichte"
+        case profiles = "nur Profilwerte"
+        case both = "Profile + Oktav-Gewichte"
+    }
+
+    /// Suchraum plus Schrittfolge. Reihenfolge in `variants` = von einfach zu komplex.
+    struct Variant: Sendable {
+        let space: SearchSpace
+        let steps: [Double]
+        var label: String { "\(space.rawValue), Schritte bis \(steps.last.map { String(format: "%g", $0) } ?? "–")" }
+    }
+
+    struct VariantResult: Sendable {
+        let variant: Variant
+        let folds: [FoldResult]
+        let cvStart: Double
+        let cvTuned: Double
+        var gain: Double { cvTuned - cvStart }
+
+        /// Standardfehler des mittleren Gewinns über die Folds (gepaart gegen den
+        /// Start, damit unterschiedlich schwere Folds sich herauskürzen).
+        var gainSE: Double {
+            let d = folds.map { $0.tunedScore - $0.startScore }
+            guard d.count > 1 else { return 0 }
+            let m = d.reduce(0, +) / Double(d.count)
+            let v = d.reduce(0) { $0 + ($1 - m) * ($1 - m) } / Double(d.count - 1)
+            return (v / Double(d.count)).squareRoot()
+        }
+    }
+
     struct FoldResult: Sendable {
         let fold: Int
         let validationCount: Int
@@ -51,7 +86,9 @@ struct Tuner: Sendable {
     /// Diese Oktave bleibt bei Gewicht 1 (C4–B4 bei 6 Oktaven ab C1).
     let referenceOctave: Int
 
-    static let steps: [Double] = [0.1, 0.05, 0.025, 0.0125]
+    static let variants: [Variant] = SearchSpace.allCases.flatMap { space in
+        [Variant(space: space, steps: [0.1, 0.05]), Variant(space: space, steps: [0.1, 0.05, 0.025, 0.0125])]
+    }
     static let maxPassesPerStep = 8
 
     init(tracks: [Reference.Track], chroma: [String: ChromaEntry], base: ChromaKeyConfig, folds: Int) {
@@ -177,14 +214,23 @@ struct Tuner: Sendable {
         return n
     }
 
-    func search(from start: Candidate, on indices: [Int]) -> Candidate {
+    func coordinates(_ space: SearchSpace) -> [Coordinate] {
+        let profile: [Coordinate] = (1..<12).map { .major($0) } + (1..<12).map { .minor($0) }
+        let weights: [Coordinate] = (0..<base.octaves).filter { $0 != referenceOctave }.map { .weight($0) }
+        switch space {
+        case .weights: return weights
+        case .profiles: return profile
+        case .both: return profile + weights
+        }
+    }
+
+    func search(from start: Candidate, on indices: [Int], variant: Variant) -> Candidate {
         var current = normalized(start)
         current.label = "getunt ab \(start.label)"
         current.profiles.name = "tuned"
         var currentPoints = points(current, indices)
-        let coords: [Coordinate] = (1..<12).map { .major($0) } + (1..<12).map { .minor($0) }
-            + (0..<base.octaves).filter { $0 != referenceOctave }.map { .weight($0) }
-        for step in Self.steps {
+        let coords = coordinates(variant.space)
+        for step in variant.steps {
             for _ in 0..<Self.maxPassesPerStep {
                 var improved = false
                 for coord in coords {
@@ -206,13 +252,13 @@ struct Tuner: Sendable {
         return current
     }
 
-    func crossValidate(from start: Candidate) async -> [FoldResult] {
+    func crossValidate(from start: Candidate, variant: Variant) async -> [FoldResult] {
         await withTaskGroup(of: FoldResult.self) { group in
             for f in 0..<folds {
                 group.addTask {
                     let train = samples.indices.filter { samples[$0].fold != f }
                     let validation = samples.indices.filter { samples[$0].fold == f }
-                    let tuned = search(from: start, on: train)
+                    let tuned = search(from: start, on: train, variant: variant)
                     return FoldResult(fold: f, validationCount: validation.count,
                                       startScore: score(start, validation),
                                       tunedScore: score(tuned, validation),
@@ -261,21 +307,35 @@ struct Tuner: Sendable {
             print("Warnung: Normierung verändert das Ergebnis – Invarianz verletzt?")
         }
 
-        // 2.–4. Kreuzvalidierung und endgültige Suche parallel
+        // 2./3. Modellauswahl per Kreuzvalidierung
         let t1 = Date()
-        async let finalCandidate = search(from: start, on: all)
-        let cv = await crossValidate(from: start)
-        let tuned = Self.rounded(await finalCandidate)
-        print("\nKoordinatensuche: \(String(format: "%.1f", Date().timeIntervalSince(t1))) s")
-
-        let cvStart = Self.weightedMean(cv.map { ($0.startScore, $0.validationCount) })
-        let cvTuned = Self.weightedMean(cv.map { ($0.tunedScore, $0.validationCount) })
-        print("Kreuzvalidierung (zurückgehaltener Fold):")
-        for r in cv {
-            print(String(format: "  Fold %d (n = %d): Start %.2f → getunt %.2f (%+.2f), In-Sample %.2f",
-                         r.fold, r.validationCount, r.startScore, r.tunedScore, r.tunedScore - r.startScore, r.tunedTrainScore))
+        var results: [VariantResult] = []
+        for v in Self.variants {
+            let cv = await crossValidate(from: start, variant: v)
+            results.append(VariantResult(variant: v, folds: cv,
+                                         cvStart: Self.weightedMean(cv.map { ($0.startScore, $0.validationCount) }),
+                                         cvTuned: Self.weightedMean(cv.map { ($0.tunedScore, $0.validationCount) })))
         }
-        print(String(format: "  Mittel: Start %.2f → getunt %.2f (%+.2f)", cvStart, cvTuned, cvTuned - cvStart))
+        print("\nKreuzvalidierung je Variante (\(String(format: "%.1f", Date().timeIntervalSince(t1))) s, zurückgehaltener Fold):")
+        for r in results {
+            let deltas = r.folds.map { String(format: "%+.1f", $0.tunedScore - $0.startScore) }.joined(separator: " ")
+            print("  " + r.variant.label.padding(toLength: 48, withPad: " ", startingAt: 0)
+                  + String(format: " %.2f → %.2f (%+.2f)  Folds: ", r.cvStart, r.cvTuned, r.gain) + deltas)
+        }
+        // 1-SE-Regel: einfachste Variante innerhalb eines Standardfehlers der besten.
+        var best = results[0]
+        for r in results.dropFirst() where r.cvTuned > best.cvTuned + 1e-9 { best = r }
+        let threshold = best.cvTuned - best.gainSE
+        let chosen = results.first { $0.cvTuned >= threshold - 1e-9 } ?? best
+        print(String(format: "Beste: %@ (%.2f, Standardfehler %.2f) → gewählt nach 1-SE-Regel: %@",
+                     best.variant.label, best.cvTuned, best.gainSE, chosen.variant.label))
+
+        // 4. Endgültige Suche mit der gewählten Variante – ohne Gewinn bleibt der Start.
+        let keepStart = chosen.gain <= 0
+        if keepStart { print("Kein Gewinn in der Kreuzvalidierung – der Startpunkt bleibt.") }
+        let tuned = keepStart ? normalized(start) : Self.rounded(search(from: start, on: all, variant: chosen.variant))
+        let cvStart = chosen.cvStart
+        let cvTuned = chosen.cvTuned
 
         let startMirex = mirex(start, all)
         let tunedMirex = mirex(tuned, all)
@@ -292,6 +352,7 @@ struct Tuner: Sendable {
         if let label = o.label { name += "-\(label)" }
 
         let result = TuningResult(spectralID: base.spectralID, qStretch: base.qStretch, start: start.label,
+                                  variant: chosen.variant.label,
                                   similarity: tuned.similarity.rawValue, octaveWeights: tuned.weights,
                                   major: tuned.profiles.major, minor: tuned.profiles.minor,
                                   trainStart: startMirex.score, trainTuned: tunedMirex.score,
@@ -302,7 +363,7 @@ struct Tuner: Sendable {
         try enc.encode(result).write(to: jsonURL, options: .atomic)
 
         let mdURL = dir.appending(path: "\(name).md")
-        try markdown(date: date, grid: grid, start: start, cv: cv, cvStart: cvStart, cvTuned: cvTuned,
+        try markdown(date: date, grid: grid, start: start, results: results, best: best, chosen: chosen,
                      startMirex: startMirex, tuned: tuned, tunedMirex: tunedMirex)
             .write(to: mdURL, atomically: true, encoding: .utf8)
         print("→ \(mdURL.path(percentEncoded: false))\n→ \(jsonURL.path(percentEncoded: false))")
@@ -317,6 +378,7 @@ struct Tuner: Sendable {
         let spectralID: String
         let qStretch: Double
         let start: String
+        let variant: String
         let similarity: String
         let octaveWeights: [Double]
         let major: [Double]
@@ -329,8 +391,8 @@ struct Tuner: Sendable {
 
     // MARK: - Bericht
 
-    private func markdown(date: String, grid: [(Candidate, Double)], start: Candidate, cv: [FoldResult],
-                          cvStart: Double, cvTuned: Double, startMirex: MIREXScore,
+    private func markdown(date: String, grid: [(Candidate, Double)], start: Candidate, results: [VariantResult],
+                          best: VariantResult, chosen: VariantResult, startMirex: MIREXScore,
                           tuned: Candidate, tunedMirex: MIREXScore) -> String {
         func f(_ v: Double) -> String { String(format: "%.1f", v) }
         func list(_ v: [Double]) -> String { v.map { String(format: "%.3f", $0) }.joined(separator: ", ") }
@@ -360,20 +422,40 @@ struct Tuner: Sendable {
 
         md += """
 
-        ## 2. Kreuzvalidierung der Koordinatensuche
+        ## 2. Modellauswahl per Kreuzvalidierung
 
-        Start: **\(start.label)**. Pro Fold wird auf den übrigen \(folds - 1) Folds gesucht und auf dem
-        zurückgehaltenen bewertet. Der Startpunkt selbst ist auf dem ganzen Train-Set ausgewählt (Auswahl
-        unter \(grid.count) festen Varianten, kaum Überanpassung).
+        Start: **\(start.label)**. Jede Variante sucht pro Fold auf den übrigen \(folds - 1) Folds und wird
+        auf dem zurückgehaltenen bewertet. Der Startpunkt selbst ist auf dem ganzen Train-Set ausgewählt
+        (Auswahl unter \(grid.count) festen Varianten, kaum Überanpassung).
+
+        | Variante | Parameter | Start | getunt | Δ | Δ je Fold |
+        |---|---:|---:|---:|---:|---|
+
+        """
+        for r in results {
+            let deltas = r.folds.map { String(format: "%+.1f", $0.tunedScore - $0.startScore) }.joined(separator: " / ")
+            var mark = ""
+            if r.variant.label == best.variant.label { mark += " (beste)" }
+            if r.variant.label == chosen.variant.label { mark += " **← gewählt**" }
+            md += "| \(r.variant.label)\(mark) | \(coordinates(r.variant.space).count) | \(f(r.cvStart)) | \(f(r.cvTuned)) | \(String(format: "%+.1f", r.gain)) | \(deltas) |\n"
+        }
+        md += """
+
+        Auswahl nach der 1-SE-Regel (Hastie/Tibshirani/Friedman, *The Elements of Statistical Learning*,
+        §7.10): die einfachste Variante, deren Score höchstens einen Standardfehler unter der besten liegt.
+        Standardfehler des Gewinns der besten Variante: \(String(format: "%.2f", best.gainSE)) Punkte, Schwelle
+        \(f(best.cvTuned - best.gainSE)). Reihenfolge der Tabelle = von einfach zu komplex.
+
+        Gewählte Variante je Fold:
 
         | Fold | n | Start | getunt | Δ | getunt (In-Sample) |
         |---:|---:|---:|---:|---:|---:|
 
         """
-        for r in cv {
+        for r in chosen.folds {
             md += "| \(r.fold) | \(r.validationCount) | \(f(r.startScore)) | \(f(r.tunedScore)) | \(String(format: "%+.1f", r.tunedScore - r.startScore)) | \(f(r.tunedTrainScore)) |\n"
         }
-        md += "| **Mittel** | \(cv.reduce(0) { $0 + $1.validationCount }) | **\(f(cvStart))** | **\(f(cvTuned))** | **\(String(format: "%+.1f", cvTuned - cvStart))** | |\n"
+        md += "| **Mittel** | \(chosen.folds.reduce(0) { $0 + $1.validationCount }) | **\(f(chosen.cvStart))** | **\(f(chosen.cvTuned))** | **\(String(format: "%+.1f", chosen.gain))** | |\n"
 
         md += """
 
