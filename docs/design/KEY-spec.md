@@ -260,6 +260,8 @@ Eigenes Kommandozeilen-Target oder Test-Target in Swift (kein Python nötig):
    - Stille → `nil`.
 4. **Erste Messung** mit Defaults (3.7) und Krumhansl/Temperley/Faraldo-Profilen.
 5. **Tuning auf Train:** Profile, p (0.6–1.2), Frequenzbereich (5–6 Oktaven), Gewichtung Bass.
+   Erledigt 2026-11-27: BRAW + Kosinus + Oktav-Gewichte, siehe
+   `docs/research/key-results/2026-11-27-chroma-schritt5-train.md`.
 6. **Bericht auf Test** + eigene Bibliothek; Entscheid nach §9 (iOS, optional macOS).
 
 **Aufwand (Schätzung):** Pipeline und Tests ca. 1–3 Tage Claude-Code-Arbeit, Harness ½ Tag,
