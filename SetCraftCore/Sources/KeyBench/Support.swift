@@ -20,6 +20,7 @@ struct Options: Sendable {
     var tune = false
     var gridOnly = false
     var folds = 5
+    var byGenre = false
 
     static let usage = """
     KeyBench – MIREX-Messung der Key-Erkennung (docs/design/KEY-spec.md §7)
@@ -45,6 +46,7 @@ struct Options: Sendable {
       --jobs <n>          gleichzeitige Analysen (Default: Anzahl Kerne)
       --limit <n>         nur die ersten n Tracks (Schnelltest)
       --label <text>      Zusatz im Dateinamen des Berichts
+      --by-genre          Score zusätzlich je Beatport-Genre (nur Gruppen ab \(Report.minGenreGroup) Tracks)
       --no-cache          Cache weder lesen noch schreiben
       --no-write          keinen Bericht schreiben, nur Zusammenfassung ausgeben
       --root <pfad>       Repo-Root (Default: wird ab dem Arbeitsordner gesucht)
@@ -102,6 +104,7 @@ struct Options: Sendable {
                 guard let n = Int(try value(arg)), n > 0 else { throw UsageError(message: "--limit braucht eine Zahl > 0") }
                 o.limit = n
             case "--label": o.label = try value(arg)
+            case "--by-genre": o.byGenre = true
             case "--no-cache": o.useCache = false
             case "--no-write": o.write = false
             case "--root": o.root = URL(filePath: try value(arg), directoryHint: .isDirectory)
@@ -138,6 +141,8 @@ struct Reference: Decodable, Sendable {
         let key: String
         let label: String
         let confidence: Int?
+        /// Beatport-Genre, vereinheitlicht (z. B. "drum and bass", "psy trance").
+        let genre: String?
     }
     let version: Int
     let dataRoot: String
@@ -234,6 +239,20 @@ struct Report {
     let analyzer: AnalyzerChoice
     let evaluation: Evaluation
 
+    /// Kleinere Genre-Gruppen werden nicht ausgewiesen: sie wären fast
+    /// Einzelergebnisse (für libKeyFinder ausgeschlossen, KEY-spec.md §1).
+    static let minGenreGroup = 20
+
+    /// Score je Genre, grösste Gruppen zuerst.
+    var genreScores: [(genre: String, score: MIREXScore)] {
+        var groups: [String: MIREXScore] = [:]
+        for r in evaluation.rows { groups[r.track.genre ?? "ohne Genre", default: MIREXScore()].add(r.relation) }
+        return groups
+            .filter { $0.value.total >= Self.minGenreGroup }
+            .map { (genre: $0.key, score: $0.value) }
+            .sorted { a, b in a.score.total != b.score.total ? a.score.total > b.score.total : a.genre < b.genre }
+    }
+
     static let labels: [(KeyRelation, String)] = [
         (.exact, "Exakt"), (.fifth, "Quinte (Dominante)"), (.fourth, "Quarte (Subdominante)"),
         (.relative, "Paralleltonart (relativ)"), (.parallel, "Gleichnamig (parallel)"), (.other, "Falsch"),
@@ -253,6 +272,14 @@ struct Report {
         lines.append("  ohne Ergebnis: \(evaluation.noResult), davon Fehler: \(evaluation.errors)")
         lines.append(String(format: "  Laufzeit pro Track: Median %.2f s, P90 %.2f s (bei %d parallel)",
                             evaluation.secondsPercentile(0.5), evaluation.secondsPercentile(0.9), options.jobs))
+        if options.byGenre {
+            lines.append("Nach Genre (n ≥ \(Self.minGenreGroup)):")
+            for g in genreScores {
+                lines.append("  " + "\(g.genre) (\(g.score.total))".padding(toLength: 28, withPad: " ", startingAt: 0)
+                             + String(format: " MIREX %5.1f  exakt %5.1f %%  inkompatibel %5.1f %%", g.score.score,
+                                      Double(g.score.count(.exact)) / Double(g.score.total) * 100, g.score.incompatiblePercent))
+            }
+        }
         return lines.joined(separator: "\n")
     }
 
@@ -297,6 +324,15 @@ struct Report {
         md += String(format: "\nCamelot-inkompatible Fehler (gleichnamig + falsch): **%.1f %%**\n", s.incompatiblePercent)
         md += String(format: "\nLaufzeit pro Track (inkl. Dekodieren, %d parallel): Median %.2f s, P90 %.2f s.\n",
                      options.jobs, evaluation.secondsPercentile(0.5), evaluation.secondsPercentile(0.9))
+
+        if options.byGenre {
+            md += "\n## Nach Genre (nur Gruppen ab \(Self.minGenreGroup) Tracks)\n\n| Genre | n | MIREX | Exakt | Camelot-inkompatibel |\n|---|---:|---:|---:|---:|\n"
+            for g in genreScores {
+                md += "| \(g.genre) | \(g.score.total) | \(String(format: "%.1f", g.score.score)) | "
+                    + String(format: "%.1f %%", Double(g.score.count(.exact)) / Double(g.score.total) * 100)
+                    + " | \(String(format: "%.1f %%", g.score.incompatiblePercent)) |\n"
+            }
+        }
 
         if analyzer.reportsDetails {
             let misses = evaluation.rows.filter { $0.relation != .exact }

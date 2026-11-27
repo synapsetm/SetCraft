@@ -60,6 +60,19 @@ def parse_key(label):
     return f"{CAMELOT_MAJOR[pc]}B", None
 
 
+def read_genre(path):
+    """Beatport-Genre aus einer GiantSteps-.genre-Datei, vereinheitlicht:
+    'drum-and-bass' und 'drum & bass' → 'drum and bass'. Fehlt die Datei: None."""
+    try:
+        raw = path.read_text().strip().lower()
+    except FileNotFoundError:
+        return None
+    if not raw:
+        return None
+    raw = raw.replace("&", " and ").replace("-", " ").replace("/", " ")
+    return " ".join(raw.split())
+
+
 def read_xlsx_rows(path):
     """Erstes Tabellenblatt als Liste von {Spaltenbuchstabe: Wert}."""
     ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
@@ -112,7 +125,8 @@ def main():
             continue
         reasons["aufgenommen"] += 1
         tracks.append({"id": f"mtg-{tid}", "set": "train", "file": str(audio.relative_to(data)),
-                       "key": key, "label": label.strip(), "confidence": conf})
+                       "key": key, "label": label.strip(), "confidence": conf,
+                       "genre": read_genre(mtg / f"repo/annotations/genre/{tid}.LOFI.genre")})
     report["train"] = reasons
 
     # --- Audio-Auflösung für GiantSteps Key ----------------------------------
@@ -166,7 +180,8 @@ def main():
             continue
         reasons["aufgenommen"] += 1
         tracks.append({"id": f"gsk-{tid}", "set": "test", "file": str(audio.relative_to(data)),
-                       "key": key, "label": label.strip(), "confidence": conf})
+                       "key": key, "label": label.strip(), "confidence": conf,
+                       "genre": read_genre(gs / f"repo/annotations/genre/{tid}.LOFI.genre")})
     report["test"] = reasons
 
     # --- Test-Original: GiantSteps Key mit Beatport-Forum-Labels -------------
@@ -182,7 +197,8 @@ def main():
             continue
         reasons["aufgenommen"] += 1
         tracks.append({"id": f"gsk-{tid}", "set": "test-original", "file": str(audio.relative_to(data)),
-                       "key": key, "label": label.strip(), "confidence": None})
+                       "key": key, "label": label.strip(), "confidence": None,
+                       "genre": read_genre(gs / f"repo/annotations/genre/{tid}.LOFI.genre")})
     report["test-original"] = reasons
 
     # Sicherheitsnetz: Train und Test dürfen keine Tracks teilen.
@@ -205,6 +221,9 @@ def main():
 
     for name, r in report.items():
         print(f"{name}: " + ", ".join(f"{k} {v}" for k, v in r.most_common()))
+    for name in ("train", "test", "test-original"):
+        genres = Counter(t["genre"] for t in tracks if t["set"] == name)
+        print(f"Genres {name}: " + ", ".join(f"{g} {n}" for g, n in genres.most_common()))
     print(f"→ {OUT.relative_to(ROOT)} ({len(tracks)} Einträge)")
 
 
