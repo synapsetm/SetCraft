@@ -44,3 +44,9 @@ secrets/
 # Editor
 .vscode/
 .idea/
+
+# Lokale Referenz-Audios für die Key-Erkennung (nicht versionieren, siehe docs/design/KEY-spec.md §6.3)
+TestData/
+
+# Paper nur lokal ablegen (Quelle und Link stehen in docs/design/KEY-spec.md)
+docs/research/*.pdf
