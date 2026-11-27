@@ -29,6 +29,10 @@ struct KeyBench {
     }
 
     static func run(_ o: Options) async throws {
+        if o.mode == .tempo {
+            try await TempoBench.run(o)
+            return
+        }
         let reference = try Reference.load(o.root.appending(path: o.referencePath))
         let dataRoot = o.root.appending(path: o.dataPath ?? reference.dataRoot)
         var tracks = reference.tracks.filter { $0.set == o.set }
@@ -76,7 +80,7 @@ struct KeyBench {
 
     static func keyFinderResults(_ tracks: [Reference.Track], dataRoot: URL,
                                  options o: Options) async throws -> [String: KeyEntry] {
-        try await cached(tracks, cacheURL: dataRoot.appending(path: "cache/keyfinder-libkeyfinder-v1.json"),
+        try await cached(tracks.map(\.file), cacheURL: dataRoot.appending(path: "cache/keyfinder-libkeyfinder-v1.json"),
                          label: "keyfinder (libkeyfinder-v1)", dataRoot: dataRoot, options: o) { url in
             let t0 = Date()
             do {
@@ -91,7 +95,7 @@ struct KeyBench {
     static func chromaResults(_ tracks: [Reference.Track], dataRoot: URL,
                               options o: Options) async throws -> [String: ChromaEntry] {
         let config = o.analyzer.chroma
-        return try await cached(tracks, cacheURL: dataRoot.appending(path: "cache/chroma-spectral-\(config.spectralID).json"),
+        return try await cached(tracks.map(\.file), cacheURL: dataRoot.appending(path: "cache/chroma-spectral-\(config.spectralID).json"),
                                 label: "chroma (Spektrum \(config.spectralID))", dataRoot: dataRoot, options: o) { url in
             let t0 = Date()
             do {
@@ -105,13 +109,13 @@ struct KeyBench {
 
     /// Analysiert, was noch nicht im Cache steht, und gibt alle Einträge zurück.
     static func cached<E: Codable & Sendable>(
-        _ tracks: [Reference.Track], cacheURL: URL, label: String, dataRoot: URL, options o: Options,
+        _ files: [String], cacheURL: URL, label: String, dataRoot: URL, options o: Options,
         work: @escaping @Sendable (URL) async -> E
     ) async throws -> [String: E] {
         var cache = o.useCache ? JSONCache<E>.load(cacheURL) : JSONCache<E>()
-        let todo = tracks.filter { cache.entries[$0.file] == nil }
-        print("KeyBench: \(label), Set '\(o.set)': \(tracks.count) Tracks, "
-              + "\(tracks.count - todo.count) aus dem Cache, \(todo.count) zu analysieren, \(o.jobs) parallel")
+        let todo = files.filter { cache.entries[$0] == nil }
+        print("KeyBench: \(label), Set '\(o.set)': \(files.count) Tracks, "
+              + "\(files.count - todo.count) aus dem Cache, \(todo.count) zu analysieren, \(o.jobs) parallel")
         let fresh = await process(todo, dataRoot: dataRoot, jobs: o.jobs, work: work)
         for (file, entry) in fresh { cache.entries[file] = entry }
         if o.useCache && !fresh.isEmpty { try cache.save(cacheURL) }
@@ -121,24 +125,23 @@ struct KeyBench {
     /// Arbeitet `tracks` mit höchstens `jobs` gleichzeitigen Analysen ab.
     /// Jede Analyse erzeugt ihre eigene Analyzer-Instanz – ein Actor würde
     /// sonst alles serialisieren.
-    static func process<E: Sendable>(_ tracks: [Reference.Track], dataRoot: URL, jobs: Int,
+    static func process<E: Sendable>(_ files: [String], dataRoot: URL, jobs: Int,
                                      work: @escaping @Sendable (URL) async -> E) async -> [String: E] {
         var results: [String: E] = [:]
-        var pending = tracks.makeIterator()
+        var pending = files.makeIterator()
         var done = 0
         await withTaskGroup(of: (String, E).self) { group in
             func enqueue() {
-                guard let track = pending.next() else { return }
-                let url = dataRoot.appending(path: track.file)
-                let file = track.file
+                guard let file = pending.next() else { return }
+                let url = dataRoot.appending(path: file)
                 group.addTask { (file, await work(url)) }
             }
             for _ in 0..<max(1, jobs) { enqueue() }
             for await (file, entry) in group {
                 results[file] = entry
                 done += 1
-                if done % 100 == 0 || done == tracks.count {
-                    print("  \(done)/\(tracks.count)")
+                if done % 100 == 0 || done == files.count {
+                    print("  \(done)/\(files.count)")
                 }
                 enqueue()
             }

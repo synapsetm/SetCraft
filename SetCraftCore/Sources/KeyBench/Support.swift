@@ -6,7 +6,11 @@ import SetCraftCore
 struct UsageError: Error { let message: String }
 
 struct Options: Sendable {
+    enum Mode: String, Sendable { case key, tempo }
+
     var root: URL
+    var mode: Mode = .key
+    var tempoAnalyzer: TempoAnalyzerKind = .aubio
     var referencePath = "docs/research/key-datasets/reference.json"
     var dataPath: String?
     var outPath = "docs/research/key-results"
@@ -23,9 +27,11 @@ struct Options: Sendable {
     var byGenre = false
 
     static let usage = """
-    KeyBench – MIREX-Messung der Key-Erkennung (docs/design/KEY-spec.md §7)
+    KeyBench – Messung der Key- und Tempo-Erkennung (KEY-spec.md §7, BPM-spec.md §7)
 
-      --analyzer <name>   \(AnalyzerChoice.Kind.allCases.map(\.rawValue).joined(separator: " | ")) (Default: keyfinder)
+      --mode <m>          key | tempo (Default: key)
+      --analyzer <name>   key: \(AnalyzerChoice.Kind.allCases.map(\.rawValue).joined(separator: " | ")) (Default: keyfinder)
+                          tempo: \(TempoAnalyzerKind.allCases.map(\.rawValue).joined(separator: " | ")) (Default: aubio)
 
       Nur für --analyzer chroma (Defaults = ChromaKeyConfig.default, siehe KEY-spec.md):
       --profile <name>    \(KeyProfiles.builtIn.map(\.name).joined(separator: " | ")) (Default: braw)
@@ -53,6 +59,8 @@ struct Options: Sendable {
       --by-genre          Score zusätzlich je Beatport-Genre (nur Gruppen ab \(Report.minGenreGroup) Tracks)
       --no-cache          Cache weder lesen noch schreiben
       --no-write          keinen Bericht schreiben, nur Zusammenfassung ausgeben
+      --reference <pfad>  Referenzdatei relativ zum Root (Default je Modus)
+      --out <pfad>        Berichtsordner relativ zum Root (Default: docs/research/key-results bzw. tempo-results)
       --root <pfad>       Repo-Root (Default: wird ab dem Arbeitsordner gesucht)
       --data <pfad>       Datenordner relativ zum Root (Default: dataRoot aus reference.json)
     """
@@ -60,6 +68,9 @@ struct Options: Sendable {
     static func parse(_ args: [String]) throws -> Options {
         var o = Options(root: findRoot())
         var setGiven = false
+        var referenceGiven = false
+        var outGiven = false
+        var analyzerName: String?
         var modal: [KeyProfiles.ModalVariant]?
         var it = args.makeIterator()
         func value(_ flag: String) throws -> String {
@@ -68,10 +79,13 @@ struct Options: Sendable {
         }
         while let arg = it.next() {
             switch arg {
-            case "--analyzer":
+            case "--mode":
                 let v = try value(arg)
-                guard let k = AnalyzerChoice.Kind(rawValue: v) else { throw UsageError(message: "Unbekannter Analyzer: \(v)") }
-                o.analyzer.kind = k
+                guard let m = Mode(rawValue: v) else { throw UsageError(message: "Unbekannter Modus: \(v)") }
+                o.mode = m
+            case "--analyzer": analyzerName = try value(arg)
+            case "--reference": o.referencePath = try value(arg); referenceGiven = true
+            case "--out": o.outPath = try value(arg); outGiven = true
             case "--profile":
                 let v = try value(arg)
                 guard let p = KeyProfiles.builtIn.first(where: { $0.name == v }) else { throw UsageError(message: "Unbekanntes Profil: \(v)") }
@@ -137,6 +151,21 @@ struct Options: Sendable {
             case "-h", "--help": throw UsageError(message: "")
             default: throw UsageError(message: "Unbekannte Option: \(arg)")
             }
+        }
+        switch o.mode {
+        case .key:
+            if let analyzerName {
+                guard let k = AnalyzerChoice.Kind(rawValue: analyzerName) else { throw UsageError(message: "Unbekannter Analyzer: \(analyzerName)") }
+                o.analyzer.kind = k
+            }
+        case .tempo:
+            if let analyzerName {
+                guard let k = TempoAnalyzerKind(rawValue: analyzerName) else { throw UsageError(message: "Unbekannter Tempo-Analyzer: \(analyzerName)") }
+                o.tempoAnalyzer = k
+            }
+            if !referenceGiven { o.referencePath = "docs/research/tempo-datasets/reference.json" }
+            if !outGiven { o.outPath = "docs/research/tempo-results" }
+            guard !o.tune else { throw UsageError(message: "--tune gibt es bisher nur für --mode key.") }
         }
         if let modal {
             var base = o.analyzer.chroma.profiles
