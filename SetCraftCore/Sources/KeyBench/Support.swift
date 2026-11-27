@@ -26,10 +26,11 @@ struct Options: Sendable {
 
       --analyzer <name>   \(AnalyzerChoice.Kind.allCases.map(\.rawValue).joined(separator: " | ")) (Default: keyfinder)
 
-      Nur für --analyzer chroma (Defaults nach Sha'ath 2011, Tabelle C.8):
-      --profile <name>    \(KeyProfiles.builtIn.map(\.name).joined(separator: " | ")) (Default: krumhansl)
+      Nur für --analyzer chroma (Defaults = ChromaKeyConfig.default, siehe KEY-spec.md):
+      --profile <name>    \(KeyProfiles.builtIn.map(\.name).joined(separator: " | ")) (Default: braw)
       --similarity <s>    cosine | correlation (Default: cosine)
-      --weights <liste>   Gewicht pro Oktave ab der tiefsten, z. B. 0,1,1,1,1,1 (Default: alle 1)
+      --weights <liste>   Gewicht pro Oktave ab der tiefsten, z. B. 0,1,1,1,1,1
+                          (Default: 0.3,1.2,1.2,1,1,0.8)
       --p <wert>          Q-Stretch p (Default: 0.8)
       --octaves <n>       Anzahl Oktaven (Default: 6)
       --lowest <midi>     tiefste Note als MIDI-Nummer (Default: 24 = C1)

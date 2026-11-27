@@ -1,9 +1,13 @@
 import CryptoKit
 import Foundation
 
-/// Parameter des `ChromaKeyAnalyzer`. Defaults nach Sha'ath 2011, Tabelle C.8
-/// (siehe docs/design/KEY-spec.md §3.7). Alles ist einstellbar, damit der
-/// Harness `KeyBench` die Werte variieren kann.
+/// Parameter des `ChromaKeyAnalyzer`. Alles ist einstellbar, damit der Harness
+/// `KeyBench` die Werte variieren kann.
+///
+/// Defaults: Spektralanalyse nach Sha'ath 2011, Tabelle C.8 (KEY-spec.md §3.7);
+/// Klassifikation aus dem Tuning auf dem Train-Set (Schritt 5, 2026-11-27,
+/// `docs/research/key-results/2026-11-27-chroma-schritt5-train.md`): Faraldos
+/// BRAW-Profil, Kosinus, Oktav-Gewichte mit abgeschwächter tiefster Oktave.
 ///
 /// Die Parameter zerfallen in zwei Gruppen: die **Spektralanalyse** bestimmt das
 /// Chromagramm (`spectralID`), die **Klassifikation** wertet ein fertiges
@@ -39,12 +43,15 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
 
     // MARK: Klassifikation (§2.5) – wirkt nicht auf das Chromagramm
 
-    public var profiles: KeyProfiles = .krumhansl
+    public var profiles: KeyProfiles = .braw
     public var similarity: Similarity = .cosine
     /// Gewicht pro Oktave beim Falten auf 12 Tonklassen, Index 0 = tiefste
     /// Oktave. Fehlende Einträge zählen als 1, ein Gewicht 0 blendet die Oktave
     /// aus (so lässt sich z. B. ein 5-Oktaven-Bereich prüfen).
-    public var octaveWeights: [Double] = []
+    ///
+    /// Default aus Schritt 5: C1–B1 (Kick, Sub-Bass) ×0.3, C2–B3 ×1.2,
+    /// C4–B5 ×1, C6–B6 ×0.8. Gilt für den Default-Bereich ab C1.
+    public var octaveWeights: [Double] = [0.3, 1.2, 1.2, 1.0, 1.0, 0.8]
 
     /// Unter diesem RMS (über den ganzen Track, in dBFS) gilt der Track als Stille → `nil`.
     public var silenceThresholdDB: Double = -70
