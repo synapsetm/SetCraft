@@ -48,6 +48,13 @@ let package = Package(
             ],
             path: "Sources/SetCraftCore"
         ),
+        // Mess-Harness für die Key-Erkennung (docs/design/KEY-spec.md §7).
+        // Nur für die Kommandozeile; die App linkt ihn nicht.
+        .executableTarget(
+            name: "KeyBench",
+            dependencies: ["SetCraftCore"],
+            path: "Sources/KeyBench"
+        ),
         .testTarget(
             name: "SetCraftCoreTests",
             dependencies: ["SetCraftCore"],
