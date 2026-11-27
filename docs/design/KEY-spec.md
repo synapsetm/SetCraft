@@ -267,6 +267,10 @@ Eigenes Kommandozeilen-Target oder Test-Target in Swift (kein Python nötig):
    Erledigt 2026-11-27: BRAW + Kosinus + Oktav-Gewichte, siehe
    `docs/research/key-results/2026-11-27-chroma-schritt5-train.md`.
 6. **Bericht auf Test** + eigene Bibliothek; Entscheid nach §9 (iOS, optional macOS).
+7. **Stufe 1 – Verfeinerungen** (2026-11-28): modale Zusatz-Templates, Obertonkorrektur, Log-Kompression
+   pro Frame, Stimmungssuche. Ergebnis: kein belastbarer Gewinn, Default unverändert; das neue
+   Sicherheitsmass (`KeyClassifier.estimate`) ist dagegen gut kalibriert. Siehe
+   `docs/research/key-results/2026-11-28-chroma-stufe1-train.md`.
 
 **Aufwand (Schätzung):** Pipeline und Tests ca. 1–3 Tage Claude-Code-Arbeit, Harness ½ Tag,
 Tuning 1–3 Sitzungen. Eigene Zeit: ca. 1 h Stichproben + Review der Ergebnisse.
