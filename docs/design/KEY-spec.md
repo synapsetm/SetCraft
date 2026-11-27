@@ -47,9 +47,9 @@ Grundlage ist die publizierte Masterarbeit des libKeyFinder-Autors:
 
 **Neu:** `ChromaKeyAnalyzer` (Name frei) im selben Ordner, implementiert `KeyAnalyzer`, nutzt
 `PCMLoader` und **nur** Accelerate/vDSP. Kein C++, keine Fremd-Library.
-Auswahl per Target bzw. Einstellung:
-- iOS: `ChromaKeyAnalyzer` (Pflicht, sobald er die Abnahme erreicht).
-- macOS: zunächst weiter `KeyFinderAnalyzer`; Umschaltung nur, wenn das macOS-Kriterium in §9 erfüllt ist.
+Auswahl per Target bzw. Einstellung – **entschieden 2026-11-27: beide Plattformen nutzen den
+`ChromaKeyAnalyzer`** (über `AnalysisCoordinator`, siehe §9). `KeyFinderAnalyzer` bleibt nur als
+Vergleichswert im Harness `KeyBench`.
 
 Bestehende Regeln gelten weiter: Key in Camelot, Schreiben in `TKEY`/`INITIALKEY` usw. wie bisher;
 Wiedergabewerte (verschobener Key) werden nie persistiert (SPEC §5b).
@@ -214,10 +214,14 @@ Bestehendes `CamelotKey` in SetCraftCore verwenden, nicht neu erfinden.
   Zahlen. Zwei disjunkte Track-Mengen statt 70/30-Split: kein Leck zwischen Tuning und Bericht.
   Versionierte Liste in `docs/research/key-datasets/reference.json`. Tuning nur auf Train.
 
-### 6.2 Eigene Bibliothek (zweite Messreihe)
-- 30–50 eigene Psytrance/DnB-Tracks mit **eindeutiger** Tonart. Strittige Tracks weglassen statt raten.
-- Vorhandene Mixed-In-Key-/Rekordbox-Tags nur als Hinweis, nicht als Wahrheit
-  (MIK lag in der Arbeit bei 51 % exakt).
+### 6.2 Genre-Prüfung (zweite Messreihe)
+- Ursprünglich geplant: 30–50 eigene Psytrance/DnB-Tracks mit eindeutiger Tonart. **Ersetzt (2026-11-27):**
+  Es gibt keine eigene Bibliothek mit gesicherter Tonart. Stattdessen Genre-Teilmengen der öffentlichen
+  GiantSteps-Daten (Beatport-Genres in `reference.json`, `KeyBench --by-genre`): Psy-Trance (`train`, 83
+  Tracks; `test-original` hat nur 5) und Drum & Bass (`train` 58, `test-original` 38).
+- Geprüft und verworfen: **Freesound Loop Dataset** (Ramires et al., ISMIR 2020). Die menschlichen
+  Key-Labels wurden mit Faraldos EDM-Key-Algorithmus vorbelegt, die Annotatoren stimmen nur zu ~68 %
+  überein, und es sind kurze Loops statt Tracks – keine unabhängige Wahrheit.
 
 ### 6.3 Ablage und Lizenz
 - Audio **nicht ins Git-Repo**. Lokaler Ordner z. B. `TestData/KeyDatasets/` (in `.gitignore`).
@@ -307,6 +311,13 @@ Nachbarn. KeyFinder auf `test`: 8.2 %.
 **Umgang mit den Test-Sets:** `test` und `test-original` erst für den Entscheid messen und jeden Lauf in
 `docs/research/key-results/` protokollieren. Fällt ein Kandidat durch, darf jede weitere Änderung nur mit
 Ergebnissen auf `train` begründet werden – sonst wird über Umwege doch auf dem Test-Set getunt.
+
+**Entscheide nach Lauf 1 (2026-11-27, vom Autor):**
+- Die Laufzeit wird in der **Mac-App** geprüft statt auf dem iPhone (Mac, Release: 0.27 s pro 7-min-Track).
+- **macOS wird mit umgestellt**, obwohl das macOS-Kriterium verfehlt ist (`test` 81.3 < 83.9,
+  `test-original` 66.7 < 67.0). Grund: eine Key-Erkennung auf beiden Plattformen, gleiche Keys.
+- Die eigene Bibliothek ist ersetzt durch die Genre-Prüfung auf öffentlichen Daten (§6.2).
+- Protokoll und Zahlen: `docs/research/key-results/2026-11-27-schritt6-entscheid.md`.
 
 ---
 
