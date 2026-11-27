@@ -1,0 +1,5984 @@
+{
+ "version": 1,
+ "generatedBy": "scripts/tempo-datasets/build_reference.py",
+ "dataRoot": "TestData/TempoDatasets",
+ "note": "Pfade relativ zu dataRoot. bpm = v2 (Schreiber & Müller 2018), bpmOriginal = v1 (Knees et al. 2015).",
+ "tracks": [
+  {
+   "id": "gst-1171800",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1171800.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1174239",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1174239.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 172.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-1198571",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1198571.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-1234750",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1234750.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-1240672",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1240672.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1327052",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1327052.LOFI.mp3",
+   "bpm": null,
+   "bpmOriginal": 175.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-1329955",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1329955.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-1380256",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1380256.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1479462",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1479462.LOFI.mp3",
+   "bpm": 99.0,
+   "bpmOriginal": 90.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1556416",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1556416.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-1560139",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/1560139.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-1560729",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/1560729.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-1698047",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1698047.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1728723",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/1728723.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1765409",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1765409.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 72.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-1825982",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1825982.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-1851619",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1851619.LOFI.mp3",
+   "bpm": 99.0,
+   "bpmOriginal": 99.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-1855660",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1855660.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1889739",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1889739.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 127.5,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-1889844",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1889844.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1929611",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1929611.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1950701",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/1950701.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 174.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1968659",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1968659.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 136.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1982431",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/1982431.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-2013128",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/2013128.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-2022116",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/2022116.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-2061919",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/2061919.LOFI.mp3",
+   "bpm": 141.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-220883",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/220883.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-2673896",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/2673896.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 129.5,
+   "genre": "house"
+  },
+  {
+   "id": "gst-2702022",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/2702022.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 144.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-2720752",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/2720752.LOFI.mp3",
+   "bpm": 112.0,
+   "bpmOriginal": 111.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-2725284",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/2725284.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-2726353",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/2726353.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-2734862",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/2734862.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 180.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-2745205",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/2745205.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 127.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3041383",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3041383.LOFI.mp3",
+   "bpm": null,
+   "bpmOriginal": 176.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3058700",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3058700.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 70.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3062661",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3062661.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 85.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3069960",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3069960.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3089629",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3089629.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 86.5,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3091433",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3091433.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3091814",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3091814.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 120.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-3125254",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3125254.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3128068",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3128068.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-3128701",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3128701.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3134837",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3134837.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 138.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3151015",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3151015.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "pop rock"
+  },
+  {
+   "id": "gst-3158774",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3158774.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 166.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3167057",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3167057.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 85.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3173482",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3173482.LOFI.mp3",
+   "bpm": 83.0,
+   "bpmOriginal": 165.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3181214",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3181214.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3190084",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3190084.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3208076",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3208076.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 107.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3209004",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3209004.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 129.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3218565",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3218565.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 200.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-3218804",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3218804.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 174.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3226180",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3226180.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 180.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3230477",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3230477.LOFI.mp3",
+   "bpm": 101.0,
+   "bpmOriginal": 101.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3244386",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3244386.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3267829",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3267829.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3289180",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3289180.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 80.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-3291017",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3291017.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3298908",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3298908.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 63.5,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3343760",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3343760.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3368053",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3368053.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3368055",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3368055.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 127.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3391054",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3391054.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 199.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3403794",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3403794.LOFI.mp3",
+   "bpm": 192.0,
+   "bpmOriginal": 190.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-3405537",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3405537.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3409480",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3409480.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 124.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3412362",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3412362.LOFI.mp3",
+   "bpm": 119.0,
+   "bpmOriginal": 130.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3414605",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3414605.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 125.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-3433621",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3433621.LOFI.mp3",
+   "bpm": 85.0,
+   "bpmOriginal": 85.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-3435022",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3435022.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3460093",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3460093.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3480108",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3480108.LOFI.mp3",
+   "bpm": 130.0,
+   "bpmOriginal": 130.0,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-3482508",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3482508.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3509304",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3509304.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3535112",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3535112.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-3566606",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3566606.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 148.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3629920",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3629920.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3638589",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3638589.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-3656301",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3656301.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-365981",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/365981.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3682931",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3682931.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3692859",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3692859.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3711752",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3711752.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 133.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-3724279",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3724279.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3725208",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3725208.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3733281",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3733281.LOFI.mp3",
+   "bpm": 70.0,
+   "bpmOriginal": 70.0,
+   "genre": "reggae dub"
+  },
+  {
+   "id": "gst-3741346",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3741346.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-3752371",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3752371.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-3783220",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3783220.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 150.0,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-3801596",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3801596.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 140.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-3835017",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3835017.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3853477",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3853477.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3871968",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3871968.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3873406",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3873406.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 128.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-3875836",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3875836.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.5,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3877057",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/3877057.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 160.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3886051",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3886051.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3886124",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3886124.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3907042",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3907042.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3970827",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3970827.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 180.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3981797",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3981797.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3983645",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/3983645.LOFI.mp3",
+   "bpm": 110.0,
+   "bpmOriginal": 110.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-3983646",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/3983646.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4005630",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4005630.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 150.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4014749",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4014749.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 125.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4017608",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4017608.LOFI.mp3",
+   "bpm": 101.0,
+   "bpmOriginal": 101.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4017781",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4017781.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4017909",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4017909.LOFI.mp3",
+   "bpm": 112.0,
+   "bpmOriginal": 112.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4018082",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4018082.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 122.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4018083",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4018083.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4020698",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4020698.LOFI.mp3",
+   "bpm": 141.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4038987",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4038987.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4044590",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4044590.LOFI.mp3",
+   "bpm": 100.0,
+   "bpmOriginal": 100.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4044591",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4044591.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 158.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4067151",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4067151.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4071447",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4071447.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4101447",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4101447.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4140514",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4140514.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 147.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4140702",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4140702.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-4149743",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4149743.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.5,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4149811",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4149811.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4186191",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4186191.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4193623",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4193623.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 92.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4207348",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4207348.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4214761",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4214761.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4216184",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4216184.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4226166",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4226166.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 178.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4226434",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4226434.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4235798",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4235798.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4264210",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4264210.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 82.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4265125",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4265125.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-426992",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/426992.LOFI.mp3",
+   "bpm": 167.0,
+   "bpmOriginal": 83.5,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4283854",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4283854.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4323506",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4323506.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4397469",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4397469.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4404346",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4404346.LOFI.mp3",
+   "bpm": 188.0,
+   "bpmOriginal": 190.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-4407745",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4407745.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-4411925",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4411925.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4420924",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4420924.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4426890",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4426890.LOFI.mp3",
+   "bpm": 106.0,
+   "bpmOriginal": 105.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4446908",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4446908.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-4457771",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4457771.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4460536",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4460536.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4480118",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4480118.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-4480454",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4480454.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 86.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4486412",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4486412.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4493439",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4493439.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4512512",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4512512.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4543103",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4543103.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-4549757",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4549757.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4565270",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4565270.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 125.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4593850",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4593850.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 124.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-4604737",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4604737.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 127.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-4609944",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4609944.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 58.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-4611640",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4611640.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 125.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4693039",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4693039.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4694833",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4694833.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 143.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4696505",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4696505.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 160.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4711578",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4711578.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4735758",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4735758.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4772658",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4772658.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 124.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4773857",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4773857.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4810810",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4810810.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 136.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4827285",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4827285.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4936740",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/4936740.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4937390",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4937390.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4960424",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/4960424.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 85.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4984238",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/4984238.LOFI.mp3",
+   "bpm": 116.0,
+   "bpmOriginal": 115.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-5068771",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5068771.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5073839",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5073839.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5076821",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5076821.LOFI.mp3",
+   "bpm": 169.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5078640",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5078640.LOFI.mp3",
+   "bpm": 172.0,
+   "bpmOriginal": 171.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5081990",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5081990.LOFI.mp3",
+   "bpm": 85.0,
+   "bpmOriginal": 170.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-5089294",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5089294.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5117279",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5117279.LOFI.mp3",
+   "bpm": 119.0,
+   "bpmOriginal": 120.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-5118757",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5118757.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 130.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-5135326",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5135326.LOFI.mp3",
+   "bpm": 130.0,
+   "bpmOriginal": 130.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-5137154",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5137154.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 70.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5157605",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5157605.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 132.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-5202182",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5202182.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-5213896",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/5213896.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5214265",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/5214265.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-5214755",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/5214755.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5214943",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5214943.LOFI.mp3",
+   "bpm": 74.0,
+   "bpmOriginal": 74.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-5237462",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/5237462.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-5294335",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/5294335.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-5314439",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5314439.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-5355157",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/5355157.LOFI.mp3",
+   "bpm": 167.0,
+   "bpmOriginal": 83.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-5356489",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5356489.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-5363251",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5363251.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-5377710",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/5377710.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 127.5,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-825292",
+   "set": "test",
+   "fold": 10,
+   "file": "giantsteps-tempo/audio/825292.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.2,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-861484",
+   "set": "test",
+   "fold": 8,
+   "file": "giantsteps-tempo/audio/861484.LOFI.mp3",
+   "bpm": 171.0,
+   "bpmOriginal": 174.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-907836",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/907836.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-942357",
+   "set": "test",
+   "fold": 9,
+   "file": "giantsteps-tempo/audio/942357.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-1030011",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/1030011.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-1068430",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1068430.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1084996",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/1084996.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-1092771",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/1092771.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 136.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1114156",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1114156.LOFI.mp3",
+   "bpm": 86.0,
+   "bpmOriginal": 86.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-1118326",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1118326.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 171.419,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-1120171",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/1120171.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1177875",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/1177875.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 148.0,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-1183908",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/1183908.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-122772",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/122772.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-1234668",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/1234668.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1234669",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/1234669.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1234745",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1234745.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-1240669",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1240669.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 171.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1317507",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1317507.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1418652",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/1418652.LOFI.mp3",
+   "bpm": 66.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1424458",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1424458.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1461087",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/1461087.LOFI.mp3",
+   "bpm": 90.0,
+   "bpmOriginal": 175.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1469706",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/1469706.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 130.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-1514866",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1514866.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1548088",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/1548088.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 137.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1562235",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/1562235.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 124.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-1569136",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/1569136.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.5,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-1623443",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/1623443.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-1626348",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/1626348.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-1676961",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/1676961.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-172384",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/172384.LOFI.mp3",
+   "bpm": 84.0,
+   "bpmOriginal": 84.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-1735621",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/1735621.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 95.25,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1743969",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/1743969.LOFI.mp3",
+   "bpm": 79.0,
+   "bpmOriginal": 130.0,
+   "genre": "pop rock"
+  },
+  {
+   "id": "gst-1747518",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/1747518.LOFI.mp3",
+   "bpm": 71.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-1753073",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/1753073.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-1791554",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1791554.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1816200",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1816200.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1817444",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1817444.LOFI.mp3",
+   "bpm": 172.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-1839656",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1839656.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-1842615",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/1842615.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-1874244",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1874244.LOFI.mp3",
+   "bpm": 71.0,
+   "bpmOriginal": 70.0,
+   "genre": "reggae dub"
+  },
+  {
+   "id": "gst-1885798",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/1885798.LOFI.mp3",
+   "bpm": 101.0,
+   "bpmOriginal": 101.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-1896782",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/1896782.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-1905591",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/1905591.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 180.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1905592",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1905592.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 118.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1918704",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/1918704.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1921248",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1921248.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 150.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-1943706",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/1943706.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 132.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-1955621",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/1955621.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-1960598",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/1960598.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 139.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-1973680",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/1973680.LOFI.mp3",
+   "bpm": 80.0,
+   "bpmOriginal": 80.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-1974485",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/1974485.LOFI.mp3",
+   "bpm": 167.0,
+   "bpmOriginal": 170.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-1982430",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/1982430.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-2039114",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/2039114.LOFI.mp3",
+   "bpm": 119.0,
+   "bpmOriginal": 120.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-2048806",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/2048806.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-2071203",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/2071203.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 134.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-2083393",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/2083393.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 115.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-2083969",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/2083969.LOFI.mp3",
+   "bpm": 69.0,
+   "bpmOriginal": 70.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-2088277",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/2088277.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-2088281",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/2088281.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-210560",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/210560.LOFI.mp3",
+   "bpm": 78.0,
+   "bpmOriginal": 79.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-2422602",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/2422602.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-2432724",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/2432724.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-2442269",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/2442269.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-2676246",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/2676246.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-2676506",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/2676506.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-2677224",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/2677224.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-2703359",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/2703359.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-2704868",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/2704868.LOFI.mp3",
+   "bpm": 133.0,
+   "bpmOriginal": 64.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-2706792",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/2706792.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-2725286",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/2725286.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-2725352",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/2725352.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 141.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-2725358",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/2725358.LOFI.mp3",
+   "bpm": 141.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-2725361",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/2725361.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 141.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-2726350",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/2726350.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-2726355",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/2726355.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-2734649",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/2734649.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-2741734",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/2741734.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 180.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-2751688",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/2751688.LOFI.mp3",
+   "bpm": 120.0,
+   "bpmOriginal": 120.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-2757093",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/2757093.LOFI.mp3",
+   "bpm": 81.0,
+   "bpmOriginal": 80.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-2759853",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/2759853.LOFI.mp3",
+   "bpm": 130.0,
+   "bpmOriginal": 128.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-278893",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/278893.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 145.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-28952",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/28952.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 137.6,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-2992360",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/2992360.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-3013673",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3013673.LOFI.mp3",
+   "bpm": 156.0,
+   "bpmOriginal": 157.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-3013772",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3013772.LOFI.mp3",
+   "bpm": 83.0,
+   "bpmOriginal": 165.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3016341",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3016341.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-3023605",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3023605.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 145.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-3040535",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3040535.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3041381",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3041381.LOFI.mp3",
+   "bpm": null,
+   "bpmOriginal": 119.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3059880",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3059880.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-3079792",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3079792.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 75.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-3088145",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3088145.LOFI.mp3",
+   "bpm": 64.0,
+   "bpmOriginal": 63.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3097674",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3097674.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3101046",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3101046.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-310291",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/310291.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3109241",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3109241.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3116297",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3116297.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3124242",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3124242.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 130.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3130573",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3130573.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3165747",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3165747.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3169408",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3169408.LOFI.mp3",
+   "bpm": 112.0,
+   "bpmOriginal": 113.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-3173803",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3173803.LOFI.mp3",
+   "bpm": 188.0,
+   "bpmOriginal": 186.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-3188462",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3188462.LOFI.mp3",
+   "bpm": 115.0,
+   "bpmOriginal": 115.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-3189712",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3189712.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3190021",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3190021.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 180.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3194652",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3194652.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 177.7,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3202338",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3202338.LOFI.mp3",
+   "bpm": 80.0,
+   "bpmOriginal": 80.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-3209061",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3209061.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3211234",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3211234.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3213176",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3213176.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3220340",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3220340.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3226171",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3226171.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 160.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3226172",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3226172.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 69.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3230949",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3230949.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3241615",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3241615.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3247762",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3247762.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-3261686",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3261686.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-3261883",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3261883.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3264338",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3264338.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 138.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3269490",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3269490.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3269670",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3269670.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3281282",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3281282.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 160.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3297802",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3297802.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-3303241",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3303241.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 132.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3304445",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3304445.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3312045",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3312045.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3313129",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3313129.LOFI.mp3",
+   "bpm": 85.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3317417",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3317417.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 96.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-3333492",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3333492.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-333579",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/333579.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3336126",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3336126.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-3336604",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3336604.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3344148",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3344148.LOFI.mp3",
+   "bpm": 109.0,
+   "bpmOriginal": 110.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-3349486",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3349486.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3368054",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3368054.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 127.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3370500",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3370500.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 85.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3372883",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3372883.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 128.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3377892",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3377892.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3383105",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3383105.LOFI.mp3",
+   "bpm": 81.0,
+   "bpmOriginal": 85.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3387888",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3387888.LOFI.mp3",
+   "bpm": 88.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3398611",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3398611.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-3414746",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3414746.LOFI.mp3",
+   "bpm": 86.0,
+   "bpmOriginal": 85.5,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-3419452",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3419452.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3428474",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3428474.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-3439626",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3439626.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3443201",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3443201.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 136.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-344470",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/344470.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-3453642",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3453642.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3460094",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3460094.LOFI.mp3",
+   "bpm": 171.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3467867",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3467867.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3471827",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3471827.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3475669",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3475669.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3475672",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3475672.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 86.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3482510",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3482510.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 85.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3482733",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3482733.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3484119",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3484119.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 122.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-3485917",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3485917.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3486206",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3486206.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3492833",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3492833.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3493047",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3493047.LOFI.mp3",
+   "bpm": 141.0,
+   "bpmOriginal": 70.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3511308",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3511308.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 150.0,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-3512227",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3512227.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3519546",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3519546.LOFI.mp3",
+   "bpm": 167.0,
+   "bpmOriginal": 83.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3520036",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3520036.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3530058",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3530058.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 135.23,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3534448",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3534448.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-3535520",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3535520.LOFI.mp3",
+   "bpm": 110.0,
+   "bpmOriginal": 100.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-3558940",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3558940.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 139.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3564559",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3564559.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3565815",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3565815.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3574815",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3574815.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3577628",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3577628.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3577631",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3577631.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3593643",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3593643.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3596904",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3596904.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 130.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3605780",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3605780.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3612407",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3612407.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3618176",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3618176.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3621649",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3621649.LOFI.mp3",
+   "bpm": 178.0,
+   "bpmOriginal": 176.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3630279",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3630279.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3630280",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3630280.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3640677",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3640677.LOFI.mp3",
+   "bpm": 115.0,
+   "bpmOriginal": 140.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3642438",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3642438.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3649527",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3649527.LOFI.mp3",
+   "bpm": 90.0,
+   "bpmOriginal": 90.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-3649559",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3649559.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3650152",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3650152.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 123.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3651620",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3651620.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 135.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-3655121",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3655121.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3658743",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3658743.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 72.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-3660450",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3660450.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3661855",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3661855.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3665864",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3665864.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3674961",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3674961.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3678548",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3678548.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-368533",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/368533.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3696445",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3696445.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 147.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3703893",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3703893.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 125.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-3706845",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3706845.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 70.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3721308",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3721308.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3730279",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3730279.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-3742708",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3742708.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-3743957",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3743957.LOFI.mp3",
+   "bpm": 85.0,
+   "bpmOriginal": 85.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3746398",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3746398.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3754674",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3754674.LOFI.mp3",
+   "bpm": 71.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3766995",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3766995.LOFI.mp3",
+   "bpm": 95.0,
+   "bpmOriginal": 95.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-3787878",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3787878.LOFI.mp3",
+   "bpm": 130.0,
+   "bpmOriginal": 132.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3789981",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3789981.LOFI.mp3",
+   "bpm": 86.0,
+   "bpmOriginal": 80.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3790342",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3790342.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3792954",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3792954.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 95.9,
+   "genre": "house"
+  },
+  {
+   "id": "gst-3807114",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3807114.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 125.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3809763",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3809763.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-3813277",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3813277.LOFI.mp3",
+   "bpm": 110.0,
+   "bpmOriginal": 110.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-3818797",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3818797.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 132.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3819089",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3819089.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 173.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-3824612",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3824612.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 126.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-3828895",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3828895.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-3829043",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3829043.LOFI.mp3",
+   "bpm": 85.0,
+   "bpmOriginal": 85.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3853293",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3853293.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-3863423",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3863423.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3863498",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3863498.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 75.0,
+   "genre": "hip hop"
+  },
+  {
+   "id": "gst-3865706",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3865706.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3873575",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3873575.LOFI.mp3",
+   "bpm": 88.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3875632",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3875632.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-3879813",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/3879813.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-3883083",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3883083.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3883902",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3883902.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3889689",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3889689.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-3892740",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3892740.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "pop rock"
+  },
+  {
+   "id": "gst-3902915",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3902915.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 128.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-3914630",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3914630.LOFI.mp3",
+   "bpm": 86.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3920460",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/3920460.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 180.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-3928924",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3928924.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3942754",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3942754.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-3958395",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/3958395.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 135.0,
+   "genre": "funk r and b"
+  },
+  {
+   "id": "gst-3961040",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3961040.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-3961797",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/3961797.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 124.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-3962200",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/3962200.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-3964688",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/3964688.LOFI.mp3",
+   "bpm": 110.0,
+   "bpmOriginal": 124.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-3980001",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/3980001.LOFI.mp3",
+   "bpm": 167.0,
+   "bpmOriginal": 53.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-400259",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/400259.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4004314",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4004314.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 80.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-4004668",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4004668.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4006551",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4006551.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 144.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4012083",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4012083.LOFI.mp3",
+   "bpm": 167.0,
+   "bpmOriginal": 167.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4014747",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4014747.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 125.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4017611",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4017611.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 73.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4017892",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4017892.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 124.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-4018084",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4018084.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 122.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4018085",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4018085.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 122.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4018247",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4018247.LOFI.mp3",
+   "bpm": 96.0,
+   "bpmOriginal": 95.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-4029289",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4029289.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 87.5,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4029970",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4029970.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 143.55,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4031300",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4031300.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 123.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4032006",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4032006.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 145.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4033240",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4033240.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 145.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4035020",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4035020.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4043892",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4043892.LOFI.mp3",
+   "bpm": 183.0,
+   "bpmOriginal": 175.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4045981",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4045981.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 127.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4047428",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4047428.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-4072499",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4072499.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4077896",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4077896.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 136.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4086561",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4086561.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 174.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4091609",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4091609.LOFI.mp3",
+   "bpm": 80.0,
+   "bpmOriginal": 80.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-4093057",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4093057.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 65.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-4093135",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4093135.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4093555",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4093555.LOFI.mp3",
+   "bpm": 92.0,
+   "bpmOriginal": 92.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4101363",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4101363.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4106593",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4106593.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4107957",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4107957.LOFI.mp3",
+   "bpm": 93.0,
+   "bpmOriginal": 93.0,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-4117487",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4117487.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 127.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4120277",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4120277.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4122833",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4122833.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4136911",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4136911.LOFI.mp3",
+   "bpm": 153.0,
+   "bpmOriginal": 76.0,
+   "genre": "chill out"
+  },
+  {
+   "id": "gst-4145229",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4145229.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4151958",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4151958.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4152109",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4152109.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 124.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4153394",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4153394.LOFI.mp3",
+   "bpm": 80.0,
+   "bpmOriginal": 80.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-4157075",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4157075.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4161667",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4161667.LOFI.mp3",
+   "bpm": 106.0,
+   "bpmOriginal": 105.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4162259",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4162259.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 133.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4162274",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4162274.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4162405",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4162405.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4162511",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4162511.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 124.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-4163571",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4163571.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 160.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4163572",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4163572.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 150.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-4163586",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4163586.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4163587",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4163587.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4163588",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4163588.LOFI.mp3",
+   "bpm": 90.0,
+   "bpmOriginal": 90.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4166222",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4166222.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 122.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4166612",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4166612.LOFI.mp3",
+   "bpm": 124.0,
+   "bpmOriginal": 124.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4172572",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4172572.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4191591",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4191591.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 138.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4192452",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4192452.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4218466",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4218466.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 115.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-4226227",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4226227.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4231951",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4231951.LOFI.mp3",
+   "bpm": 141.0,
+   "bpmOriginal": 140.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4233696",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4233696.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4237913",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4237913.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 125.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4264359",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4264359.LOFI.mp3",
+   "bpm": 85.0,
+   "bpmOriginal": 85.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4275052",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4275052.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.4,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4279669",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4279669.LOFI.mp3",
+   "bpm": 82.0,
+   "bpmOriginal": 82.0,
+   "genre": "indie dance nu disco"
+  },
+  {
+   "id": "gst-4283622",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4283622.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4284345",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4284345.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4288893",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4288893.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4297277",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4297277.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4300617",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4300617.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 128.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4300619",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4300619.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 132.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4301518",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4301518.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4304445",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4304445.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 190.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4313859",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4313859.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 87.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4315749",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4315749.LOFI.mp3",
+   "bpm": 130.0,
+   "bpmOriginal": 130.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4325441",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4325441.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "progressive house"
+  },
+  {
+   "id": "gst-4331667",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4331667.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4332592",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4332592.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 133.7,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4346730",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4346730.LOFI.mp3",
+   "bpm": 86.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4353566",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4353566.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4358231",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4358231.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 132.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4360483",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4360483.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4360488",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4360488.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4365752",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4365752.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4366506",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4366506.LOFI.mp3",
+   "bpm": 197.0,
+   "bpmOriginal": 99.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4372309",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4372309.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 125.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4377106",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4377106.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 129.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4381717",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4381717.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4386702",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4386702.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4397324",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4397324.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4398117",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4398117.LOFI.mp3",
+   "bpm": 179.0,
+   "bpmOriginal": 178.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4399289",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4399289.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4403315",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4403315.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4403519",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4403519.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4409752",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4409752.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4416336",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4416336.LOFI.mp3",
+   "bpm": 188.0,
+   "bpmOriginal": 185.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-4416506",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4416506.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 125.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4416888",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4416888.LOFI.mp3",
+   "bpm": 89.0,
+   "bpmOriginal": 89.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4416962",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4416962.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 132.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4418582",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4418582.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4419049",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4419049.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4427618",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4427618.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 122.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-4442121",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4442121.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4459005",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4459005.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4459187",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4459187.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 130.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4468729",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4468729.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 80.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4469489",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4469489.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4469780",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4469780.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 147.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4471292",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4471292.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4471702",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4471702.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.5,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4473065",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4473065.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 124.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4474027",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4474027.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4474029",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4474029.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4475855",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4475855.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4483708",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4483708.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4486124",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4486124.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4489017",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4489017.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4494659",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4494659.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 127.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4495270",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4495270.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 80.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4497852",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4497852.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 99.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4508138",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4508138.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-4509910",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4509910.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4514851",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4514851.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4517258",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4517258.LOFI.mp3",
+   "bpm": 82.0,
+   "bpmOriginal": 82.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4532060",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4532060.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 85.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4540818",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4540818.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4547732",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4547732.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 86.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4558106",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4558106.LOFI.mp3",
+   "bpm": 128.0,
+   "bpmOriginal": 128.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4559522",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4559522.LOFI.mp3",
+   "bpm": 134.0,
+   "bpmOriginal": 134.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4566667",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4566667.LOFI.mp3",
+   "bpm": 129.0,
+   "bpmOriginal": 130.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4567978",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4567978.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4567979",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4567979.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4585539",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4585539.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4586220",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4586220.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4596215",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4596215.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4609093",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4609093.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4610426",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4610426.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4623143",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4623143.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 147.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4624663",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4624663.LOFI.mp3",
+   "bpm": 167.0,
+   "bpmOriginal": 165.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4625875",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4625875.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4631727",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4631727.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4633603",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4633603.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "hip hop"
+  },
+  {
+   "id": "gst-4650113",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4650113.LOFI.mp3",
+   "bpm": 117.0,
+   "bpmOriginal": 118.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4653852",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4653852.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4661735",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4661735.LOFI.mp3",
+   "bpm": 160.0,
+   "bpmOriginal": 80.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4666231",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4666231.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4667626",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4667626.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 146.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4671406",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4671406.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4671443",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4671443.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 148.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4677606",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4677606.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 144.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4678080",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4678080.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4693198",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4693198.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-4703149",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4703149.LOFI.mp3",
+   "bpm": 110.0,
+   "bpmOriginal": 110.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4710576",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4710576.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4714481",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4714481.LOFI.mp3",
+   "bpm": 112.0,
+   "bpmOriginal": 110.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4723905",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4723905.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-4735587",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4735587.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4743012",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4743012.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 125.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4749611",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4749611.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-4767260",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4767260.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4773948",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4773948.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4800274",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4800274.LOFI.mp3",
+   "bpm": 141.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4800275",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4800275.LOFI.mp3",
+   "bpm": 141.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4816604",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4816604.LOFI.mp3",
+   "bpm": 70.0,
+   "bpmOriginal": 139.82,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4823439",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4823439.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4823611",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4823611.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 127.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-4826952",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/4826952.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4826957",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4826957.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4827287",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4827287.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4845088",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4845088.LOFI.mp3",
+   "bpm": 90.0,
+   "bpmOriginal": 180.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4850346",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4850346.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "deep house"
+  },
+  {
+   "id": "gst-4853692",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4853692.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4860099",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4860099.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4861484",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4861484.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4863146",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4863146.LOFI.mp3",
+   "bpm": 110.0,
+   "bpmOriginal": 110.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-4875475",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4875475.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "tech house"
+  },
+  {
+   "id": "gst-4884993",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4884993.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4896659",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4896659.LOFI.mp3",
+   "bpm": 85.0,
+   "bpmOriginal": 110.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-4899365",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4899365.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 170.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4921810",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4921810.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-4947281",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/4947281.LOFI.mp3",
+   "bpm": 136.0,
+   "bpmOriginal": 136.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-4951739",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/4951739.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-4955051",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/4955051.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4955053",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/4955053.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-4969415",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/4969415.LOFI.mp3",
+   "bpm": 121.0,
+   "bpmOriginal": 120.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-4993934",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/4993934.LOFI.mp3",
+   "bpm": 140.0,
+   "bpmOriginal": 140.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-5024644",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/5024644.LOFI.mp3",
+   "bpm": 142.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5039329",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/5039329.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5051606",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/5051606.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-5070846",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/5070846.LOFI.mp3",
+   "bpm": 110.0,
+   "bpmOriginal": 140.0,
+   "genre": "glitch hop"
+  },
+  {
+   "id": "gst-5076753",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/5076753.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-5079918",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/5079918.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 139.5,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-5102537",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/5102537.LOFI.mp3",
+   "bpm": 123.0,
+   "bpmOriginal": 123.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-5137153",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/5137153.LOFI.mp3",
+   "bpm": 130.0,
+   "bpmOriginal": 150.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5137157",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/5137157.LOFI.mp3",
+   "bpm": 153.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5137158",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/5137158.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5143186",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/5143186.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 138.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-5160584",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/5160584.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 128.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-5162042",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/5162042.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5171396",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/5171396.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5195826",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/5195826.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 87.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5204781",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/5204781.LOFI.mp3",
+   "bpm": 125.0,
+   "bpmOriginal": 124.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-5248391",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/5248391.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5258365",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/5258365.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-5261461",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/5261461.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "house"
+  },
+  {
+   "id": "gst-5268098",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/5268098.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "electro house"
+  },
+  {
+   "id": "gst-5302339",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/5302339.LOFI.mp3",
+   "bpm": 163.0,
+   "bpmOriginal": 165.0,
+   "genre": "breaks"
+  },
+  {
+   "id": "gst-5315510",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/5315510.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-5335389",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/5335389.LOFI.mp3",
+   "bpm": 71.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-5345058",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/5345058.LOFI.mp3",
+   "bpm": 147.0,
+   "bpmOriginal": 148.0,
+   "genre": "psy trance"
+  },
+  {
+   "id": "gst-5347155",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/5347155.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-536656",
+   "set": "train",
+   "fold": 5,
+   "file": "giantsteps-tempo/audio/536656.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 173.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-5406759",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/5406759.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "minimal"
+  },
+  {
+   "id": "gst-5431709",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/5431709.LOFI.mp3",
+   "bpm": 87.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-547692",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/547692.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 170.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-587794",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/587794.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-633082",
+   "set": "train",
+   "fold": 7,
+   "file": "giantsteps-tempo/audio/633082.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 126.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-672063",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/672063.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-672064",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/672064.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 175.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-691688",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/691688.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 93.0,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-691694",
+   "set": "train",
+   "fold": 4,
+   "file": "giantsteps-tempo/audio/691694.LOFI.mp3",
+   "bpm": 144.0,
+   "bpmOriginal": 90.0,
+   "genre": "hard dance"
+  },
+  {
+   "id": "gst-710469",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/710469.LOFI.mp3",
+   "bpm": 156.0,
+   "bpmOriginal": 156.0,
+   "genre": "hardcore hard techno"
+  },
+  {
+   "id": "gst-750132",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/750132.LOFI.mp3",
+   "bpm": 132.0,
+   "bpmOriginal": 132.5,
+   "genre": "electronica"
+  },
+  {
+   "id": "gst-906680",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/906680.LOFI.mp3",
+   "bpm": 170.0,
+   "bpmOriginal": 169.73,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-906681",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/906681.LOFI.mp3",
+   "bpm": 172.0,
+   "bpmOriginal": 171.726,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-906760",
+   "set": "train",
+   "fold": 2,
+   "file": "giantsteps-tempo/audio/906760.LOFI.mp3",
+   "bpm": 104.0,
+   "bpmOriginal": 141.68,
+   "genre": "dj tools"
+  },
+  {
+   "id": "gst-907837",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/907837.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 172.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-925895",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/925895.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "dubstep"
+  },
+  {
+   "id": "gst-94350",
+   "set": "train",
+   "fold": 3,
+   "file": "giantsteps-tempo/audio/94350.LOFI.mp3",
+   "bpm": 150.0,
+   "bpmOriginal": 151.0,
+   "genre": "drum and bass"
+  },
+  {
+   "id": "gst-956606",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/956606.LOFI.mp3",
+   "bpm": 127.0,
+   "bpmOriginal": 125.0,
+   "genre": "techno"
+  },
+  {
+   "id": "gst-986931",
+   "set": "train",
+   "fold": 1,
+   "file": "giantsteps-tempo/audio/986931.LOFI.mp3",
+   "bpm": 139.0,
+   "bpmOriginal": 140.0,
+   "genre": "trance"
+  },
+  {
+   "id": "gst-989704",
+   "set": "train",
+   "fold": 6,
+   "file": "giantsteps-tempo/audio/989704.LOFI.mp3",
+   "bpm": 174.0,
+   "bpmOriginal": 174.0,
+   "genre": "drum and bass"
+  }
+ ]
+}
