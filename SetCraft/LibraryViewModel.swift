@@ -1744,8 +1744,9 @@ final class LibraryViewModel {
 
     /// Bulk-Trigger: stösst für jeden Track die Waveform-Vorberechnung an und
     /// — falls BPM oder Key fehlen — zusätzlich die Audio-Analyse. Der
-    /// nil-Guard in `analyzeIfNeeded` sorgt dafür, dass die teure aubio/
-    /// KeyFinder-Pipeline nur dort läuft, wo wirklich etwas fehlt.
+    /// nil-Guard in `analyzeIfNeeded` sorgt dafür, dass die teure Analyse
+    /// (aubio für BPM, ChromaKeyAnalyzer für den Key) nur dort läuft, wo
+    /// wirklich etwas fehlt.
     /// Bei aktivem Filter nur die sichtbaren Tracks.
     func analyzeAllMissing() {
         for track in visibleTracks {

@@ -180,6 +180,49 @@ final class ChromaKeyAnalyzerTests: XCTestCase {
         XCTAssertEqual(key, CamelotKey("8B"))
     }
 
+    // MARK: - PCM-Pfad und AnalysisCoordinator
+
+    func test_analyzeKeyFromPCM_matchesStreamingFromFile() async throws {
+        let url = try Self.writeCadenceFile(major: true)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let pcm = try PCMLoader.load(url: url)
+        let fromPCM = analyzer.analyzeChroma(pcm: pcm)
+        let fromFile = try await analyzer.analyzeChroma(url: url)
+        XCTAssertEqual(fromPCM.frameCount, fromFile.frameCount)
+        XCTAssertEqual(fromPCM.noteBins.count, fromFile.noteBins.count)
+        // Gleich bis auf Float32-Rundung: vDSP summiert je nach Blockgrenze in
+        // leicht anderer Reihenfolge (gemessen ~1e-8 relativ).
+        for (a, b) in zip(fromPCM.noteBins, fromFile.noteBins) {
+            XCTAssertEqual(a, b, accuracy: max(1e-6, abs(b) * 1e-6), "Blockaufteilung darf das Chromagramm nicht ändern")
+        }
+        XCTAssertEqual(analyzer.analyzeKey(pcm: pcm), CamelotKey("8B"))
+    }
+
+    func test_analysisCoordinator_keyOnly_streamsWithChromaKey() async throws {
+        let url = try Self.writeCadenceFile(major: false)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let result = try await AnalysisCoordinator().analyze(url: url, needsBPM: false, needsKey: true, bpmRange: .universal)
+        XCTAssertEqual(result.key, CamelotKey("8A"))
+        XCTAssertNil(result.bpm)
+    }
+
+    func test_analysisCoordinator_bpmAndKey_shareOneDecode() async throws {
+        let url = try Self.writeCadenceFile(major: true)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let result = try await AnalysisCoordinator().analyze(url: url, needsBPM: true, needsKey: true, bpmRange: .universal)
+        XCTAssertEqual(result.key, CamelotKey("8B"))
+    }
+
+    /// C-Dur- bzw. a-Moll-Kadenz als Stereo-WAV im Temp-Ordner.
+    static func writeCadenceFile(major: Bool) throws -> URL {
+        let prog: [[Int]] = major
+            ? [[48, 60, 64, 67], [41, 60, 65, 69], [43, 59, 62, 67], [48, 60, 64, 67]]
+            : [[45, 57, 60, 64], [38, 57, 62, 65], [40, 56, 59, 64], [45, 57, 60, 64]]
+        let url = FileManager.default.temporaryDirectory.appending(path: "cadence-\(UUID().uuidString).wav")
+        try writeStereoWAV(progression(prog, repeats: 3, sampleRate: 44100), sampleRate: 44100, to: url)
+        return url
+    }
+
     // MARK: - Signal-Helfer
 
     static func hz(_ midi: Int) -> Double { 440 * pow(2, Double(midi - 69) / 12) }

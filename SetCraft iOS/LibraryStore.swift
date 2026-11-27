@@ -30,7 +30,7 @@ final class LibraryStore {
     var isScanning = false
     var lastError: String?
 
-    /// Tracks, deren aubio/KeyFinder-Analyse gerade läuft. Wird von der
+    /// Tracks, deren BPM-/Key-Analyse gerade läuft. Wird von der
     /// `TrackRowView` gelesen, um statt der BPM einen Spinner zu zeigen.
     var analyzing: Set<UUID> = []
 
@@ -539,7 +539,7 @@ final class LibraryStore {
         }
     }
 
-    /// Startet aubio + libKeyFinder für einen Track (nur die noch fehlenden
+    /// Startet die Analyse (aubio für BPM, ChromaKeyAnalyzer für den Key) für einen Track (nur die noch fehlenden
     /// Werte). Resultate werden in `tracks` und über `LibraryRepository.save`
     /// auch in der Datei + DB-Cache aktualisiert. Wird vom Swipe-Trailing-
     /// Analyze in der Track-Liste aufgerufen.

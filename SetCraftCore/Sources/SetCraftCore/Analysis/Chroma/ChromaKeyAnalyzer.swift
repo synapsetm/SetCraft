@@ -55,6 +55,29 @@ public struct ChromaKeyAnalyzer: KeyAnalyzer {
         return pipeline.finish()
     }
 
+    /// Spektralanalyse auf bereits dekodiertem Mono-PCM (aus `PCMLoader.load`),
+    /// damit BPM- und Key-Analyse dieselbe Dekodierung teilen. Gefüttert wird
+    /// blockweise, damit die internen Puffer klein bleiben.
+    public func analyzeChroma(pcm: PCMLoader.PCM) -> ChromaResult {
+        let pipeline = ChromaPipeline(config: config, sampleRate: pcm.sampleRate)
+        pcm.samples.withUnsafeBytes { raw in
+            let all = raw.bindMemory(to: Float.self)
+            let chunk = 1 << 16
+            var offset = 0
+            while offset < all.count {
+                let n = min(chunk, all.count - offset)
+                pipeline.feed(UnsafeBufferPointer(rebasing: all[offset..<offset + n]))
+                offset += n
+            }
+        }
+        return pipeline.finish()
+    }
+
+    /// Tonart aus bereits dekodiertem Mono-PCM; `nil` bei Stille.
+    public func analyzeKey(pcm: PCMLoader.PCM) -> CamelotKey? {
+        classify(analyzeChroma(pcm: pcm))
+    }
+
     /// Bestimmt die Tonart aus einem fertigen Chromagramm mit den
     /// Klassifikations-Parametern dieser Konfiguration. `nil` bei Stille.
     public func classify(_ result: ChromaResult) -> CamelotKey? {
