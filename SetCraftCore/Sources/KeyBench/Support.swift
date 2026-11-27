@@ -10,7 +10,7 @@ struct Options: Sendable {
     var referencePath = "docs/research/key-datasets/reference.json"
     var dataPath: String?
     var outPath = "docs/research/key-results"
-    var analyzer: AnalyzerChoice = .keyfinder
+    var analyzer = AnalyzerChoice()
     var set = "test"
     var jobs = ProcessInfo.processInfo.activeProcessorCount
     var limit: Int?
@@ -21,7 +21,15 @@ struct Options: Sendable {
     static let usage = """
     KeyBench – MIREX-Messung der Key-Erkennung (docs/design/KEY-spec.md §7)
 
-      --analyzer <name>   \(AnalyzerChoice.allCases.map(\.rawValue).joined(separator: " | ")) (Default: keyfinder)
+      --analyzer <name>   \(AnalyzerChoice.Kind.allCases.map(\.rawValue).joined(separator: " | ")) (Default: keyfinder)
+
+      Nur für --analyzer chroma (Defaults nach Sha'ath 2011, Tabelle C.8):
+      --profile <name>    \(KeyProfiles.builtIn.map(\.name).joined(separator: " | ")) (Default: krumhansl)
+      --similarity <s>    cosine | correlation (Default: cosine)
+      --p <wert>          Q-Stretch p (Default: 0.8)
+      --octaves <n>       Anzahl Oktaven (Default: 6)
+      --lowest <midi>     tiefste Note als MIDI-Nummer (Default: 24 = C1)
+
       --set <name>        train | test | test-original (Default: test)
       --jobs <n>          gleichzeitige Analysen (Default: Anzahl Kerne)
       --limit <n>         nur die ersten n Tracks (Schnelltest)
@@ -43,8 +51,25 @@ struct Options: Sendable {
             switch arg {
             case "--analyzer":
                 let v = try value(arg)
-                guard let a = AnalyzerChoice(rawValue: v) else { throw UsageError(message: "Unbekannter Analyzer: \(v)") }
-                o.analyzer = a
+                guard let k = AnalyzerChoice.Kind(rawValue: v) else { throw UsageError(message: "Unbekannter Analyzer: \(v)") }
+                o.analyzer.kind = k
+            case "--profile":
+                let v = try value(arg)
+                guard let p = KeyProfiles.builtIn.first(where: { $0.name == v }) else { throw UsageError(message: "Unbekanntes Profil: \(v)") }
+                o.analyzer.chroma.profiles = p
+            case "--similarity":
+                let v = try value(arg)
+                guard let s = ChromaKeyConfig.Similarity(rawValue: v) else { throw UsageError(message: "Unbekanntes Ähnlichkeitsmass: \(v)") }
+                o.analyzer.chroma.similarity = s
+            case "--p":
+                guard let p = Double(try value(arg)), p > 0 else { throw UsageError(message: "--p braucht eine Zahl > 0") }
+                o.analyzer.chroma.qStretch = p
+            case "--octaves":
+                guard let n = Int(try value(arg)), (1...8).contains(n) else { throw UsageError(message: "--octaves braucht 1…8") }
+                o.analyzer.chroma.octaves = n
+            case "--lowest":
+                guard let n = Int(try value(arg)), (12...60).contains(n) else { throw UsageError(message: "--lowest braucht eine MIDI-Nummer 12…60") }
+                o.analyzer.chroma.lowestMIDINote = n
             case "--set": o.set = try value(arg)
             case "--jobs":
                 guard let n = Int(try value(arg)), n > 0 else { throw UsageError(message: "--jobs braucht eine Zahl > 0") }
@@ -197,6 +222,7 @@ struct Report {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let date = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
         var base = "\(date)-\(analyzer.name)-\(options.set)"
+        if analyzer.kind == .chroma { base += "-\(analyzer.configID)" }
         if let label = options.label { base += "-\(label)" }
         if options.limit != nil { base += "-limit\(options.limit!)" }
 
@@ -217,7 +243,7 @@ struct Report {
         # Key-Messung: \(analyzer.name), Set `\(options.set)`
 
         - Datum: \(date)
-        - Analyzer: `\(analyzer.name)` (Konfiguration `\(analyzer.configID)`)
+        - Analyzer: `\(analyzer.name)` (Konfiguration `\(analyzer.configID)`)\(analyzer.parameterSummary.map { "\n- Parameter: \($0)" } ?? "")
         - Referenz: `\(options.referencePath)`\(options.limit.map { ", nur die ersten \($0) Tracks" } ?? "")
         - Tracks: \(s.total), ohne Ergebnis: \(evaluation.noResult) (davon Fehler: \(evaluation.errors))
 

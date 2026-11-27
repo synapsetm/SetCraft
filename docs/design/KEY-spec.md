@@ -81,7 +81,8 @@ Q   = p · (2^(1/12) − 1)                      (2.6)   mit p = 0.8
 l_k = (1 − Q/2) · f_k · N / s                 (2.4)   linke Grenze in FFT-Bins
 r_k = (1 + Q/2) · f_k · N / s                 (2.5)   rechte Grenze
 w_{x,k} = 1 − cos(2π · (x − l_k) / (r_k − l_k))                       (2.8)
-c_{b,k} = (w_{b,k} · f_k / b) / Σ_{i=⌈l_k⌉}^{⌊r_k⌋} w_{i,k}   für l_k ≤ b ≤ r_k   (2.7)
+c_{b,k} = (w_{b,k} · f_k) / Σ_{i=⌈l_k⌉}^{⌊r_k⌋} w_{i,k}       für l_k ≤ b ≤ r_k   (2.7)
+(korrigiert 2026-11-27 nach dem Paper, S. 21: kein Faktor 1/b)
 ```
 - Koeffizienten einmal vorberechnen (Matrix 72 × N/2), pro Frame: `chroma72 = C · |FFT|`.
 - Mit **p = 0.8** überlappen benachbarte Fenster nicht mehr; laut Arbeit deutlich genauer als p = 3.8
@@ -203,10 +204,15 @@ Bestehendes `CamelotKey` in SetCraftCore verwenden, nicht neu erfinden.
 **Aufbereitung**
 - Nur Tracks mit hoher Konfidenz, **einer** Tonart und Dur/Moll verwenden. Ausschliessen: Tonart-/Moduswechsel,
   modale Skalen, «other»/atonal.
-- **Aufteilung (entschieden 2026-11-27):** Train = **GiantSteps+** (gefiltert), Test = **GiantSteps Key**
-  (604, gefiltert). Zwei disjunkte Track-Mengen statt 70/30-Split: kein Leck zwischen Tuning und
-  Bericht, und der Test-Score ist direkt mit publizierten GiantSteps-Zahlen vergleichbar.
-  ID-Listen versioniert im Repo (`docs/research/key-datasets/`). Tuning nur auf Train.
+- **GiantSteps MTG Key Dataset** — 1486 Beatport-Previews, annotiert von Ángel Faraldo mit Konfidenz 0–2,
+  **disjunkt** zu GiantSteps Key. https://github.com/GiantSteps/giantsteps-mtg-key-dataset
+- Achtung: GiantSteps+ ist **kein** eigener Datensatz, sondern eine Neu-Annotation derselben Tracks wie
+  GiantSteps Key (599 von 600 IDs identisch).
+- **Aufteilung (entschieden 2026-11-27):** Train = **GiantSteps MTG Key** (gefiltert). Test = die
+  **GiantSteps-Key-Tracks** mit den revidierten **GiantSteps+**-Labels (gefiltert nach Konfidenz).
+  Zusätzlich ein Score auf den Original-Labels von GiantSteps Key, nur zum Vergleich mit publizierten
+  Zahlen. Zwei disjunkte Track-Mengen statt 70/30-Split: kein Leck zwischen Tuning und Bericht.
+  Versionierte Liste in `docs/research/key-datasets/reference.json`. Tuning nur auf Train.
 
 ### 6.2 Eigene Bibliothek (zweite Messreihe)
 - 30–50 eigene Psytrance/DnB-Tracks mit **eindeutiger** Tonart. Strittige Tracks weglassen statt raten.
@@ -261,7 +267,7 @@ Tuning 1–3 Sitzungen. Eigene Zeit: ca. 1 h Stichproben + Review der Ergebnisse
 ---
 
 ## 9. Abnahme
-- MIREX auf dem Testset (GiantSteps Key) **≥ 60** (Mixed In Key lag in Sha'aths Test bei 62.1, KeyFinder bei 68.6).
+- MIREX auf dem Testset (GiantSteps Key, GiantSteps+-Labels) **≥ 60** (Mixed In Key lag in Sha'aths Test bei 62.1, KeyFinder bei 68.6).
 - Nicht mehr als 5 Punkte unter dem Vergleichswert von `KeyFinderAnalyzer` auf demselben Testset.
 - Analysezeit pro Track auf iPhone ≤ 2 s für einen 7-min-Track.
 - Kein Code, keine Zahlenwerte aus libKeyFinder oder Essentia; Quellen im README-Lizenzabschnitt genannt

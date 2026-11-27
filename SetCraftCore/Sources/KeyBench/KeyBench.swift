@@ -100,31 +100,45 @@ struct KeyBench {
 
 // MARK: - Analyzer-Auswahl
 
-enum AnalyzerChoice: String, CaseIterable, Sendable {
-    case keyfinder
+struct AnalyzerChoice: Sendable {
+    enum Kind: String, CaseIterable, Sendable {
+        case keyfinder
+        case chroma
+    }
 
-    var name: String { rawValue }
+    var kind: Kind = .keyfinder
+    /// Nur für `.chroma`.
+    var chroma = ChromaKeyConfig()
+
+    var name: String { kind.rawValue }
 
     /// Fliesst in den Cache-Schlüssel. Ändert sich der Analyzer oder seine
     /// Parameter, muss sich diese ID ändern.
     var configID: String {
-        switch self {
+        switch kind {
         case .keyfinder: "libkeyfinder-v1"
+        case .chroma: "\(chroma.profiles.name)-\(chroma.configID)"
         }
     }
 
     /// Ob Einzelergebnisse (Fehltreffer-Liste, CSV) geschrieben werden dürfen.
     /// Für libKeyFinder bewusst nicht: nur Gesamtscore als Vergleichswert,
     /// damit niemand gegen dessen Einzelausgaben optimiert (KEY-spec.md §1).
-    var reportsDetails: Bool {
-        switch self {
-        case .keyfinder: false
-        }
+    var reportsDetails: Bool { kind != .keyfinder }
+
+    /// Lesbare Parameterliste für den Bericht.
+    var parameterSummary: String? {
+        guard kind == .chroma else { return nil }
+        let c = chroma
+        return "Profile \(c.profiles.name), \(c.similarity.rawValue), p = \(c.qStretch), "
+            + "\(c.octaves) Oktaven ab MIDI \(c.lowestMIDINote), FFT \(c.fftSize)/\(c.hopSize), "
+            + "Tiefpass \(Int(c.lowpassCutoffHz)) Hz, Ziel-Rate \(Int(c.targetSampleRate)) Hz"
     }
 
     func make() -> any KeyAnalyzer {
-        switch self {
+        switch kind {
         case .keyfinder: KeyFinderAnalyzer()
+        case .chroma: ChromaKeyAnalyzer(config: chroma)
         }
     }
 }
