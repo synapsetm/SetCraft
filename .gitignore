@@ -50,3 +50,7 @@ TestData/
 
 # Paper nur lokal ablegen (Quelle und Link stehen in docs/design/KEY-spec.md)
 docs/research/*.pdf
+
+# Paper nur lokal (Urheberrecht), siehe docs/research/papers/README.md
+docs/research/papers/*
+!docs/research/papers/README.md
