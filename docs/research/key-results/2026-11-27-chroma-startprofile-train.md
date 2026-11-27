@@ -31,7 +31,7 @@
   gewinnt die Korrelation, bei BRAW und Krumhansl der Kosinus. EDMM (flaches Dur) funktioniert nur mit
   Korrelation: Beim Kosinus ergibt das konstante Dur-Profil für alle 12 Dur-Tonarten denselben Wert und
   schlägt oft das Moll-Profil. Dann gewinnt die zuerst geprüfte Dur-Tonart, daher 636 Fehltreffer. Bei der
-  Korrelation ist ein konstantes Profil nach Abzug des Mittelwerts null und verliert immer, alles geht nach Moll.
+  Korrelation ist ein konstantes Profil nach Abzug des Mittelwerts null (Wert 0) und verliert fast immer, fast alles geht nach Moll.
 - Temperley: Kosinus = Korrelation, weil Dur und Moll dieselben zwölf Werte enthalten (gleicher Mittelwert,
   gleiche Norm). Die Rangfolge der 24 Kandidaten ist dadurch identisch.
 - Laufzeit: Median 0.18 s pro 2-min-Ausschnitt auf dem Mac (10 parallel).
