@@ -180,6 +180,93 @@ final class ChromaKeyAnalyzerTests: XCTestCase {
         XCTAssertEqual(key, CamelotKey("8B"))
     }
 
+    // MARK: - Stufe 1: modale Varianten, Obertöne, Confidence, Stimmung, Kompression
+
+    func test_modalVariants_swapTheAlteredDegree() {
+        let p = KeyProfiles.braw.adding([.phrygian, .mixolydian])
+        XCTAssertEqual(p.templates.count, 4)
+        let phrygian = p.templates[2]
+        XCTAssertEqual(phrygian.mode, .minor)
+        XCTAssertEqual(phrygian.values[1], KeyProfiles.braw.minor[2])   // ♭2 bekommt das Gewicht der 2
+        XCTAssertEqual(phrygian.values[2], KeyProfiles.braw.minor[1])
+        let mixolydian = p.templates[3]
+        XCTAssertEqual(mixolydian.mode, .major)
+        XCTAssertEqual(mixolydian.values[10], KeyProfiles.braw.major[11])  // ♭7 bekommt das Gewicht der 7
+        XCTAssertEqual(p.name, "braw+phrygian+mixolydian")
+    }
+
+    func test_phrygianTemplate_mapsToMinorOfSameTonic() {
+        // E phrygisch: E F G A H C D, Tonika E und Quinte H betont, ♭2 (F) deutlich.
+        var chroma = [Double](repeating: 0, count: 12)
+        for (pc, v) in [(4, 3.0), (5, 1.2), (7, 1.0), (9, 0.8), (11, 2.2), (0, 0.8), (2, 0.6)] { chroma[pc] = v }
+        let c = KeyClassifier(profiles: KeyProfiles.braw.adding([.phrygian]), similarity: .cosine)
+        XCTAssertEqual(c.classify(chroma), CamelotKey("9A"), "E-Moll")
+    }
+
+    func test_estimate_marginIsLargerForClearChroma() {
+        let c = KeyClassifier(profiles: .braw, similarity: .cosine)
+        var clear = [Double](repeating: 0, count: 12)
+        for (pc, v) in [(9, 3.0), (0, 1.5), (4, 2.5), (11, 0.6), (2, 0.6), (5, 0.5), (7, 0.9)] { clear[pc] = v }
+        // Nur A und E: passt zu a-Moll wie zu A-Dur und E-Moll fast gleich gut.
+        var ambiguous = [Double](repeating: 0, count: 12)
+        ambiguous[9] = 1
+        ambiguous[4] = 1
+        let e1 = c.estimate(clear)!, e2 = c.estimate(ambiguous)!
+        XCTAssertEqual(e1.key, CamelotKey("8A"))
+        XCTAssertGreaterThan(e1.margin, e2.margin)
+        XCTAssertGreaterThanOrEqual(e2.margin, 0)
+    }
+
+    func test_overtoneCorrection_subtractsFromHarmonicBins() {
+        var bins = [Double](repeating: 0, count: 72)
+        bins[9] = 10        // A1
+        bins[9 + 19] = 6    // E3 – 3. Harmonische von A1
+        bins[9 + 28] = 1    // C#4 – 5. Harmonische
+        let r = ChromaResult(noteBins: bins, lowestMIDINote: 24, frameCount: 1, rmsDB: -20)
+        let c = r.correctedNoteBins(.init(h3: 0.5, h5: 0.2, h6: 0))
+        XCTAssertEqual(c[9], 10)
+        XCTAssertEqual(c[28], 1, accuracy: 1e-12)   // 6 − 0.5 · 10
+        XCTAssertEqual(c[37], 0)                    // 1 − 0.2 · 10 → abgeschnitten
+        XCTAssertEqual(r.correctedNoteBins(.init()), bins)
+    }
+
+    func test_tuningSearch_findsDetunedTone() {
+        // A4 um +33 Cent verstimmt.
+        let f = 440 * pow(2, 0.33 / 12)
+        var config = ChromaKeyConfig()
+        config.tuningSearch = true
+        let r = ChromaKeyAnalyzer(config: config).chroma(samples: Self.tone([f], seconds: 10, sampleRate: 44100), sampleRate: 44100)
+        XCTAssertEqual(r.tuningCents, 100.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(Self.argmax(r.noteBins), 45)
+        let inTune = ChromaKeyAnalyzer(config: config).chroma(samples: Self.tone([440], seconds: 10, sampleRate: 44100), sampleRate: 44100)
+        XCTAssertEqual(inTune.tuningCents, 0)
+    }
+
+    func test_frameCompression_normalisesAndCompresses() {
+        // Zwei Frames à 2 Bins: [8, 2] und [4, 0]; M = 8.
+        let store: [Float] = [8, 2, 4, 0]
+        let plain = ChromaPipeline.compressed(store, binCount: 2, eta: 0)
+        XCTAssertEqual(plain[0], 1.5, accuracy: 1e-12)    // 8/8 + 4/8
+        XCTAssertEqual(plain[1], 0.25, accuracy: 1e-12)
+        let log = ChromaPipeline.compressed(store, binCount: 2, eta: 100)
+        XCTAssertEqual(log[0], 1 + log1p(50) / log1p(100), accuracy: 1e-12)
+        XCTAssertGreaterThan(log[1] / log[0], plain[1] / plain[0], "Kompression hebt leise Bins an")
+    }
+
+    func test_spectralID_includesCompressionAndTuning() {
+        let a = ChromaKeyConfig()
+        var b = a
+        b.frameCompression = 10
+        var c = a
+        c.tuningSearch = true
+        var d = a
+        d.overtones = .init(h3: 0.3)
+        d.profiles = KeyProfiles.braw.adding([.dorian])
+        XCTAssertNotEqual(a.spectralID, b.spectralID)
+        XCTAssertNotEqual(a.spectralID, c.spectralID)
+        XCTAssertEqual(a.spectralID, d.spectralID, "Obertöne und Modi wirken erst bei der Klassifikation")
+    }
+
     // MARK: - PCM-Pfad und AnalysisCoordinator
 
     func test_analyzeKeyFromPCM_matchesStreamingFromFile() async throws {

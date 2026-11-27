@@ -40,6 +40,14 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
     public var lowestMIDINote: Int = 24
     /// Anzahl Oktaven ab `lowestMIDINote`, je ein Bin pro Halbton.
     public var octaves: Int = 6
+    /// Log-Kompression der Notenbins vor dem Summieren über die Frames:
+    /// `log(1 + η·v/M) / log(1 + η)` mit M = grösster Wert des Tracks. Dämpft
+    /// laute Passagen gegenüber leisen. `nil` = ohne (Sha'ath).
+    public var frameCompression: Double? = nil
+    /// Stimmung suchen: zusätzlich mit Notenfenstern ⅓ Halbton tiefer und höher
+    /// analysieren und die Variante mit der meisten Energie nehmen (für Tracks,
+    /// die nicht auf A440 gestimmt sind). Sha'ath fand dafür keinen Gewinn.
+    public var tuningSearch: Bool = false
 
     // MARK: Klassifikation (§2.5) – wirkt nicht auf das Chromagramm
 
@@ -53,6 +61,9 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
     /// C4–B5 ×1, C6–B6 ×0.8. Gilt für den Default-Bereich ab C1.
     public var octaveWeights: [Double] = [0.3, 1.2, 1.2, 1.0, 1.0, 0.8]
 
+    /// Obertöne herausrechnen, bevor auf 12 Tonklassen gefaltet wird. Default: aus.
+    public var overtones = OvertoneCorrection()
+
     /// Unter diesem RMS (über den ganzen Track, in dBFS) gilt der Track als Stille → `nil`.
     public var silenceThresholdDB: Double = -70
 
@@ -61,6 +72,27 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
         case cosine
         /// Pearson-Korrelation, Formel (2.9).
         case correlation
+    }
+
+    /// Anteil eines Notenbins, der vom Bin seiner Obertöne abgezogen wird. Die
+    /// 3. Harmonische liegt 19 Halbtöne über dem Grundton (Oktave + Quinte), die
+    /// 5. 28 (zwei Oktaven + grosse Terz), die 6. 31 (zwei Oktaven + Quinte). Ohne
+    /// Korrektur füttern sie Quinte und Terz – eine Quelle für Quintfehler.
+    public struct OvertoneCorrection: Sendable, Hashable, Codable {
+        public var h3: Double
+        public var h5: Double
+        public var h6: Double
+
+        public init(h3: Double = 0, h5: Double = 0, h6: Double = 0) {
+            self.h3 = h3
+            self.h5 = h5
+            self.h6 = h6
+        }
+
+        public var isNone: Bool { h3 == 0 && h5 == 0 && h6 == 0 }
+
+        /// (Abstand in Halbtönen, Anteil) je Harmonischer.
+        var terms: [(offset: Int, amount: Double)] { [(19, h3), (28, h5), (31, h6)] }
     }
 
     public init() {}
@@ -96,6 +128,8 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
         let qStretch: Double
         let lowestMIDINote: Int
         let octaves: Int
+        let frameCompression: Double?
+        let tuningSearch: Bool
 
         init(_ c: ChromaKeyConfig) {
             targetSampleRate = c.targetSampleRate
@@ -106,6 +140,8 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
             qStretch = c.qStretch
             lowestMIDINote = c.lowestMIDINote
             octaves = c.octaves
+            frameCompression = c.frameCompression
+            tuningSearch = c.tuningSearch
         }
     }
 

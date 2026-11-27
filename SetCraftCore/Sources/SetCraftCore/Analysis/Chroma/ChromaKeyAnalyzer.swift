@@ -88,8 +88,17 @@ public struct ChromaKeyAnalyzer: KeyAnalyzer {
     /// viele Tracks mit derselben Konfiguration (Harness). `classifier` muss aus
     /// `config.profiles` und `config.similarity` gebaut sein.
     public func classify(_ result: ChromaResult, using classifier: KeyClassifier) -> CamelotKey? {
+        estimate(result, using: classifier)?.key
+    }
+
+    /// Wie `classify(_:)`, zusätzlich mit Sicherheitsmass (`KeyClassifier.Estimate.margin`).
+    public func estimate(_ result: ChromaResult) -> KeyClassifier.Estimate? {
+        estimate(result, using: KeyClassifier(profiles: config.profiles, similarity: config.similarity))
+    }
+
+    public func estimate(_ result: ChromaResult, using classifier: KeyClassifier) -> KeyClassifier.Estimate? {
         guard !result.isSilent(thresholdDB: config.silenceThresholdDB) else { return nil }
-        return classifier.classify(result.chroma12(octaveWeights: config.octaveWeights))
+        return classifier.estimate(result.chroma12(octaveWeights: config.octaveWeights, overtones: config.overtones))
     }
 
     // MARK: - Für Tests
@@ -116,12 +125,15 @@ public struct ChromaResult: Sendable, Codable, Equatable {
     public let frameCount: Int
     /// RMS des ganzen Tracks in dBFS, nach unten auf −200 begrenzt (auch für leere Eingaben).
     public let rmsDB: Double
+    /// Bei `tuningSearch`: gewählte Verschiebung der Notenfenster in Cent (sonst 0).
+    public let tuningCents: Double
 
-    public init(noteBins: [Double], lowestMIDINote: Int, frameCount: Int, rmsDB: Double) {
+    public init(noteBins: [Double], lowestMIDINote: Int, frameCount: Int, rmsDB: Double, tuningCents: Double = 0) {
         self.noteBins = noteBins
         self.lowestMIDINote = lowestMIDINote
         self.frameCount = frameCount
         self.rmsDB = rmsDB
+        self.tuningCents = tuningCents
     }
 
     public func isSilent(thresholdDB: Double) -> Bool { rmsDB < thresholdDB }
@@ -132,8 +144,31 @@ public struct ChromaResult: Sendable, Codable, Equatable {
     /// Auf Tonklassen gefaltet, Oktave `o` (ab `lowestMIDINote`) mit
     /// `octaveWeights[o]` gewichtet. Fehlende Einträge zählen als 1.
     public func chroma12(octaveWeights: [Double]) -> [Double] {
+        Self.fold(noteBins, lowestMIDINote: lowestMIDINote, octaveWeights: octaveWeights)
+    }
+
+    /// Wie `chroma12(octaveWeights:)`, vorher mit Obertonkorrektur.
+    public func chroma12(octaveWeights: [Double], overtones: ChromaKeyConfig.OvertoneCorrection) -> [Double] {
+        Self.fold(correctedNoteBins(overtones), lowestMIDINote: lowestMIDINote, octaveWeights: octaveWeights)
+    }
+
+    /// Zieht von jedem Bin den Anteil ab, den die Obertöne tieferer Töne
+    /// beisteuern, und schneidet bei 0 ab. Linear – wirkt auf das summierte
+    /// Chromagramm deshalb wie Frame für Frame (bis auf das Abschneiden).
+    public func correctedNoteBins(_ overtones: ChromaKeyConfig.OvertoneCorrection) -> [Double] {
+        guard !overtones.isNone else { return noteBins }
+        var out = noteBins
+        for (k, v) in noteBins.enumerated() where v > 0 {
+            for term in overtones.terms where term.amount > 0 && k + term.offset < out.count {
+                out[k + term.offset] -= term.amount * v
+            }
+        }
+        return out.map { max(0, $0) }
+    }
+
+    private static func fold(_ bins: [Double], lowestMIDINote: Int, octaveWeights: [Double]) -> [Double] {
         var out = [Double](repeating: 0, count: 12)
-        for (k, v) in noteBins.enumerated() {
+        for (k, v) in bins.enumerated() {
             let octave = k / 12
             let w = octave < octaveWeights.count ? octaveWeights[octave] : 1
             out[(lowestMIDINote + k) % 12] += w * v
@@ -151,7 +186,9 @@ final class ChromaPipeline {
     private let config: ChromaKeyConfig
     private let factor: Int
     private let lowpass: [Float]
-    private let kernel: SpectralKernel
+    /// Ein Kernel, oder drei bei `tuningSearch` (⅓ Halbton tiefer, Mitte, höher).
+    private let kernels: [SpectralKernel]
+    private let offsetsCents: [Double]
     private let fft: FFTSetup
     private let log2n: vDSP_Length
     private let window: [Float]
@@ -160,7 +197,12 @@ final class ChromaPipeline {
     private var pending: [Float] = []
     /// Dezimiertes Signal, das noch keinen vollen Frame ergibt.
     private var frameBuffer: [Float] = []
-    private var noteSums: [Double]
+    /// Summe der Notenbins je Kernel.
+    private var noteSums: [[Double]]
+    /// Bei `frameCompression`: alle Frames je Kernel, denn die Kompression
+    /// braucht den Höchstwert des ganzen Tracks.
+    private var frameStore: [[Float]]
+    private var frameNotes: [Double]
     private var frames = 0
     private var sumSquares: Double = 0
     private var inputCount = 0
@@ -181,12 +223,15 @@ final class ChromaPipeline {
         taps |= 1   // ungerade → symmetrisch um ein Mittel-Sample
         lowpass = factor > 1 ? Self.lowpassFIR(taps: taps, cutoff: config.lowpassCutoffHz, sampleRate: sampleRate) : [1]
 
-        kernel = SpectralKernel(config: config, sampleRate: decimatedRate)
+        offsetsCents = config.tuningSearch ? [0, -100.0 / 3, 100.0 / 3] : [0]
+        kernels = offsetsCents.map { SpectralKernel(config: config, sampleRate: decimatedRate, offsetSemitones: $0 / 100) }
         log2n = vDSP_Length(config.fftSize.trailingZeroBitCount)
         fft = vDSP_create_fftsetup(log2n, FFTRadix(kFFTRadix2))!
         window = vDSP.window(ofType: Float.self, usingSequence: .blackman, count: config.fftSize, isHalfWindow: false)
 
-        noteSums = Array(repeating: 0, count: config.binCount)
+        noteSums = Array(repeating: Array(repeating: 0, count: config.binCount), count: offsetsCents.count)
+        frameStore = Array(repeating: [], count: offsetsCents.count)
+        frameNotes = Array(repeating: 0, count: config.binCount)
         windowed = Array(repeating: 0, count: config.fftSize)
         real = Array(repeating: 0, count: config.fftSize / 2)
         imag = Array(repeating: 0, count: config.fftSize / 2)
@@ -225,8 +270,31 @@ final class ChromaPipeline {
         }
         let rms = inputCount > 0 ? (sumSquares / Double(inputCount)).squareRoot() : 0
         let rmsDB = rms > 0 ? max(-200, 20 * log10(rms)) : -200
-        return ChromaResult(noteBins: noteSums, lowestMIDINote: config.lowestMIDINote,
-                            frameCount: frames, rmsDB: rmsDB)
+
+        // Stimmung: die Kernel-Variante mit der meisten (unkomprimierten) Energie.
+        var chosen = 0
+        for i in noteSums.indices.dropFirst() where noteSums[i].reduce(0, +) > noteSums[chosen].reduce(0, +) {
+            chosen = i
+        }
+        var bins = noteSums[chosen]
+        if let eta = config.frameCompression {
+            bins = Self.compressed(frameStore[chosen], binCount: config.binCount, eta: eta)
+        }
+        return ChromaResult(noteBins: bins, lowestMIDINote: config.lowestMIDINote,
+                            frameCount: frames, rmsDB: rmsDB, tuningCents: offsetsCents[chosen])
+    }
+
+    /// Summe über die Frames von `log(1 + η·v/M) / log(1 + η)`, M = Höchstwert
+    /// aller Frames. η = 0 heisst: nur auf M normiert, ohne Kompression.
+    static func compressed(_ store: [Float], binCount: Int, eta: Double) -> [Double] {
+        var out = [Double](repeating: 0, count: binCount)
+        guard let m = store.max(), m > 0 else { return out }
+        let denom = eta > 0 ? log1p(eta) : 1
+        for (i, v) in store.enumerated() {
+            let x = Double(v) / Double(m)
+            out[i % binCount] += eta > 0 ? log1p(eta * x) / denom : x
+        }
+        return out
     }
 
     private func processFrame(_ frame: ArraySlice<Float>) {
@@ -246,7 +314,14 @@ final class ChromaPipeline {
                 vDSP_zvabs(&split, 1, &magnitude, 1, vDSP_Length(n / 2))
             }
         }
-        kernel.apply(magnitude, accumulatingInto: &noteSums)
+        for (i, kernel) in kernels.enumerated() {
+            for j in frameNotes.indices { frameNotes[j] = 0 }
+            kernel.apply(magnitude, accumulatingInto: &frameNotes)
+            for j in frameNotes.indices { noteSums[i][j] += frameNotes[j] }
+            if config.frameCompression != nil {
+                frameStore[i].append(contentsOf: frameNotes.map(Float.init))
+            }
+        }
         frames += 1
     }
 
@@ -277,12 +352,12 @@ struct SpectralKernel: Sendable {
     }
     let rows: [Row]
 
-    init(config: ChromaKeyConfig, sampleRate s: Double) {
+    init(config: ChromaKeyConfig, sampleRate s: Double, offsetSemitones: Double = 0) {
         let n = Double(config.fftSize)
         let q = config.qStretch * (pow(2, 1.0 / 12) - 1)          // (2.6)
         let maxBin = config.fftSize / 2 - 1
         rows = (0..<config.binCount).map { k in
-            let midi = Double(config.lowestMIDINote + k)
+            let midi = Double(config.lowestMIDINote + k) + offsetSemitones
             let f = 440 * pow(2, (midi - 69) / 12)
             let l = (1 - q / 2) * f * n / s                        // (2.4)
             let r = (1 + q / 2) * f * n / s                        // (2.5)

@@ -9,12 +9,64 @@ public struct KeyProfiles: Sendable, Hashable, Codable {
     public var name: String
     public var major: [Double]
     public var minor: [Double]
+    /// Zusätzliche Templates für modale Färbungen, aus dem Grundprofil
+    /// abgeleitet (siehe `ModalVariant`). Leer = nur Dur und Moll.
+    public var modalVariants: [ModalVariant]
 
-    public init(name: String, major: [Double], minor: [Double]) {
+    public init(name: String, major: [Double], minor: [Double], modalVariants: [ModalVariant] = []) {
         precondition(major.count == 12 && minor.count == 12, "Tonprofile brauchen je 12 Werte")
         self.name = name
         self.major = major
         self.minor = minor
+        self.modalVariants = modalVariants
+    }
+
+    /// Modale Färbung als zusätzliches Template. Abgeleitet aus dem Grundprofil,
+    /// indem das Gewicht der veränderten Stufe mit dem ihrer Nachbarstufe
+    /// getauscht wird – reine Musiktheorie, kein eigener Zahlenwert. Erkannt
+    /// wird weiterhin Dur oder Moll derselben Tonika (so annotiert auch
+    /// GiantSteps+: „F minor phrygian“ gilt als F-Moll).
+    public enum ModalVariant: String, CaseIterable, Sendable, Hashable, Codable {
+        /// Moll mit ♭2 statt 2.
+        case phrygian
+        /// Moll mit 6 statt ♭6.
+        case dorian
+        /// Moll mit 7 statt ♭7.
+        case harmonicMinor
+        /// Dur mit ♭7 statt 7.
+        case mixolydian
+
+        public var mode: CamelotKey.Mode { self == .mixolydian ? .major : .minor }
+
+        /// Die beiden Stufen (Halbtöne über der Tonika), deren Gewichte getauscht werden.
+        var swappedDegrees: (Int, Int) {
+            switch self {
+            case .phrygian: (1, 2)
+            case .dorian: (8, 9)
+            case .harmonicMinor: (10, 11)
+            case .mixolydian: (10, 11)
+            }
+        }
+    }
+
+    /// Dieses Profil mit zusätzlichen modalen Varianten.
+    public func adding(_ variants: [ModalVariant]) -> KeyProfiles {
+        var p = self
+        p.modalVariants = variants
+        if !variants.isEmpty { p.name = name + "+" + variants.map(\.rawValue).joined(separator: "+") }
+        return p
+    }
+
+    /// Alle Templates mit Tonika C: Moll, Dur, dann die modalen Varianten.
+    public var templates: [(mode: CamelotKey.Mode, values: [Double])] {
+        var out: [(mode: CamelotKey.Mode, values: [Double])] = [(.minor, minor), (.major, major)]
+        for v in modalVariants {
+            var values = v.mode == .major ? major : minor
+            let (a, b) = v.swappedDegrees
+            values.swapAt(a, b)
+            out.append((v.mode, values))
+        }
+        return out
     }
 
     /// Krumhansl, C. L. (1990): *Cognitive Foundations of Musical Pitch*, S. 30.
@@ -69,7 +121,10 @@ public struct KeyProfiles: Sendable, Hashable, Codable {
 
     /// Profil für `mode` mit Tonika `tonic`: Wert an Tonklasse i = Grundprofil[(i − tonic) mod 12].
     func rotated(_ mode: CamelotKey.Mode, tonic: Int) -> [Double] {
-        let base = (mode == .major) ? major : minor
-        return (0..<12).map { base[(($0 - tonic) % 12 + 12) % 12] }
+        Self.rotate(mode == .major ? major : minor, tonic: tonic)
+    }
+
+    static func rotate(_ values: [Double], tonic: Int) -> [Double] {
+        (0..<12).map { values[(($0 - tonic) % 12 + 12) % 12] }
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 public struct CamelotKey: Hashable, Sendable, CustomStringConvertible {
-    public enum Mode: String, Sendable, Hashable {
+    public enum Mode: String, Sendable, Hashable, Codable {
         case minor = "A"
         case major = "B"
     }
