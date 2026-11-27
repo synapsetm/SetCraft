@@ -47,6 +47,10 @@ Standard für Beat-/Tempo-Tracking. **DnB-Warnung:** Oktavfehler (174 → 87). K
 ### Key-Analyse — libKeyFinder (GPL, C++)
 Vom Mixxx-Team gepflegt, qualitativ das Beste im Open-Source-Bereich. Ergebnis auf Camelot mappen.
 
+> **Abgelöst 2026-11-27** durch den eigenen `ChromaKeyAnalyzer` (nur Accelerate, umgesetzt nach der
+> publizierten Methode von Sha'ath 2011) auf macOS und iOS – siehe `docs/design/KEY-spec.md`.
+> libKeyFinder bleibt vorerst nur als Vergleichswert im Harness `KeyBench` gelinkt.
+
 ### Waveform — Accelerate/vDSP (Analyse) + Metal (Rendering)
 Keine fertige Library für die frequenzbasierte RGB-Waveform — das ist der selbst gebaute Teil.
 - vDSP: FFT pro Zeitfenster, Energie in 3 Bändern.

@@ -40,7 +40,7 @@ oder durch permissiv lizenzierte ersetzt werden. Der macOS-Weg ist davon nicht b
 | Audio laden/dekodieren | AVFoundation (`AVAudioFile`) |
 | Abspielen + Tempo/Key | AVAudioEngine + `AVAudioUnitVarispeed` (Tempo) + `AVAudioUnitTimePitch` (Master-Key) |
 | BPM-Analyse | aubio (GPL) |
-| Key-Analyse | libKeyFinder (GPL) → Camelot |
+| Key-Analyse | `ChromaKeyAnalyzer` (eigene Umsetzung nach Sha'ath 2011, nur Accelerate) → Camelot; libKeyFinder nur noch als Vergleich in `KeyBench` (siehe `docs/design/KEY-spec.md`) |
 | Waveform-DSP (3 Bänder) | Accelerate / vDSP |
 | Waveform-Rendering | Metal |
 | Tags lesen/schreiben | TagLib (LGPL) |

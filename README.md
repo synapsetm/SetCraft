@@ -56,7 +56,8 @@ beat-matched chops.
   looks like a spelling fix (`IK N` → `Ikøn`), adds a mix version you lack, or
   resolves swapped artist/title sides. A disagreement never reaches "high"
   confidence and is never pre-selected.
-- **Automatic BPM and key analysis** (aubio + libKeyFinder) on track open or
+- **Automatic BPM and key analysis** (aubio for BPM, an in-house chroma key
+  detector for the key — see [Licenses](#licenses)) on track open or
   via the menu's "Analyze all" button. BPM octave correction by genre preset
   (Universal / DnB / Psy-Trance / House / HipHop / Disco), plus a ⅔ / 1½
   factor for triplet mis-detections. Re-analyze and manual ×2 / ÷2 / ×1.5 /
@@ -309,8 +310,10 @@ reproduced from the tag.
 `ChromaKeyAnalyzer` (SetCraftCore) is the permissively licensed replacement
 for libKeyFinder in the iOS target, specified in `docs/design/KEY-spec.md`.
 It implements the method as *published* — written from the papers, not from
-libKeyFinder's or Essentia's code — and uses only Accelerate. Until the iOS
-switch is decided (KEY-spec §9), the app keeps using libKeyFinder.
+libKeyFinder's or Essentia's code — and uses only Accelerate. Since 2026-11-27
+both apps use it for key detection. libKeyFinder is still linked, as the
+comparison baseline of the `KeyBench` harness, so the GPL situation above is
+unchanged until libKeyFinder and aubio leave the iOS target.
 
 | Source | Used for |
 |---|---|
