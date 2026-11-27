@@ -181,9 +181,23 @@ struct AnalyzerChoice: Sendable {
     }
 
     static func describe(_ c: ChromaKeyConfig) -> String {
-        "Profil \(c.profiles.name), \(c.similarity.rawValue), Oktav-Gewichte \(describeWeights(c.octaveWeights)), "
-            + "p = \(c.qStretch), \(c.octaves) Oktaven ab MIDI \(c.lowestMIDINote), FFT \(c.fftSize)/\(c.hopSize), "
-            + "Tiefpass \(Int(c.lowpassCutoffHz)) Hz, Ziel-Rate \(Int(c.targetSampleRate)) Hz"
+        describeClassification(c) + ", " + describeSpectral(c)
+    }
+
+    static func describeClassification(_ c: ChromaKeyConfig) -> String {
+        var parts = ["Profil \(c.profiles.name)", c.similarity.rawValue, "Oktav-Gewichte \(describeWeights(c.octaveWeights))"]
+        if !c.overtones.isNone {
+            parts.append(String(format: "Obertöne h3 %g / h5 %g / h6 %g", c.overtones.h3, c.overtones.h5, c.overtones.h6))
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    static func describeSpectral(_ c: ChromaKeyConfig) -> String {
+        var parts = ["p = \(c.qStretch)", "\(c.octaves) Oktaven ab MIDI \(c.lowestMIDINote)", "FFT \(c.fftSize)/\(c.hopSize)",
+                     "Tiefpass \(Int(c.lowpassCutoffHz)) Hz", "Ziel-Rate \(Int(c.targetSampleRate)) Hz"]
+        if let eta = c.frameCompression { parts.append(String(format: "Kompression η = %g", eta)) }
+        if c.tuningSearch { parts.append("Stimmungssuche ±⅓ Halbton") }
+        return parts.joined(separator: ", ")
     }
 
     static func describeWeights(_ w: [Double]) -> String {

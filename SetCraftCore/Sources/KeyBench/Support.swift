@@ -32,6 +32,10 @@ struct Options: Sendable {
       --similarity <s>    cosine | correlation (Default: cosine)
       --weights <liste>   Gewicht pro Oktave ab der tiefsten, z. B. 0,1,1,1,1,1
                           (Default: 0.3,1.2,1.2,1,1,0.8)
+      --modal <liste>     modale Zusatz-Templates: none | all | phrygian,dorian,harmonicMinor,mixolydian
+      --overtones <liste> Obertonkorrektur h3,h5,h6, z. B. 0.3,0.1,0 (Default: aus)
+      --compression <η>   Log-Kompression pro Frame, η ≥ 0 (0 = nur normieren; Default: aus)
+      --tuning-search     Stimmung ±⅓ Halbton suchen
       --p <wert>          Q-Stretch p (Default: 0.8)
       --octaves <n>       Anzahl Oktaven (Default: 6)
       --lowest <midi>     tiefste Note als MIDI-Nummer (Default: 24 = C1)
@@ -56,6 +60,7 @@ struct Options: Sendable {
     static func parse(_ args: [String]) throws -> Options {
         var o = Options(root: findRoot())
         var setGiven = false
+        var modal: [KeyProfiles.ModalVariant]?
         var it = args.makeIterator()
         func value(_ flag: String) throws -> String {
             guard let v = it.next() else { throw UsageError(message: "\(flag) braucht einen Wert") }
@@ -82,6 +87,26 @@ struct Options: Sendable {
                     throw UsageError(message: "--weights braucht eine Liste nicht-negativer Zahlen, z. B. 0,1,1,1,1,1")
                 }
                 o.analyzer.chroma.octaveWeights = w
+            case "--modal":
+                let v = try value(arg)
+                switch v {
+                case "none": modal = []
+                case "all": modal = KeyProfiles.ModalVariant.allCases
+                default:
+                    let list = v.split(separator: ",").map { String($0) }
+                    let parsed = list.compactMap(KeyProfiles.ModalVariant.init(rawValue:))
+                    guard parsed.count == list.count else { throw UsageError(message: "Unbekannter Modus in --modal: \(v)") }
+                    modal = parsed
+                }
+            case "--overtones":
+                let v = try value(arg)
+                let a = v.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+                guard a.count == 3, a.allSatisfy({ $0 >= 0 }) else { throw UsageError(message: "--overtones braucht drei Zahlen ≥ 0: h3,h5,h6") }
+                o.analyzer.chroma.overtones = .init(h3: a[0], h5: a[1], h6: a[2])
+            case "--compression":
+                guard let eta = Double(try value(arg)), eta >= 0 else { throw UsageError(message: "--compression braucht eine Zahl ≥ 0") }
+                o.analyzer.chroma.frameCompression = eta
+            case "--tuning-search": o.analyzer.chroma.tuningSearch = true
             case "--p":
                 guard let p = Double(try value(arg)), p > 0 else { throw UsageError(message: "--p braucht eine Zahl > 0") }
                 o.analyzer.chroma.qStretch = p
@@ -112,6 +137,14 @@ struct Options: Sendable {
             case "-h", "--help": throw UsageError(message: "")
             default: throw UsageError(message: "Unbekannte Option: \(arg)")
             }
+        }
+        if let modal {
+            var base = o.analyzer.chroma.profiles
+            base.modalVariants = []
+            if let original = KeyProfiles.builtIn.first(where: { $0.major == base.major && $0.minor == base.minor }) {
+                base.name = original.name
+            }
+            o.analyzer.chroma.profiles = base.adding(modal)
         }
         if o.tune {
             o.analyzer.kind = .chroma
