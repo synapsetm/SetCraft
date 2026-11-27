@@ -49,7 +49,7 @@ Grundlage ist die publizierte Masterarbeit des libKeyFinder-Autors:
 `PCMLoader` und **nur** Accelerate/vDSP. Kein C++, keine Fremd-Library.
 Auswahl per Target bzw. Einstellung:
 - iOS: `ChromaKeyAnalyzer` (Pflicht, sobald er die Abnahme erreicht).
-- macOS: zunächst weiter `KeyFinderAnalyzer`; Umschaltung erst nach Vergleich auf gleichem Testset.
+- macOS: zunächst weiter `KeyFinderAnalyzer`; Umschaltung nur, wenn das macOS-Kriterium in §9 erfüllt ist.
 
 Bestehende Regeln gelten weiter: Key in Camelot, Schreiben in `TKEY`/`INITIALKEY` usw. wie bisher;
 Wiedergabewerte (verschobener Key) werden nie persistiert (SPEC §5b).
@@ -243,8 +243,9 @@ Eigenes Kommandozeilen-Target oder Test-Target in Swift (kein Python nötig):
    | sonst | 0 | |
 
    Score = Summe / Anzahl × 100.
-4. Ausgabe: MIREX-Score, Anzahl je Kategorie (wie Tabelle 4.2), Liste der Fehltreffer mit erwartetem/erkanntem
-   Key, Laufzeit pro Track. Ergebnis als Markdown/CSV nach `docs/research/key-results/`.
+4. Ausgabe: MIREX-Score, Anzahl je Kategorie (wie Tabelle 4.2), Anteil Camelot-inkompatibler Fehler
+   (gleichnamig + falsch, siehe §9), Liste der Fehltreffer mit erwartetem/erkanntem Key, Laufzeit pro Track.
+   Ergebnis als Markdown/CSV nach `docs/research/key-results/`.
 5. Einmalig dieselbe Messung mit `KeyFinderAnalyzer` als **Vergleichswert** (nur Score festhalten, siehe 1).
 
 ---
@@ -259,19 +260,51 @@ Eigenes Kommandozeilen-Target oder Test-Target in Swift (kein Python nötig):
    - Stille → `nil`.
 4. **Erste Messung** mit Defaults (3.7) und Krumhansl/Temperley/Faraldo-Profilen.
 5. **Tuning auf Train:** Profile, p (0.6–1.2), Frequenzbereich (5–6 Oktaven), Gewichtung Bass.
-6. **Bericht auf Test** + eigene Bibliothek; Entscheid, ob iOS umgestellt wird.
+6. **Bericht auf Test** + eigene Bibliothek; Entscheid nach §9 (iOS, optional macOS).
 
 **Aufwand (Schätzung):** Pipeline und Tests ca. 1–3 Tage Claude-Code-Arbeit, Harness ½ Tag,
 Tuning 1–3 Sitzungen. Eigene Zeit: ca. 1 h Stichproben + Review der Ergebnisse.
 
 ---
 
-## 9. Abnahme
-- MIREX auf dem Testset (GiantSteps Key, GiantSteps+-Labels) **≥ 60** (Mixed In Key lag in Sha'aths Test bei 62.1, KeyFinder bei 68.6).
-- Nicht mehr als 5 Punkte unter dem Vergleichswert von `KeyFinderAnalyzer` auf demselben Testset.
+## 9. Abnahme (überarbeitet 2026-11-27)
+
+Vergleichswerte `KeyFinderAnalyzer` (nur Gesamtscore, `docs/research/key-results/2026-11-27-keyfinder-*.md`):
+`test` **85.9**, `test-original` **69.0**. `train` (64.9) ist nur informativ, weil dort getunt wird.
+
+**iOS-Umstellung** – alle Punkte müssen erfüllt sein:
+- MIREX auf `test` höchstens 5 Punkte unter KeyFinder → **≥ 80.9**.
+- MIREX auf `test-original` höchstens 5 Punkte unter KeyFinder → **≥ 64.0**. Deckt die modalen und mehrdeutigen
+  Tracks ab, die `test` ausfiltert (Psytrance ist oft phrygisch).
 - Analysezeit pro Track auf iPhone ≤ 2 s für einen 7-min-Track.
 - Kein Code, keine Zahlenwerte aus libKeyFinder oder Essentia; Quellen im README-Lizenzabschnitt genannt
   (Sha'ath 2011, Krumhansl 1990, Temperley 1999, Faraldo 2016/2017, GiantSteps).
+- Eigene Bibliothek (§6.2) nur als Plausibilitätsprüfung: nicht mehr als ~10 Punkte unter KeyFinder. Bei
+  30–50 Tracks schwankt der Score um ±5–6 Punkte, ein hartes Kriterium wäre Zufall. Die Prüfung fängt aber
+  genretypische Ausreisser ab.
+
+**macOS-Umstellung** – optional, dort gibt es keinen Lizenzdruck: nur wenn `ChromaKeyAnalyzer` auf `test` und
+`test-original` höchstens 2 Punkte unter KeyFinder liegt (≥ 83.9 bzw. ≥ 67.0), also innerhalb der
+Zufallsschwankung. Sonst bleibt macOS bei `KeyFinderAnalyzer`.
+
+**Zusätzlich ausgewiesen, kein Kriterium:** Anteil der Camelot-inkompatiblen Fehler (gleichnamig + falsch).
+Das sind die Fehler, die beim Mixen stören; Quinte, Quarte und Paralleltonart sind auf dem Camelot-Rad
+Nachbarn. KeyFinder auf `test`: 8.2 %.
+
+**Begründung**
+- Das frühere absolute Kriterium (≥ 60) war auf Sha'aths 100 Tracks kalibriert (Mixed In Key 62.1,
+  KeyFinder 68.6). Auf `test` liegt KeyFinder bei 85.9, ≥ 60 hätte also 26 Punkte Rückstand zugelassen.
+  Absolute Werte hängen vom Datensatz ab, der Abstand zu KeyFinder auf denselben Tracks nicht.
+- 5 Punkte: Ein MIREX-Score auf 257 Tracks hat einen Standardfehler von etwa 2 Punkten; Unterschiede
+  unter 3–4 Punkten sind nicht belastbar. 5 Punkte entsprechen auf `test` etwa 13 zusätzlichen Tracks,
+  die ganz danebenliegen.
+- Erreichbar: Faraldos profilbasiertes BGATE2 liegt auf GiantSteps+ gleichauf mit KeyFinder (76.8 zu 76.8,
+  Dissertation Tab. 6.5) und auf dem Beatport-Set (= unser `train`) 1.2 Punkte darunter (Tab. 6.4).
+- Kontrolle des Harness: Faraldo misst KeyFinder auf GiantSteps Key mit 69.2 (Tab. 4.12), KeyBench mit 69.0.
+
+**Umgang mit den Test-Sets:** `test` und `test-original` erst für den Entscheid messen und jeden Lauf in
+`docs/research/key-results/` protokollieren. Fällt ein Kandidat durch, darf jede weitere Änderung nur mit
+Ergebnissen auf `train` begründet werden – sonst wird über Umwege doch auf dem Test-Set getunt.
 
 ---
 
