@@ -23,15 +23,25 @@ public struct ChromaKeyAnalyzer: KeyAnalyzer {
                                              qos: .utility, attributes: .concurrent)
 
     public func analyzeKey(url: URL) async throws -> CamelotKey? {
+        classify(try await analyzeChroma(url: url))
+    }
+
+    /// Nur die Spektralanalyse, ohne Klassifikation – für Harness und Cache.
+    public func analyzeChroma(url: URL) async throws -> ChromaResult {
         try await withCheckedThrowingContinuation { continuation in
             Self.queue.async {
-                continuation.resume(with: Result { try self.analyzeKeySync(url: url) })
+                continuation.resume(with: Result { try self.analyzeChromaSync(url: url) })
             }
         }
     }
 
     /// Synchrone Variante; blockiert, bis die Datei dekodiert ist.
     public func analyzeKeySync(url: URL) throws -> CamelotKey? {
+        classify(try analyzeChromaSync(url: url))
+    }
+
+    /// Synchrone Spektralanalyse; blockiert, bis die Datei dekodiert ist.
+    public func analyzeChromaSync(url: URL) throws -> ChromaResult {
         var pipeline: ChromaPipeline?
         try PCMLoader.stream(
             url: url,
@@ -42,10 +52,24 @@ public struct ChromaKeyAnalyzer: KeyAnalyzer {
             onBlock: { block in pipeline?.feed(block) }
         )
         guard let pipeline else { throw AnalysisError.noSamples(url) }
-        return classify(pipeline.finish())
+        return pipeline.finish()
     }
 
-    // MARK: - Für Tests und Harness
+    /// Bestimmt die Tonart aus einem fertigen Chromagramm mit den
+    /// Klassifikations-Parametern dieser Konfiguration. `nil` bei Stille.
+    public func classify(_ result: ChromaResult) -> CamelotKey? {
+        classify(result, using: KeyClassifier(profiles: config.profiles, similarity: config.similarity))
+    }
+
+    /// Wie `classify(_:)`, aber mit einem vorberechneten Klassifikator – für
+    /// viele Tracks mit derselben Konfiguration (Harness). `classifier` muss aus
+    /// `config.profiles` und `config.similarity` gebaut sein.
+    public func classify(_ result: ChromaResult, using classifier: KeyClassifier) -> CamelotKey? {
+        guard !result.isSilent(thresholdDB: config.silenceThresholdDB) else { return nil }
+        return classifier.classify(result.chroma12(octaveWeights: config.octaveWeights))
+    }
+
+    // MARK: - Für Tests
 
     /// Chroma eines Mono-Signals im Speicher.
     func chroma(samples: [Float], sampleRate: Double) -> ChromaResult {
@@ -57,46 +81,42 @@ public struct ChromaKeyAnalyzer: KeyAnalyzer {
     func analyzeKey(samples: [Float], sampleRate: Double) -> CamelotKey? {
         classify(chroma(samples: samples, sampleRate: sampleRate))
     }
-
-    /// Vergleicht den 12er-Vektor mit allen 24 rotierten Profilen.
-    func classify(_ result: ChromaResult) -> CamelotKey? {
-        guard !result.isSilent else { return nil }
-        let x = result.chroma12
-        guard x.contains(where: { $0 > 0 }) else { return nil }
-        var best: (score: Double, key: CamelotKey)?
-        for mode in [CamelotKey.Mode.minor, .major] {
-            for tonic in 0..<12 {
-                let y = config.profiles.rotated(mode, tonic: tonic)
-                let s = Self.similarity(x, y, config.similarity)
-                if best == nil || s > best!.score {
-                    best = (s, CamelotKey(tonic: tonic, mode: mode))
-                }
-            }
-        }
-        return best?.key
-    }
-
-    static func similarity(_ x: [Double], _ y: [Double], _ kind: ChromaKeyConfig.Similarity) -> Double {
-        var a = x, b = y
-        if kind == .correlation {
-            let ma = vDSP.mean(a), mb = vDSP.mean(b)
-            a = vDSP.add(-ma, a)
-            b = vDSP.add(-mb, b)
-        }
-        let denom = (vDSP.sumOfSquares(a) * vDSP.sumOfSquares(b)).squareRoot()
-        return denom > 0 ? vDSP.dot(a, b) / denom : 0
-    }
 }
 
-/// Ergebnis der Spektralanalyse eines Tracks.
-struct ChromaResult: Sendable {
-    /// 72 Bins (Default), über alle Frames summiert. Index 0 = tiefste Note.
-    let chroma72: [Double]
-    /// Auf Tonklassen gefaltet, Index 0 = C … 11 = H.
-    let chroma12: [Double]
-    let frameCount: Int
-    let rmsDB: Double
-    let isSilent: Bool
+/// Ergebnis der Spektralanalyse eines Tracks: das über alle Frames summierte
+/// Chromagramm vor der Faltung auf 12 Tonklassen.
+public struct ChromaResult: Sendable, Codable, Equatable {
+    /// Ein Bin pro Halbton ab `lowestMIDINote` (Default 72 Bins, C1–B6).
+    public let noteBins: [Double]
+    /// MIDI-Nummer von `noteBins[0]`.
+    public let lowestMIDINote: Int
+    public let frameCount: Int
+    /// RMS des ganzen Tracks in dBFS, nach unten auf −200 begrenzt (auch für leere Eingaben).
+    public let rmsDB: Double
+
+    public init(noteBins: [Double], lowestMIDINote: Int, frameCount: Int, rmsDB: Double) {
+        self.noteBins = noteBins
+        self.lowestMIDINote = lowestMIDINote
+        self.frameCount = frameCount
+        self.rmsDB = rmsDB
+    }
+
+    public func isSilent(thresholdDB: Double) -> Bool { rmsDB < thresholdDB }
+
+    /// Auf Tonklassen gefaltet (Index 0 = C … 11 = H), alle Oktaven gleich gewichtet.
+    public var chroma12: [Double] { chroma12(octaveWeights: []) }
+
+    /// Auf Tonklassen gefaltet, Oktave `o` (ab `lowestMIDINote`) mit
+    /// `octaveWeights[o]` gewichtet. Fehlende Einträge zählen als 1.
+    public func chroma12(octaveWeights: [Double]) -> [Double] {
+        var out = [Double](repeating: 0, count: 12)
+        for (k, v) in noteBins.enumerated() {
+            let octave = k / 12
+            let w = octave < octaveWeights.count ? octaveWeights[octave] : 1
+            out[(lowestMIDINote + k) % 12] += w * v
+        }
+        return out
+    }
 }
 
 // MARK: - Pipeline
@@ -117,7 +137,7 @@ final class ChromaPipeline {
     private var pending: [Float] = []
     /// Dezimiertes Signal, das noch keinen vollen Frame ergibt.
     private var frameBuffer: [Float] = []
-    private var sum72: [Double]
+    private var noteSums: [Double]
     private var frames = 0
     private var sumSquares: Double = 0
     private var inputCount = 0
@@ -143,7 +163,7 @@ final class ChromaPipeline {
         fft = vDSP_create_fftsetup(log2n, FFTRadix(kFFTRadix2))!
         window = vDSP.window(ofType: Float.self, usingSequence: .blackman, count: config.fftSize, isHalfWindow: false)
 
-        sum72 = Array(repeating: 0, count: config.binCount)
+        noteSums = Array(repeating: 0, count: config.binCount)
         windowed = Array(repeating: 0, count: config.fftSize)
         real = Array(repeating: 0, count: config.fftSize / 2)
         imag = Array(repeating: 0, count: config.fftSize / 2)
@@ -180,14 +200,10 @@ final class ChromaPipeline {
             let padded = frameBuffer + [Float](repeating: 0, count: config.fftSize - frameBuffer.count)
             processFrame(padded[...])
         }
-        var chroma12 = [Double](repeating: 0, count: 12)
-        for (k, v) in sum72.enumerated() {
-            chroma12[(config.lowestMIDINote + k) % 12] += v
-        }
         let rms = inputCount > 0 ? (sumSquares / Double(inputCount)).squareRoot() : 0
-        let rmsDB = rms > 0 ? 20 * log10(rms) : -.infinity
-        return ChromaResult(chroma72: sum72, chroma12: chroma12, frameCount: frames,
-                            rmsDB: rmsDB, isSilent: rmsDB < config.silenceThresholdDB)
+        let rmsDB = rms > 0 ? max(-200, 20 * log10(rms)) : -200
+        return ChromaResult(noteBins: noteSums, lowestMIDINote: config.lowestMIDINote,
+                            frameCount: frames, rmsDB: rmsDB)
     }
 
     private func processFrame(_ frame: ArraySlice<Float>) {
@@ -207,7 +223,7 @@ final class ChromaPipeline {
                 vDSP_zvabs(&split, 1, &magnitude, 1, vDSP_Length(n / 2))
             }
         }
-        kernel.apply(magnitude, accumulatingInto: &sum72)
+        kernel.apply(magnitude, accumulatingInto: &noteSums)
         frames += 1
     }
 

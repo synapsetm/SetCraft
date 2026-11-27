@@ -4,6 +4,10 @@ import Foundation
 /// Parameter des `ChromaKeyAnalyzer`. Defaults nach Sha'ath 2011, Tabelle C.8
 /// (siehe docs/design/KEY-spec.md §3.7). Alles ist einstellbar, damit der
 /// Harness `KeyBench` die Werte variieren kann.
+///
+/// Die Parameter zerfallen in zwei Gruppen: die **Spektralanalyse** bestimmt das
+/// Chromagramm (`spectralID`), die **Klassifikation** wertet ein fertiges
+/// Chromagramm aus. Für Letztere muss nichts neu analysiert werden.
 public struct ChromaKeyConfig: Sendable, Hashable, Codable {
 
     // MARK: Vorverarbeitung (§2.2)
@@ -33,10 +37,14 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
     /// Anzahl Oktaven ab `lowestMIDINote`, je ein Bin pro Halbton.
     public var octaves: Int = 6
 
-    // MARK: Klassifikation (§2.5)
+    // MARK: Klassifikation (§2.5) – wirkt nicht auf das Chromagramm
 
     public var profiles: KeyProfiles = .krumhansl
     public var similarity: Similarity = .cosine
+    /// Gewicht pro Oktave beim Falten auf 12 Tonklassen, Index 0 = tiefste
+    /// Oktave. Fehlende Einträge zählen als 1, ein Gewicht 0 blendet die Oktave
+    /// aus (so lässt sich z. B. ein 5-Oktaven-Bereich prüfen).
+    public var octaveWeights: [Double] = []
 
     /// Unter diesem RMS (über den ganzen Track, in dBFS) gilt der Track als Stille → `nil`.
     public var silenceThresholdDB: Double = -70
@@ -52,20 +60,52 @@ public struct ChromaKeyConfig: Sendable, Hashable, Codable {
 
     public static let `default` = ChromaKeyConfig()
 
-    /// Stabile Kurz-ID aus allen Parametern, z. B. als Cache-Schlüssel im
-    /// Harness. Ändert sich ein Wert, ändert sich die ID.
-    public var configID: String {
-        let enc = JSONEncoder()
-        enc.outputFormatting = [.sortedKeys]
-        let data = (try? enc.encode(self)) ?? Data()
-        return SHA256.hash(data: data).prefix(6).map { String(format: "%02x", $0) }.joined()
+    /// Stabile Kurz-ID aus allen Parametern. Ändert sich ein Wert, ändert sich die ID.
+    public var configID: String { Self.shortHash(self) }
+
+    /// Kurz-ID nur aus den Parametern der Spektralanalyse. Gleiche ID heisst
+    /// gleiches Chromagramm – Grundlage für den Chroma-Cache im Harness.
+    public var spectralID: String { Self.shortHash(Spectral(self)) }
+
+    /// Gewicht für Oktave `index` (fehlende Einträge = 1).
+    func octaveWeight(_ index: Int) -> Double {
+        index < octaveWeights.count ? octaveWeights[index] : 1
     }
 
-    /// Anzahl Chroma-Bins vor der Faltung auf 12 (Default 72).
+    /// Anzahl Notenbins vor der Faltung auf 12 (Default 72).
     var binCount: Int { octaves * 12 }
 
     /// Ganzzahliger Dezimierungsfaktor für eine Quell-Rate.
     func decimationFactor(for sampleRate: Double) -> Int {
         max(1, Int((sampleRate / targetSampleRate).rounded(.down)))
+    }
+
+    private struct Spectral: Codable {
+        let targetSampleRate: Double
+        let lowpassCutoffHz: Double
+        let lowpassTapsAt44k: Int
+        let fftSize: Int
+        let hopSize: Int
+        let qStretch: Double
+        let lowestMIDINote: Int
+        let octaves: Int
+
+        init(_ c: ChromaKeyConfig) {
+            targetSampleRate = c.targetSampleRate
+            lowpassCutoffHz = c.lowpassCutoffHz
+            lowpassTapsAt44k = c.lowpassTapsAt44k
+            fftSize = c.fftSize
+            hopSize = c.hopSize
+            qStretch = c.qStretch
+            lowestMIDINote = c.lowestMIDINote
+            octaves = c.octaves
+        }
+    }
+
+    private static func shortHash<T: Encodable>(_ value: T) -> String {
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.sortedKeys]
+        let data = (try? enc.encode(value)) ?? Data()
+        return SHA256.hash(data: data).prefix(6).map { String(format: "%02x", $0) }.joined()
     }
 }

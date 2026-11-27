@@ -11,25 +11,25 @@ final class ChromaKeyAnalyzerTests: XCTestCase {
     func test_sine440_peaksOnA4() {
         let r = analyzer.chroma(samples: Self.tone([440], seconds: 10, sampleRate: 44100), sampleRate: 44100)
         XCTAssertGreaterThan(r.frameCount, 5)
-        XCTAssertEqual(Self.argmax(r.chroma72), 69 - 24, "A4 = MIDI 69, Bin 0 = C1 = MIDI 24")
+        XCTAssertEqual(Self.argmax(r.noteBins), 69 - 24, "A4 = MIDI 69, Bin 0 = C1 = MIDI 24")
         XCTAssertEqual(Self.argmax(r.chroma12), 9)
         // p = 0.8: Die Nachbarbins dürfen fast nichts abbekommen.
-        let a = r.chroma72[45]
-        XCTAssertLessThan(r.chroma72[44], a * 0.05)
-        XCTAssertLessThan(r.chroma72[46], a * 0.05)
+        let a = r.noteBins[45]
+        XCTAssertLessThan(r.noteBins[44], a * 0.05)
+        XCTAssertLessThan(r.noteBins[46], a * 0.05)
     }
 
     func test_sineInLowestAndHighestOctave() {
         // C1 (32.7 Hz) und B6 (1975.5 Hz) – Ränder des Bereichs, B6 knapp unter dem Tiefpass.
         let low = analyzer.chroma(samples: Self.tone([Self.hz(24)], seconds: 10, sampleRate: 44100), sampleRate: 44100)
-        XCTAssertEqual(Self.argmax(low.chroma72), 0)
+        XCTAssertEqual(Self.argmax(low.noteBins), 0)
         let high = analyzer.chroma(samples: Self.tone([Self.hz(95)], seconds: 10, sampleRate: 44100), sampleRate: 44100)
-        XCTAssertEqual(Self.argmax(high.chroma72), 71)
+        XCTAssertEqual(Self.argmax(high.noteBins), 71)
     }
 
     func test_sine_at48kHz_peaksOnA() {
         let r = analyzer.chroma(samples: Self.tone([440], seconds: 10, sampleRate: 48000), sampleRate: 48000)
-        XCTAssertEqual(Self.argmax(r.chroma72), 45)
+        XCTAssertEqual(Self.argmax(r.noteBins), 45)
     }
 
     func test_aboveRange_isSuppressedByLowpass() {
@@ -37,7 +37,7 @@ final class ChromaKeyAnalyzerTests: XCTestCase {
         // auf 1410 Hz gespiegelt (≈ F6). Mit Tiefpass darf davon kaum etwas ankommen.
         let loud = analyzer.chroma(samples: Self.tone([440], seconds: 10, sampleRate: 44100), sampleRate: 44100)
         let alias = analyzer.chroma(samples: Self.tone([3000], seconds: 10, sampleRate: 44100), sampleRate: 44100)
-        XCTAssertLessThan(alias.chroma72.max()!, loud.chroma72.max()! * 0.01)
+        XCTAssertLessThan(alias.noteBins.max()!, loud.noteBins.max()! * 0.01)
     }
 
     // MARK: - Tonarten
@@ -92,7 +92,7 @@ final class ChromaKeyAnalyzerTests: XCTestCase {
         let r = analyzer.chroma(samples: Self.tone([440], seconds: 1.5, sampleRate: 44100), sampleRate: 44100)
         XCTAssertEqual(r.frameCount, 1)
         XCTAssertEqual(Self.argmax(r.chroma12), 9)
-        XCTAssertTrue(analyzer.chroma(samples: [], sampleRate: 44100).isSilent)
+        XCTAssertNil(analyzer.analyzeKey(samples: [], sampleRate: 44100))
     }
 
     func test_configID_isStableAndChangesWithParameters() {
@@ -101,6 +101,70 @@ final class ChromaKeyAnalyzerTests: XCTestCase {
         var b = a
         b.qStretch = 1.0
         XCTAssertNotEqual(a.configID, b.configID)
+    }
+
+    func test_spectralID_ignoresClassificationParameters() {
+        let a = ChromaKeyConfig()
+        var b = a
+        b.profiles = .braw
+        b.similarity = .correlation
+        b.octaveWeights = [0, 1, 1, 1, 1, 1]
+        b.silenceThresholdDB = -60
+        XCTAssertEqual(a.spectralID, b.spectralID, "Klassifikation darf den Chroma-Cache nicht ungültig machen")
+        XCTAssertNotEqual(a.configID, b.configID)
+        var c = a
+        c.qStretch = 1.0
+        XCTAssertNotEqual(a.spectralID, c.spectralID)
+    }
+
+    // MARK: - Klassifikation auf fertigem Chromagramm
+
+    func test_octaveWeights_foldPerOctave() {
+        // Energie auf A1 (Bin 9) und C5 (Bin 48), Bins ab C1.
+        var bins = [Double](repeating: 0, count: 72)
+        bins[9] = 5
+        bins[48] = 2
+        let r = ChromaResult(noteBins: bins, lowestMIDINote: 24, frameCount: 1, rmsDB: -20)
+        XCTAssertEqual(r.chroma12[9], 5)
+        XCTAssertEqual(r.chroma12[0], 2)
+        let withoutLowest = r.chroma12(octaveWeights: [0, 1, 1, 1, 1, 1])
+        XCTAssertEqual(withoutLowest[9], 0)
+        XCTAssertEqual(withoutLowest[0], 2)
+        // Kürzere Gewichtsliste: fehlende Oktaven zählen als 1.
+        XCTAssertEqual(r.chroma12(octaveWeights: [0.5])[9], 2.5)
+        XCTAssertEqual(r.chroma12(octaveWeights: [0.5])[0], 2)
+    }
+
+    func test_classifier_scaleChroma() {
+        // Tonleiter-Chroma C-Dur mit betonter Tonika/Quinte → 8B; dieselbe Verteilung
+        // auf A als Tonika (a-Moll natürlich, A und E betont) → 8A.
+        var cMajor = [Double](repeating: 0, count: 12)
+        for (pc, v) in [(0, 3.0), (2, 1.0), (4, 2.0), (5, 1.0), (7, 2.5), (9, 1.0), (11, 1.0)] { cMajor[pc] = v }
+        var aMinor = [Double](repeating: 0, count: 12)
+        for (pc, v) in [(9, 3.0), (11, 1.0), (0, 2.0), (2, 1.0), (4, 2.5), (5, 1.0), (7, 1.0)] { aMinor[pc] = v }
+        for similarity in [ChromaKeyConfig.Similarity.cosine, .correlation] {
+            let c = KeyClassifier(profiles: .krumhansl, similarity: similarity)
+            XCTAssertEqual(c.classify(cMajor), CamelotKey("8B"), "\(similarity)")
+            XCTAssertEqual(c.classify(aMinor), CamelotKey("8A"), "\(similarity)")
+        }
+        XCTAssertNil(KeyClassifier(profiles: .krumhansl, similarity: .cosine).classify([Double](repeating: 0, count: 12)))
+    }
+
+    func test_classify_cachedResultMatchesDirectAnalysis() throws {
+        // Ein Chromagramm durch JSON (wie im Harness-Cache) ergibt dieselbe Tonart.
+        let prog: [[Int]] = [[45, 57, 60, 64], [38, 57, 62, 65], [40, 56, 59, 64], [45, 57, 60, 64]]
+        let result = analyzer.chroma(samples: Self.progression(prog, repeats: 2, sampleRate: 44100), sampleRate: 44100)
+        let decoded = try JSONDecoder().decode(ChromaResult.self, from: JSONEncoder().encode(result))
+        XCTAssertEqual(decoded, result)
+        XCTAssertEqual(analyzer.classify(decoded), CamelotKey("8A"))
+    }
+
+    func test_silenceThreshold_isAppliedAtClassification() {
+        let quiet = ChromaResult(noteBins: [Double](repeating: 1, count: 72), lowestMIDINote: 24, frameCount: 3, rmsDB: -75)
+        XCTAssertNil(analyzer.classify(quiet))
+        var config = ChromaKeyConfig()
+        config.silenceThresholdDB = -80
+        XCTAssertNotNil(ChromaKeyAnalyzer(config: config).classify(quiet))
     }
 
     // MARK: - Über eine Datei (PCMLoader-Pfad, Stereo)
