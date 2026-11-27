@@ -4,21 +4,22 @@
 - Set: `train` (GiantSteps MTG Key, Konfidenz 2, eine Dur-/Moll-Tonart), 1159 Tracks
 - Parameter: Tabelle C.8 – 6 Oktaven ab C1, p = 0.8, FFT 2^14/2^12, Blackman, Tiefpass 2100 Hz
 - Vergleich: libKeyFinder auf demselben Set **64.9** (`2026-11-27-keyfinder-train.md`)
+- Inkompatibel = Camelot-inkompatible Fehler (gleichnamig + falsch), libKeyFinder: 28.6 %
 
-| Profil | Ähnlichkeit | MIREX | Exakt | Quinte | Quarte | Relativ | Gleichnamig | Falsch |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| braw | cosine | 64.0 | 624 | 95 | 56 | 43 | 146 | 195 |
-| braw | correlation | 61.1 | 587 | 89 | 38 | 75 | 177 | 193 |
-| bgate | correlation | 59.2 | 554 | 97 | 42 | 73 | 202 | 191 |
-| edmm | correlation | 58.2 | 542 | 120 | 34 | 97 | 134 | 232 |
-| bgate | cosine | 55.9 | 514 | 93 | 33 | 77 | 240 | 202 |
-| edma | correlation | 54.8 | 499 | 107 | 24 | 70 | 249 | 210 |
-| krumhansl | cosine | 52.8 | 467 | 151 | 22 | 53 | 212 | 254 |
-| temperley | cosine | 48.9 | 405 | 134 | 45 | 108 | 198 | 269 |
-| temperley | correlation | 48.9 | 405 | 134 | 45 | 108 | 198 | 269 |
-| krumhansl | correlation | 47.8 | 400 | 125 | 22 | 62 | 309 | 241 |
-| edma | cosine | 46.2 | 384 | 97 | 14 | 76 | 363 | 225 |
-| edmm | cosine | 27.4 | 232 | 43 | 18 | 90 | 140 | 636 |
+| Profil | Ähnlichkeit | MIREX | Exakt | Quinte | Quarte | Relativ | Gleichnamig | Falsch | Inkompatibel |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| braw | cosine | 64.0 | 624 | 95 | 56 | 43 | 146 | 195 | 29.4 % |
+| braw | correlation | 61.1 | 587 | 89 | 38 | 75 | 177 | 193 | 31.9 % |
+| bgate | correlation | 59.2 | 554 | 97 | 42 | 73 | 202 | 191 | 33.9 % |
+| edmm | correlation | 58.2 | 542 | 120 | 34 | 97 | 134 | 232 | 31.6 % |
+| bgate | cosine | 55.9 | 514 | 93 | 33 | 77 | 240 | 202 | 38.1 % |
+| edma | correlation | 54.8 | 499 | 107 | 24 | 70 | 249 | 210 | 39.6 % |
+| krumhansl | cosine | 52.8 | 467 | 151 | 22 | 53 | 212 | 254 | 40.2 % |
+| temperley | cosine | 48.9 | 405 | 134 | 45 | 108 | 198 | 269 | 40.3 % |
+| temperley | correlation | 48.9 | 405 | 134 | 45 | 108 | 198 | 269 | 40.3 % |
+| krumhansl | correlation | 47.8 | 400 | 125 | 22 | 62 | 309 | 241 | 47.5 % |
+| edma | cosine | 46.2 | 384 | 97 | 14 | 76 | 363 | 225 | 50.7 % |
+| edmm | cosine | 27.4 | 232 | 43 | 18 | 90 | 140 | 636 | 67.0 % |
 
 ## Beobachtungen
 

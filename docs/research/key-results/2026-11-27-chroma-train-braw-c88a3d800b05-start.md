@@ -17,6 +17,8 @@
 | Gleichnamig (parallel) | 146 | 12.6 % |
 | Falsch | 195 | 16.8 % |
 
+Camelot-inkompatible Fehler (gleichnamig + falsch): **29.4 %**
+
 Laufzeit pro Track (inkl. Dekodieren, 10 parallel): Median 0.31 s, P90 0.47 s.
 
 ## Fehltreffer (535)

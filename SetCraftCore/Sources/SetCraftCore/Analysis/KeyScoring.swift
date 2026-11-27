@@ -18,6 +18,16 @@ public enum KeyRelation: String, CaseIterable, Sendable, Codable {
     /// Alles andere – auch „nichts erkannt".
     case other
 
+    /// Für harmonisches Mixen verträglich: gleicher Key oder Nachbar auf dem
+    /// Camelot-Rad (Zahl ±1, oder A↔B bei gleicher Zahl). Gleichnamig und
+    /// „sonst" stören beim Mixen (docs/design/KEY-spec.md §9).
+    public var isMixCompatible: Bool {
+        switch self {
+        case .exact, .fifth, .fourth, .relative: true
+        case .parallel, .other: false
+        }
+    }
+
     /// MIREX-Punkte pro Track.
     public var points: Double {
         switch self {
@@ -65,6 +75,14 @@ public struct MIREXScore: Sendable, Codable, Equatable {
     public var total: Int { counts.values.reduce(0, +) }
 
     public func count(_ relation: KeyRelation) -> Int { counts[relation] ?? 0 }
+
+    /// Anteil der Tracks mit Camelot-inkompatiblem Ergebnis (gleichnamig + sonst)
+    /// in Prozent. Leere Menge → 0.
+    public var incompatiblePercent: Double {
+        guard total > 0 else { return 0 }
+        let n = counts.filter { !$0.key.isMixCompatible }.reduce(0) { $0 + $1.value }
+        return Double(n) / Double(total) * 100
+    }
 
     /// Summe der Punkte / Anzahl Tracks × 100. Leere Menge → 0.
     public var score: Double {

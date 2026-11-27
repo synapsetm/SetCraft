@@ -212,6 +212,7 @@ struct Report {
             lines.append("  " + padded + String(format: " %4d  %5.1f %%", s.count(rel),
                                                  Double(s.count(rel)) / Double(max(1, s.total)) * 100))
         }
+        lines.append(String(format: "  Camelot-inkompatibel (gleichnamig + falsch): %.1f %%", s.incompatiblePercent))
         lines.append("  ohne Ergebnis: \(evaluation.noResult), davon Fehler: \(evaluation.errors)")
         lines.append(String(format: "  Laufzeit pro Track: Median %.2f s, P90 %.2f s (bei %d parallel)",
                             evaluation.secondsPercentile(0.5), evaluation.secondsPercentile(0.9), options.jobs))
@@ -256,6 +257,7 @@ struct Report {
         for (rel, name) in Self.labels {
             md += "| \(name) | \(s.count(rel)) | \(String(format: "%.1f %%", Double(s.count(rel)) / Double(max(1, s.total)) * 100)) |\n"
         }
+        md += String(format: "\nCamelot-inkompatible Fehler (gleichnamig + falsch): **%.1f %%**\n", s.incompatiblePercent)
         md += String(format: "\nLaufzeit pro Track (inkl. Dekodieren, %d parallel): Median %.2f s, P90 %.2f s.\n",
                      options.jobs, evaluation.secondsPercentile(0.5), evaluation.secondsPercentile(0.9))
 

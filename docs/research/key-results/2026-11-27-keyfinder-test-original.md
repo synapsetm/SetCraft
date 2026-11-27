@@ -16,6 +16,8 @@
 | Gleichnamig (parallel) | 34 | 5.6 % |
 | Falsch | 99 | 16.4 % |
 
+Camelot-inkompatible Fehler (gleichnamig + falsch): **22.0 %**
+
 Laufzeit pro Track (inkl. Dekodieren, 10 parallel): Median 0.33 s, P90 0.36 s.
 
 Nur Gesamtscore als Vergleichswert – keine Einzelergebnisse (KEY-spec.md §1).

@@ -68,6 +68,14 @@ final class KeyScoringTests: XCTestCase {
         for (r, n) in counts { for _ in 0..<n { s.add(r) } }
         XCTAssertEqual(s.total, 100)
         XCTAssertEqual(s.score, 68.6, accuracy: 0.001)
+        // gleichnamig 8 + falsch 15
+        XCTAssertEqual(s.incompatiblePercent, 23, accuracy: 0.001)
+    }
+
+    func test_mixCompatibility() {
+        let compatible = KeyRelation.allCases.filter(\.isMixCompatible)
+        XCTAssertEqual(Set(compatible), [.exact, .fifth, .fourth, .relative])
+        XCTAssertEqual(MIREXScore().incompatiblePercent, 0)
     }
 
     func test_score_emptyIsZero() {
