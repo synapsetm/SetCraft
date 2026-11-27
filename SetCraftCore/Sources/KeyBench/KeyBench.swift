@@ -8,8 +8,10 @@ import SetCraftCore
 ///
 /// Liest `docs/research/key-datasets/reference.json`, analysiert alle Tracks
 /// des Sets parallel, bewertet nach MIREX und schreibt einen Bericht nach
-/// `docs/research/key-results/`. Ergebnisse werden pro Datei und Analyzer-
-/// Konfiguration in `TestData/KeyDatasets/cache/` gecacht.
+/// `docs/research/key-results/`. Gecacht wird in `TestData/KeyDatasets/cache/`:
+/// für libKeyFinder der erkannte Key, für den ChromaKeyAnalyzer das
+/// Chromagramm (pro Spektral-Konfiguration). Profile, Ähnlichkeitsmass und
+/// Oktav-Gewichte lassen sich so ohne neue Analyse variieren.
 @main
 struct KeyBench {
 
@@ -36,24 +38,33 @@ struct KeyBench {
         }
         if let limit = o.limit { tracks = Array(tracks.prefix(limit)) }
 
-        let analyzer = o.analyzer
-        let cacheURL = dataRoot.appending(path: "cache/\(analyzer.name)-\(analyzer.configID).json")
-        let cache = o.useCache ? ResultCache.load(cacheURL) : ResultCache()
+        if o.tune {
+            // Getunt wird nur auf train – die Test-Sets bleiben für den Entscheid (KEY-spec.md §9).
+            guard o.set == "train" else {
+                throw UsageError(message: "--tune ist nur auf --set train erlaubt (KEY-spec.md §9).")
+            }
+            let chroma = try await chromaResults(tracks, dataRoot: dataRoot, options: o)
+            let tuner = Tuner(tracks: tracks, chroma: chroma, base: o.analyzer.chroma, folds: o.folds)
+            try await tuner.run(options: o)
+            return
+        }
 
-        let todo = tracks.filter { cache.entries[$0.file] == nil }
-        print("KeyBench: \(analyzer.name) (\(analyzer.configID)), Set '\(o.set)': \(tracks.count) Tracks, "
-              + "\(tracks.count - todo.count) aus dem Cache, \(todo.count) zu analysieren, \(o.jobs) parallel")
+        let entries: [String: KeyEntry]
+        switch o.analyzer.kind {
+        case .keyfinder:
+            entries = try await keyFinderResults(tracks, dataRoot: dataRoot, options: o)
+        case .chroma:
+            let chroma = try await chromaResults(tracks, dataRoot: dataRoot, options: o)
+            let analyzer = ChromaKeyAnalyzer(config: o.analyzer.chroma)
+            let classifier = KeyClassifier(profiles: o.analyzer.chroma.profiles, similarity: o.analyzer.chroma.similarity)
+            entries = chroma.mapValues { e in
+                KeyEntry(key: e.result.flatMap { analyzer.classify($0, using: classifier) }?.description,
+                         seconds: e.seconds, error: e.error)
+            }
+        }
 
-        let started = Date()
-        let fresh = await analyze(todo, dataRoot: dataRoot, analyzer: analyzer, jobs: o.jobs)
-        var merged = cache
-        for (file, entry) in fresh { merged.entries[file] = entry }
-        if o.useCache { try merged.save(cacheURL) }
-        let wall = Date().timeIntervalSince(started)
-
-        let evaluation = Evaluation(tracks: tracks, results: merged.entries)
-        let report = Report(options: o, analyzer: analyzer, evaluation: evaluation,
-                            analysedNow: todo.count, wallSeconds: wall)
+        let evaluation = Evaluation(tracks: tracks, results: entries)
+        let report = Report(options: o, analyzer: o.analyzer, evaluation: evaluation)
         print(report.summary)
         if o.write {
             let paths = try report.write(to: o.root.appending(path: o.outPath))
@@ -61,34 +72,72 @@ struct KeyBench {
         }
     }
 
+    // MARK: - Analyse mit Cache
+
+    static func keyFinderResults(_ tracks: [Reference.Track], dataRoot: URL,
+                                 options o: Options) async throws -> [String: KeyEntry] {
+        try await cached(tracks, cacheURL: dataRoot.appending(path: "cache/keyfinder-libkeyfinder-v1.json"),
+                         label: "keyfinder (libkeyfinder-v1)", dataRoot: dataRoot, options: o) { url in
+            let t0 = Date()
+            do {
+                let key = try await KeyFinderAnalyzer().analyzeKey(url: url)
+                return KeyEntry(key: key?.description, seconds: Date().timeIntervalSince(t0), error: nil)
+            } catch {
+                return KeyEntry(key: nil, seconds: Date().timeIntervalSince(t0), error: error.localizedDescription)
+            }
+        }
+    }
+
+    static func chromaResults(_ tracks: [Reference.Track], dataRoot: URL,
+                              options o: Options) async throws -> [String: ChromaEntry] {
+        let config = o.analyzer.chroma
+        return try await cached(tracks, cacheURL: dataRoot.appending(path: "cache/chroma-spectral-\(config.spectralID).json"),
+                                label: "chroma (Spektrum \(config.spectralID))", dataRoot: dataRoot, options: o) { url in
+            let t0 = Date()
+            do {
+                let result = try await ChromaKeyAnalyzer(config: config).analyzeChroma(url: url)
+                return ChromaEntry(result: result, seconds: Date().timeIntervalSince(t0), error: nil)
+            } catch {
+                return ChromaEntry(result: nil, seconds: Date().timeIntervalSince(t0), error: error.localizedDescription)
+            }
+        }
+    }
+
+    /// Analysiert, was noch nicht im Cache steht, und gibt alle Einträge zurück.
+    static func cached<E: Codable & Sendable>(
+        _ tracks: [Reference.Track], cacheURL: URL, label: String, dataRoot: URL, options o: Options,
+        work: @escaping @Sendable (URL) async -> E
+    ) async throws -> [String: E] {
+        var cache = o.useCache ? JSONCache<E>.load(cacheURL) : JSONCache<E>()
+        let todo = tracks.filter { cache.entries[$0.file] == nil }
+        print("KeyBench: \(label), Set '\(o.set)': \(tracks.count) Tracks, "
+              + "\(tracks.count - todo.count) aus dem Cache, \(todo.count) zu analysieren, \(o.jobs) parallel")
+        let fresh = await process(todo, dataRoot: dataRoot, jobs: o.jobs, work: work)
+        for (file, entry) in fresh { cache.entries[file] = entry }
+        if o.useCache && !fresh.isEmpty { try cache.save(cacheURL) }
+        return cache.entries
+    }
+
     /// Arbeitet `tracks` mit höchstens `jobs` gleichzeitigen Analysen ab.
-    /// Jede Analyse bekommt eine eigene Analyzer-Instanz – ein Actor würde
+    /// Jede Analyse erzeugt ihre eigene Analyzer-Instanz – ein Actor würde
     /// sonst alles serialisieren.
-    static func analyze(_ tracks: [Reference.Track], dataRoot: URL,
-                        analyzer: AnalyzerChoice, jobs: Int) async -> [String: ResultCache.Entry] {
-        var results: [String: ResultCache.Entry] = [:]
+    static func process<E: Sendable>(_ tracks: [Reference.Track], dataRoot: URL, jobs: Int,
+                                     work: @escaping @Sendable (URL) async -> E) async -> [String: E] {
+        var results: [String: E] = [:]
         var pending = tracks.makeIterator()
         var done = 0
-        await withTaskGroup(of: (String, ResultCache.Entry).self) { group in
+        await withTaskGroup(of: (String, E).self) { group in
             func enqueue() {
                 guard let track = pending.next() else { return }
                 let url = dataRoot.appending(path: track.file)
-                group.addTask {
-                    let t0 = Date()
-                    do {
-                        let key = try await analyzer.make().analyzeKey(url: url)
-                        return (track.file, .init(key: key?.description, seconds: Date().timeIntervalSince(t0), error: nil))
-                    } catch {
-                        return (track.file, .init(key: nil, seconds: Date().timeIntervalSince(t0),
-                                                  error: error.localizedDescription))
-                    }
-                }
+                let file = track.file
+                group.addTask { (file, await work(url)) }
             }
             for _ in 0..<max(1, jobs) { enqueue() }
             for await (file, entry) in group {
                 results[file] = entry
                 done += 1
-                if done % 25 == 0 || done == tracks.count {
+                if done % 100 == 0 || done == tracks.count {
                     print("  \(done)/\(tracks.count)")
                 }
                 enqueue()
@@ -112,8 +161,7 @@ struct AnalyzerChoice: Sendable {
 
     var name: String { kind.rawValue }
 
-    /// Fliesst in den Cache-Schlüssel. Ändert sich der Analyzer oder seine
-    /// Parameter, muss sich diese ID ändern.
+    /// Kennung für Berichts-Dateinamen.
     var configID: String {
         switch kind {
         case .keyfinder: "libkeyfinder-v1"
@@ -129,16 +177,16 @@ struct AnalyzerChoice: Sendable {
     /// Lesbare Parameterliste für den Bericht.
     var parameterSummary: String? {
         guard kind == .chroma else { return nil }
-        let c = chroma
-        return "Profile \(c.profiles.name), \(c.similarity.rawValue), p = \(c.qStretch), "
-            + "\(c.octaves) Oktaven ab MIDI \(c.lowestMIDINote), FFT \(c.fftSize)/\(c.hopSize), "
+        return Self.describe(chroma)
+    }
+
+    static func describe(_ c: ChromaKeyConfig) -> String {
+        "Profil \(c.profiles.name), \(c.similarity.rawValue), Oktav-Gewichte \(describeWeights(c.octaveWeights)), "
+            + "p = \(c.qStretch), \(c.octaves) Oktaven ab MIDI \(c.lowestMIDINote), FFT \(c.fftSize)/\(c.hopSize), "
             + "Tiefpass \(Int(c.lowpassCutoffHz)) Hz, Ziel-Rate \(Int(c.targetSampleRate)) Hz"
     }
 
-    func make() -> any KeyAnalyzer {
-        switch kind {
-        case .keyfinder: KeyFinderAnalyzer()
-        case .chroma: ChromaKeyAnalyzer(config: chroma)
-        }
+    static func describeWeights(_ w: [Double]) -> String {
+        w.isEmpty || w.allSatisfy { $0 == 1 } ? "alle 1" : w.map { String(format: "%g", $0) }.joined(separator: "/")
     }
 }

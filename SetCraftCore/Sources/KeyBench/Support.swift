@@ -17,6 +17,9 @@ struct Options: Sendable {
     var useCache = true
     var write = true
     var label: String?
+    var tune = false
+    var gridOnly = false
+    var folds = 5
 
     static let usage = """
     KeyBench – MIREX-Messung der Key-Erkennung (docs/design/KEY-spec.md §7)
@@ -26,11 +29,18 @@ struct Options: Sendable {
       Nur für --analyzer chroma (Defaults nach Sha'ath 2011, Tabelle C.8):
       --profile <name>    \(KeyProfiles.builtIn.map(\.name).joined(separator: " | ")) (Default: krumhansl)
       --similarity <s>    cosine | correlation (Default: cosine)
+      --weights <liste>   Gewicht pro Oktave ab der tiefsten, z. B. 0,1,1,1,1,1 (Default: alle 1)
       --p <wert>          Q-Stretch p (Default: 0.8)
       --octaves <n>       Anzahl Oktaven (Default: 6)
       --lowest <midi>     tiefste Note als MIDI-Nummer (Default: 24 = C1)
 
-      --set <name>        train | test | test-original (Default: test)
+      Tuning (KEY-spec.md §8, Schritt 5) – nur auf train:
+      --tune              Raster über Profile/Ähnlichkeit/Oktav-Gewichte, dann Koordinatensuche
+                          mit Kreuzvalidierung; schreibt Bericht und getuntes Profil
+      --grid-only         nur das Raster (z. B. für einen p-Vergleich)
+      --folds <n>         Anzahl Folds der Kreuzvalidierung (Default: 5)
+
+      --set <name>        train | test | test-original (Default: test, mit --tune: train)
       --jobs <n>          gleichzeitige Analysen (Default: Anzahl Kerne)
       --limit <n>         nur die ersten n Tracks (Schnelltest)
       --label <text>      Zusatz im Dateinamen des Berichts
@@ -42,6 +52,7 @@ struct Options: Sendable {
 
     static func parse(_ args: [String]) throws -> Options {
         var o = Options(root: findRoot())
+        var setGiven = false
         var it = args.makeIterator()
         func value(_ flag: String) throws -> String {
             guard let v = it.next() else { throw UsageError(message: "\(flag) braucht einen Wert") }
@@ -61,6 +72,13 @@ struct Options: Sendable {
                 let v = try value(arg)
                 guard let s = ChromaKeyConfig.Similarity(rawValue: v) else { throw UsageError(message: "Unbekanntes Ähnlichkeitsmass: \(v)") }
                 o.analyzer.chroma.similarity = s
+            case "--weights":
+                let v = try value(arg)
+                let w = v.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+                guard !w.isEmpty, w.count == v.split(separator: ",").count, w.allSatisfy({ $0 >= 0 }) else {
+                    throw UsageError(message: "--weights braucht eine Liste nicht-negativer Zahlen, z. B. 0,1,1,1,1,1")
+                }
+                o.analyzer.chroma.octaveWeights = w
             case "--p":
                 guard let p = Double(try value(arg)), p > 0 else { throw UsageError(message: "--p braucht eine Zahl > 0") }
                 o.analyzer.chroma.qStretch = p
@@ -70,7 +88,12 @@ struct Options: Sendable {
             case "--lowest":
                 guard let n = Int(try value(arg)), (12...60).contains(n) else { throw UsageError(message: "--lowest braucht eine MIDI-Nummer 12…60") }
                 o.analyzer.chroma.lowestMIDINote = n
-            case "--set": o.set = try value(arg)
+            case "--tune": o.tune = true
+            case "--grid-only": o.tune = true; o.gridOnly = true
+            case "--folds":
+                guard let n = Int(try value(arg)), (2...20).contains(n) else { throw UsageError(message: "--folds braucht 2…20") }
+                o.folds = n
+            case "--set": o.set = try value(arg); setGiven = true
             case "--jobs":
                 guard let n = Int(try value(arg)), n > 0 else { throw UsageError(message: "--jobs braucht eine Zahl > 0") }
                 o.jobs = n
@@ -85,6 +108,10 @@ struct Options: Sendable {
             case "-h", "--help": throw UsageError(message: "")
             default: throw UsageError(message: "Unbekannte Option: \(arg)")
             }
+        }
+        if o.tune {
+            o.analyzer.kind = .chroma
+            if !setGiven { o.set = "train" }
         }
         return o
     }
@@ -127,28 +154,37 @@ struct Reference: Decodable, Sendable {
 
 // MARK: - Cache
 
-struct ResultCache: Codable, Sendable {
-    struct Entry: Codable, Sendable {
-        /// Erkannter Camelot-Key, `nil` bei Silence oder Fehler.
-        let key: String?
-        let seconds: Double
-        let error: String?
-    }
-    /// Schlüssel: Dateipfad relativ zum Datenordner.
+/// Ergebnis-Cache als JSON; Schlüssel ist der Dateipfad relativ zum Datenordner.
+struct JSONCache<Entry: Codable & Sendable>: Codable, Sendable {
     var entries: [String: Entry] = [:]
 
-    static func load(_ url: URL) -> ResultCache {
+    static func load(_ url: URL) -> JSONCache {
         guard let data = try? Data(contentsOf: url),
-              let cache = try? JSONDecoder().decode(ResultCache.self, from: data) else { return ResultCache() }
+              let cache = try? JSONDecoder().decode(JSONCache.self, from: data) else { return JSONCache() }
         return cache
     }
 
     func save(_ url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let enc = JSONEncoder()
-        enc.outputFormatting = [.sortedKeys, .prettyPrinted]
+        enc.outputFormatting = [.sortedKeys]
         try enc.encode(self).write(to: url, options: .atomic)
     }
+}
+
+/// Erkannter Key eines Tracks.
+struct KeyEntry: Codable, Sendable {
+    /// Camelot-Key, `nil` bei Silence oder Fehler.
+    let key: String?
+    let seconds: Double
+    let error: String?
+}
+
+/// Chromagramm eines Tracks (ChromaKeyAnalyzer, vor der Klassifikation).
+struct ChromaEntry: Codable, Sendable {
+    let result: ChromaResult?
+    let seconds: Double
+    let error: String?
 }
 
 // MARK: - Bewertung
@@ -164,7 +200,7 @@ struct Evaluation: Sendable {
     let rows: [Row]
     let score: MIREXScore
 
-    init(tracks: [Reference.Track], results: [String: ResultCache.Entry]) {
+    init(tracks: [Reference.Track], results: [String: KeyEntry]) {
         var score = MIREXScore()
         var rows: [Row] = []
         for t in tracks {
@@ -196,17 +232,17 @@ struct Report {
     let options: Options
     let analyzer: AnalyzerChoice
     let evaluation: Evaluation
-    let analysedNow: Int
-    let wallSeconds: Double
 
-    private static let labels: [(KeyRelation, String)] = [
+    static let labels: [(KeyRelation, String)] = [
         (.exact, "Exakt"), (.fifth, "Quinte (Dominante)"), (.fourth, "Quarte (Subdominante)"),
         (.relative, "Paralleltonart (relativ)"), (.parallel, "Gleichnamig (parallel)"), (.other, "Falsch"),
     ]
 
     var summary: String {
         let s = evaluation.score
-        var lines = ["", String(format: "MIREX %.1f  (%d Tracks)", s.score, s.total)]
+        var lines = [""]
+        if let params = analyzer.parameterSummary { lines.append(params) }
+        lines.append(String(format: "MIREX %.1f  (%d Tracks)", s.score, s.total))
         for (rel, name) in Self.labels {
             let padded = name.padding(toLength: 26, withPad: " ", startingAt: 0)
             lines.append("  " + padded + String(format: " %4d  %5.1f %%", s.count(rel),
@@ -225,7 +261,7 @@ struct Report {
         var base = "\(date)-\(analyzer.name)-\(options.set)"
         if analyzer.kind == .chroma { base += "-\(analyzer.configID)" }
         if let label = options.label { base += "-\(label)" }
-        if options.limit != nil { base += "-limit\(options.limit!)" }
+        if let limit = options.limit { base += "-limit\(limit)" }
 
         let md = dir.appending(path: "\(base).md")
         try markdown(date: date).write(to: md, atomically: true, encoding: .utf8)
