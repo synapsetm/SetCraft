@@ -304,5 +304,24 @@ reproduced from the tag.
 > release, and it would free the Mac side too). The macOS DMG is unaffected
 > either way — public sources satisfy GPL §6 and Apple adds no terms there.
 
+### Sources for the in-house key detection
+
+`ChromaKeyAnalyzer` (SetCraftCore) is the permissively licensed replacement
+for libKeyFinder in the iOS target, specified in `docs/design/KEY-spec.md`.
+It implements the method as *published* — written from the papers, not from
+libKeyFinder's or Essentia's code — and uses only Accelerate. Until the iOS
+switch is decided (KEY-spec §9), the app keeps using libKeyFinder.
+
+| Source | Used for |
+|---|---|
+| I. Sha'ath (2011): *Estimation of key in digital music recordings*. MSc report, Birkbeck College, University of London | pipeline, direct spectral kernel, default spectral parameters (Table C.8) |
+| C. L. Krumhansl (1990): *Cognitive Foundations of Musical Pitch*. Oxford University Press | Krumhansl tone profiles |
+| D. Temperley (1999): What's Key for Key? The Krumhansl-Schmuckler Key-Finding Algorithm Reconsidered. *Music Perception* 17(1) | Temperley tone profiles |
+| Á. Faraldo, E. Gómez, S. Jordà, P. Herrera (2016): Key Estimation in Electronic Dance Music. ECIR; Á. Faraldo (2017): *Tonality Estimation in Electronic Dance Music*. PhD thesis, Universitat Pompeu Fabra | EDM tone profiles EDMA, EDMM, BRAW (default) and BGATE, taken from the thesis figures |
+| P. Knees et al. (2015): Two Data Sets for Tempo Estimation and Key Detection in Electronic Dance Music Annotated from User Corrections. ISMIR; GiantSteps MTG Key dataset; GiantSteps+ EDM Key Dataset (Zenodo, doi:10.5281/zenodo.1095691, CC BY-SA 4.0) | reference annotations for tuning and evaluation; the audio previews are not redistributed |
+
+The octave weights of the default configuration are SetCraft's own, fitted on
+the GiantSteps MTG Key set; measurements and method in `docs/research/key-results/`.
+
 Copyrights and full license texts of the bundled libraries also live in the
 app's About panel.
