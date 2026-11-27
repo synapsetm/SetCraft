@@ -18,7 +18,7 @@ darf nur mit Ergebnissen auf `train` begründet werden.
 |---|---|---:|---|
 | MIREX `test` | ≥ 80.9 (KeyFinder 85.9 − 5) | 81.3 | erfüllt – knapp (+0.4, Standardfehler ≈ 2) |
 | MIREX `test-original` | ≥ 64.0 (KeyFinder 69.0 − 5) | 66.7 | erfüllt (+2.7) |
-| Laufzeit iPhone | ≤ 2 s pro 7-min-Track | – | **offen** |
+| Laufzeit iPhone | ≤ 2 s pro 7-min-Track | – | **offen** (Mac, Release: 0.27 s) |
 | Kein Fremdcode, Quellen im README | – | – | erfüllt (README, Abschnitt «Sources for the in-house key detection») |
 | Eigene Bibliothek (Plausibilität) | nicht mehr als ~10 unter KeyFinder | – | **offen** |
 
@@ -53,5 +53,7 @@ darf nur mit Ergebnissen auf `train` begründet werden.
 
 ## Offen
 
-1. **Laufzeit auf dem iPhone** (Performance-Test mit 7-min-Track, Messung auf dem Gerät).
+1. **Laufzeit auf dem iPhone:** `ChromaKeyPerformanceTests` erzeugt einen 7-min-Track (AAC, 44.1 kHz, Stereo)
+   und misst die Analyse inklusive Dekodieren. Mac im Release-Build: 0.27 s; unoptimiert (Debug) 4.5 s –
+   gemessen wird deshalb in Release, so wie ausgeliefert wird. Aufruf fürs Gerät im Kommentar des Tests.
 2. **Eigene Bibliothek:** 30–50 Tracks mit sicher bekannter Tonart, nur als Plausibilitätsprüfung.
