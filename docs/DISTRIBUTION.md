@@ -501,8 +501,11 @@ Offen, nur in App Store Connect bzw. beim Autor (im Developer-Portal unter
 - App-Privacy-Angaben: vermutlich „keine Daten erfasst"; die optionale
   Discogs-Suche (Titel, Künstler, Katalognummer an api.discogs.com) bewusst
   einordnen.
-- Screenshots in 6.9" (1320×2868, iPhone 17 Pro Max) oder 6.5". Die
-  Screenshots im Repo (1206×2622, 6.3") reichen allein nicht.
+- Screenshots ins Fach „iPhone with Dynamic Island (medium display)"
+  (1206×2622) aus `docs/appstore/screenshots/iphone-6.3/`. Das Fach verlangte
+  am 2026-11-28 genau diese Grösse, nicht 6.9" (Upload von 1320×2868 abgelehnt:
+  „File dimensions are invalid"). „iPhone Duo" nur, falls verlangt (siehe
+  `docs/appstore/metadata.md`).
 - Beschreibung, Stichwörter, Kategorie (Musik), Copyright.
 - Altersfreigabe-Fragebogen, inklusive Social-Media-Fragen (seit 2026-09) und
   Standort/Dating (bis 2027-01-12).

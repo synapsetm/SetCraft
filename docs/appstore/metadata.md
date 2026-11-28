@@ -27,10 +27,19 @@ bleibt auch in der deutschen Fassung englisch.
 | App Privacy | Data Not Collected (die optionale Discogs-Suche bewusst einordnen) |
 | Third-party content | Ja, Discogs-Daten (CC0, Discogs-API-Bedingungen) – Rechte vorhanden |
 
-## Screenshots (iPhone 6.9", 1320×2868)
+## Screenshots
+
+App Store Connect verlangt (Stand 2026-11-28) das Fach **„iPhone with Dynamic
+Island (medium display)"**: 1206×2622 (6.1"/6.3"). Diese Fassung liegt in
+`docs/appstore/screenshots/iphone-6.3/` – aus den 6.9"-Originalen verkleinert
+(`iphone-6.9/`, 1320×2868, gleiches Seitenverhältnis). Das Fach „iPhone Duo"
+(Faltgerät, innen 2007×2853, aussen 1398×2034) lässt sich nicht aus diesen
+Bildern ableiten; falls App Store Connect es verlangt, im Simulator „iPhone
+Duo" neu aufnehmen. iPad-Bilder sind nicht nötig, die App ist nur fürs iPhone
+gebaut (`UIDeviceFamily` = 1).
 
 In dieser Reihenfolge hochladen (die ersten drei zeigt der Store schon in den
-Suchergebnissen), aus `docs/appstore/screenshots/iphone-6.9/`:
+Suchergebnissen):
 
 1. `1-player.png` – Waveform mit Aufbau, Drop und Breakdown
 2. `2-library.png` – Bibliothek mit Sternen, BPM und Keys
