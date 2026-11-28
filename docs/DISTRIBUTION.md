@@ -119,7 +119,7 @@ lokal zu entfernen.
 
 ---
 
-## 2) Notarytool-Keychain-Profil anlegen
+## 2) Notarytool-Keychain-Profil anlegen (einmalig, erledigt)
 
 Notarytool akzeptiert entweder Apple-ID + App-spezifisches Passwort **oder**
 einen App-Store-Connect-API-Key. Variante mit App-spezifischem Passwort:
@@ -137,19 +137,30 @@ einen App-Store-Connect-API-Key. Variante mit App-spezifischem Passwort:
    ```sh
    xcrun notarytool history --keychain-profile AC_SETCRAFT
    ```
-   Sollte ohne Fehler eine (leere) Liste zurückgeben.
+   Sollte ohne Fehler eine Liste zurückgeben: direkt nach dem Einrichten leer,
+   später mit den bisherigen Einreichungen – pro Mac-Release zwei (das App-ZIP
+   und das DMG), Status `Accepted`.
 
 Der Profilname `AC_SETCRAFT` ist im Release-Skript der Default. Anderen Namen
 kannst du via `NOTARY_PROFILE=eigener_name ./scripts/release.sh` benutzen.
 
 ---
 
-## 3) Sparkle einrichten (Auto-Update)
+## 3) Sparkle einrichten (Auto-Update, einmalig, erledigt)
 
 Sparkle erwartet einen **EdDSA-Signaturschlüssel** und einen statisch
 gehosteten Appcast.
 
 ### 3.1) Schlüsselpaar erzeugen
+
+> **Erledigt – nie einen neuen Schlüssel erzeugen.** Installierte Apps prüfen
+> jedes Update gegen den öffentlichen Schlüssel in ihrer Info.plist
+> (`SUPublicEDKey`). Ein mit einem neuen Schlüssel signiertes Update lehnen sie
+> ab, und alle bestehenden Installationen blieben auf ihrer Version stehen.
+> Zur Kontrolle nur anzeigen lassen – muss mit `SUPublicEDKey` übereinstimmen:
+> `"$SPARKLE_BIN_DIR/generate_keys" -p`
+
+Einrichtung, wie sie einmalig gelaufen ist:
 
 ```sh
 # Sparkle wurde via Swift Package eingebunden. Das CLI-Tooling liegt im
@@ -224,7 +235,7 @@ Umstieg braucht also keinen Zwischenschritt.
 Das Release-Skript erzeugt den Tag, lädt die DMG hoch und schreibt im
 `enclosure`-Tag des Appcasts die korrekte Download-URL.
 
-### 3.4) GitHub-CLI authentifizieren
+### 3.5) GitHub-CLI authentifizieren
 
 Das Release-Skript benutzt `gh` für Release-Upload und das Pushen des
 Appcasts. Einmalig:
@@ -234,7 +245,7 @@ brew install gh        # falls nicht da
 gh auth login          # GitHub-Account, Scope 'repo' aktivieren
 ```
 
-### 3.5) Spätere Updates
+### 3.6) Spätere Updates
 
 Pro Release brauchst du nur `MARKETING_VERSION` + `CURRENT_PROJECT_VERSION`
 anheben, committen, pushen — und dann:
