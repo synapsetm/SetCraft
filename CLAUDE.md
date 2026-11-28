@@ -120,8 +120,9 @@ Beim Zurückschreiben in die Datei (siehe `SPEC.md` für Details):
 
 ## Lokalisierung (bei jeder GUI-Änderung mitziehen)
 
-Beide Targets haben einen eigenen String-Katalog, Quellsprache ist **Englisch**:
+Beide Plattformen haben einen eigenen String-Katalog, Quellsprache ist **Englisch**:
 `SetCraft/Localizable.xcstrings` (macOS) und `SetCraft iOS/Localizable.xcstrings` (iOS).
+Die Mac-App-Store-Fassung (Target `SetCraft DJ`) nutzt den macOS-Katalog mit.
 
 **Regel:** Wer einen benutzersichtbaren String hinzufügt, ändert oder entfernt, ergänzt im
 **selben Commit** die deutsche Übersetzung. Ein Feature gilt erst als fertig, wenn im
@@ -151,6 +152,7 @@ Compiler extrahierten `.stringsdata`):
 ```sh
 python3 scripts/check-localization.py                 # beide Targets
 python3 scripts/check-localization.py --target ios    # nur iOS
+python3 scripts/check-localization.py --target mas    # Mac-App-Store-Fassung
 ```
 
 Gemeldet werden fehlende `de`-Einträge, nicht zusammenpassende Platzhalter,
@@ -164,8 +166,8 @@ häufigste Fehler, weil die Kataloge getrennt sind.
 Ruhe. Sind die `.stringsdata` älter als die Quellen, bricht das Skript ab,
 statt einen veralteten Stand als sauber zu melden.
 
-**Beide Release-Skripte prüfen das automatisch** — nach dem Archive, vor dem
-Export. Ein fehlender deutscher String bricht den Release ab, bevor etwas
+**Alle drei Release-Skripte prüfen das automatisch** (`release.sh`,
+`release-ios.sh`, `release-mas.sh`) — nach dem Archive, vor dem Export. Ein fehlender deutscher String bricht den Release ab, bevor etwas
 notarisiert oder zu App Store Connect hochgeladen wird. Bewusst übergehen:
 `SKIP_L10N_CHECK=1 ./scripts/release.sh`.
 
@@ -195,6 +197,13 @@ notarisiert oder zu App Store Connect hochgeladen wird. Bewusst übergehen:
   sequenziell, Reads blockieren bis zu ihrer Stelle — die Engine spielt sonst
   Stille bei laufendem Playhead, ohne Fehlermeldung. Gespielt wird aus
   `PlaybackCache`. Details und Messwerte in `SPEC.md` §5c.
+- **Die Mac-App gibt es zweimal, aus denselben Quellen:** `SetCraft` (DMG,
+  Sparkle, Sandbox-Ausnahme für `/Volumes/`) und `SetCraft DJ` (Mac App Store,
+  Kompilierbedingung `MAC_APP_STORE`, ohne Sparkle und ohne Ausnahmen).
+  Code, der Sparkle oder freien Zugriff auf `/Volumes/` voraussetzt, gehört
+  hinter `#if !MAC_APP_STORE` bzw. braucht in der Store-Fassung einen
+  Freigabe-Dialog. Beide Fassungen bauen, bevor ein Mac-Schritt als fertig
+  gilt. Details: `docs/DISTRIBUTION.md` §10.
 - **Swift 6: ein nicht-`@Sendable`-Callback erbt die Isolation seines
   Entstehungsorts.** Ruft das Framework ihn auf einer eigenen Queue auf, prüft
   die Runtime das und der Prozess stirbt mit `EXC_BREAKPOINT` — genau so beim

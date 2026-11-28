@@ -2,15 +2,16 @@
 
 Anleitung, um SetCraft auszuliefern: als notarisiertes,
 automatisch-updatebares macOS-DMG **ausserhalb des App Stores** (Abschnitte
-1–7) und als iOS-App über TestFlight und den App Store (Abschnitt 8). Das Repo
-enthält die fertigen Build-Pfade in `scripts/release.sh` und
-`scripts/release-ios.sh`; diese Doku erklärt, was du **einmalig** einrichten
+1–7), als iOS-App über TestFlight und den App Store (Abschnitt 8) und als
+Mac-App im Mac App Store (Abschnitt 10). Das Repo enthält die fertigen
+Build-Pfade in `scripts/release.sh`, `scripts/release-ios.sh` und
+`scripts/release-mas.sh`; diese Doku erklärt, was du **einmalig** einrichten
 musst, bevor die Skripte durchlaufen.
 
 > Voraussetzung: Apple Developer Program-Mitgliedschaft (kostenpflichtig), weil
 > nur damit Zertifikate, Notarisierung und TestFlight möglich sind.
 
-### Stand der Einrichtung (2026-11-28)
+### Stand der Einrichtung (2026-11-29)
 
 Alles Folgende ist **erledigt** und für einen Release nicht zu wiederholen.
 Neu anlegen nur, wenn etwas abgelaufen ist oder auf einem neuen Mac der private
@@ -23,6 +24,8 @@ Schlüssel fehlt.
 | Sparkle-EdDSA-Schlüssel (Schlüsselbund) | Auto-Updates signieren | 3 | – |
 | Zertifikat „Apple Distribution" + Profil „SetCraft iOS App Store" | iOS: TestFlight und App Store | 8.1 | 18.09.2027 |
 | App-Store-Connect-API-Key (`~/.appstoreconnect/`) | iOS-Upload, Status, Ablauf alter Builds | 8 | – |
+| Zertifikat „Mac Installer Distribution" | Mac App Store: .pkg signieren | 10.2 | 28.11.2027 |
+| Profil „SetCraft DJ Mac App Store" | Mac App Store (App signiert „Apple Distribution") | 10.2 | 18.09.2027 |
 
 Prüfen, welche Signier-Identitäten im Schlüsselbund liegen:
 
@@ -32,7 +35,10 @@ security find-identity -v -p codesigning
 
 Erwartet: „Developer ID Application", „Apple Distribution" und „Apple
 Development". **TestFlight und App Store brauchen kein Developer-ID-Zertifikat**
-– das ist nur für den Mac ausserhalb des Stores.
+– das ist nur für den Mac ausserhalb des Stores. Das Installer-Zertifikat für
+den Mac App Store ist keine Code-Signing-Identität und erscheint erst mit
+`security find-identity -v -p basic` (als „3rd Party Mac Developer
+Installer").
 
 ---
 
@@ -265,7 +271,13 @@ Vor jedem Release:
 
 - `MARKETING_VERSION` (z. B. `1.3`) und `CURRENT_PROJECT_VERSION` (Buildnummer,
   monoton steigend) in der Xcode-Projektkonfiguration anheben. Im pbxproj steht
-  jeder Wert **viermal** — Mac und iOS, je Debug und Release.
+  jeder Wert **sechsmal** — Mac (DMG), Mac App Store («SetCraft DJ») und iOS,
+  je Debug und Release.
+- **Mac-DMG und Mac App Store im Gleichschritt:** beide Fassungen bauen
+  dieselben Quellen, also tragen sie dieselbe Version (1.7 (29) ist im Store
+  und als DMG derselbe Stand). Die Configs des Store-Targets erkennt man an
+  `INFOPLIST_FILE = "SetCraft/Info-MAS.plist"`. Für einen Upload nur in den
+  Store (etwa nach einer Ablehnung) `BUILD_NUMBER=<n> ./scripts/release-mas.sh`.
 - **Die Build-Nummern laufen seit 1.3-16 bewusst auseinander** (Stand
   2026-10-02: Mac 19, iOS 37), weil iOS-only-Fixes eigene TestFlight-Builds
   bekommen, während für den Mac kein Release ansteht. Anzuheben ist also nur
@@ -273,8 +285,8 @@ Vor jedem Release:
   `PRODUCT_BUNDLE_IDENTIFIER = ch.buehler.beat.SetCraft.iOS`; alternativ
   `BUILD_NUMBER=<n> ./scripts/release-ios.sh`, das überschreibt den Wert.
   `MARKETING_VERSION` bleibt gemeinsam.
-- **Beide Release-Skripte prüfen die Lokalisierung** — nach dem Archive, vor
-  dem Export. Ein fehlender deutscher String bricht ab, bevor etwas
+- **Alle drei Release-Skripte prüfen die Lokalisierung** — nach dem Archive, vor
+  dem Export (`release-mas.sh` mit `--target mas`). Ein fehlender deutscher String bricht ab, bevor etwas
   notarisiert oder hochgeladen wird. Bewusst übergehen: `SKIP_L10N_CHECK=1`.
 - Das Skript zieht beide Werte automatisch und benennt das DMG entsprechend
   (`SetCraft-1.1-4.dmg`).
@@ -567,3 +579,89 @@ Offen, nur in App Store Connect bzw. beim Autor (im Developer-Portal unter
 - **„The application can't be opened"** auf einem Test-Mac, der zuvor das
   unsignierte Dev-Build kannte: Quarantäne-Attribut hängt noch dran,
   `xattr -dr com.apple.quarantine /Applications/SetCraft.app` räumt auf.
+
+---
+
+## 10) Mac App Store («SetCraft DJ»)
+
+**Entschieden 2026-11-29 (Autor):** Das DMG mit Sparkle bleibt (Abschnitte
+1–7). Zusätzlich kommt die Mac-App in den Mac App Store, als zweite Plattform
+der App «SetCraft DJ»: derselbe App-Datensatz wie iOS, dieselbe Bundle-ID
+`ch.buehler.beat.SetCraft.iOS` (Universal Purchase). Damit hat die
+Store-Fassung eine eigene Identität neben der DMG-App
+(`ch.buehler.beat.SetCraft`): eigener Sandbox-Container, eigene Bibliothek,
+beide lassen sich nebeneinander installieren. Ein Wechsel vom DMG in den
+Store beginnt mit leerer Bibliothek – Ordner neu freigeben.
+
+### 10.1) Das Target «SetCraft DJ»
+
+Gleiche Quellen wie `SetCraft` (synchronisierte Ordner `SetCraft/` und
+`Shared/`), gleicher String-Katalog, aber:
+
+| | DMG (`SetCraft`) | App Store (`SetCraft DJ`) |
+|---|---|---|
+| Bundle-ID | `ch.buehler.beat.SetCraft` | `ch.buehler.beat.SetCraft.iOS` |
+| Updates | Sparkle | Mac App Store |
+| Berechtigungen | `SetCraft.entitlements`, mit Ausnahmen für `/Volumes/` und Sparkles XPC-Dienste | `SetCraft-MAS.entitlements`: Sandbox, freigegebene Dateien, Bookmarks, Netz – keine Ausnahmen |
+| Info.plist | `Info.plist` (mit Sparkle-Schlüsseln) | `Info-MAS.plist` (ohne, dafür `ITSAppUsesNonExemptEncryption`) |
+| Kompilierbedingung | – | `MAC_APP_STORE` |
+
+- Hinter `#if !MAC_APP_STORE`: Updater, Menüpunkt «Check for Updates…» und
+  Sparkle in den Credits (`SetCraftApp.swift`). `UpdaterController.swift` ist
+  vom Store-Target ganz ausgenommen.
+- Hinter `#if MAC_APP_STORE`: keine implizite Freigabe von `/Volumes` im
+  Playlist-Resolver (`LibraryViewModel.implicitRoots`). Tracks einer M3U auf
+  NAS oder USB brauchen in der Store-Fassung den Freigabe-Dialog für ihren
+  Ordner, wie Pfade auf der internen Platte. **Neuer Code, der die
+  `/Volumes/`-Ausnahme voraussetzt, braucht dieselbe Weiche.**
+- `CFBundleDocumentTypes` stehen in beiden Info.plists – bei Änderungen beide
+  nachziehen.
+- Privacy-Manifest `SetCraft/PrivacyInfo.xcprivacy` gilt für beide Fassungen
+  (UserDefaults `CA92.1`; Datei-Zeitstempel `3B52.1` und `DDA9.1` für die
+  Spalte «Modified»; Laufzeit `35F9.1`). Datenschutz-Link im About-Fenster und
+  im Help-Menü («Privacy Policy»).
+
+### 10.2) Signatur einrichten (einmalig, erledigt 2026-11-29)
+
+```sh
+./scripts/asc-setup-signing-mac.sh          # legt an, was fehlt
+./scripts/asc-setup-signing-mac.sh --list   # nur den Ist-Zustand zeigen
+```
+
+- Die App signiert „Apple Distribution" – dasselbe Zertifikat wie iOS (8.1).
+- Das .pkg signiert „Mac Installer Distribution". Apple stellt es als „3rd
+  Party Mac Developer Installer: Beat Buehler (…)" aus, und nur unter diesem
+  Namen findet es der Export (`ExportOptions-MAS.plist`); der Selektor „Mac
+  Installer Distribution" scheitert mit „No certificate … matching".
+- Profil „SetCraft DJ Mac App Store" (Typ `MAC_APP_STORE`), an „Apple
+  Distribution" gebunden und darum ebenfalls bis 18.09.2027 gültig. Es liegt
+  als `.provisionprofile` (nicht `.mobileprovision`) unter
+  `~/Library/Developer/Xcode/UserData/Provisioning Profiles/`.
+- Schlüssel und Zertifikate unter `~/.appstoreconnect/certificates/`
+  mitsichern.
+
+### 10.3) Release
+
+```sh
+UPLOAD=0 ./scripts/release-mas.sh   # nur bauen und lokal prüfen
+./scripts/release-mas.sh            # dazu validieren und hochladen
+```
+
+Archive → Lokalisierung (`--target mas`) → .pkg-Export → lokale Prüfung
+(Installer-Signatur, „Apple Distribution", eingebettetes Profil, Sandbox ohne
+temporäre Ausnahmen und ohne `get-task-allow`, kein Sparkle, Bundle-ID,
+Build-Nummer, Privacy-Manifest) → `altool --validate-app` → Upload. Danach in
+TestFlight auf dem Mac testen und in App Store Connect einreichen. Store-Texte
+und Prüfer-Hinweise: `docs/appstore/metadata.md`, Abschnitt «macOS».
+
+### 10.4) Offen (Stand 2026-11-29)
+
+- In App Store Connect der App «SetCraft DJ» die Plattform **macOS**
+  hinzufügen, Version **1.7**. Ohne sie lehnt App Store Connect Validierung
+  und Upload ab (geprüft 2026-11-29: der Datensatz hat nur iOS).
+- Klick-Test der Store-Fassung (Schema «SetCraft DJ» in Xcode): Ordner
+  freigeben, Analyse, Tags schreiben, M3U mit Tracks auf dem NAS (der
+  Freigabe-Dialog muss erscheinen), Öffnen aus dem Finder.
+- Mac-Screenshots mit den Demo-Tracks (16:10: 1280×800, 1440×900, 2560×1600
+  oder 2880×1800).
+- Erst dann Upload, TestFlight, Einreichung.

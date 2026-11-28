@@ -4,13 +4,20 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-28 (Mac v1.7-29; iOS 1.4-42 in TestFlight und zur App-Store-Prüfung eingereicht).
+Letzte Aktualisierung: 2026-11-29 (Mac v1.7-29; iOS 1.4-42 zur App-Store-Prüfung eingereicht; Mac-App-Store-Fassung «SetCraft DJ» gebaut, noch nicht hochgeladen).
 
 ---
 
 ## Aktueller Stand
 
 - **Phasen 0–5a komplett**, **Phase 5b (iOS-Target) voll umgesetzt**.
+- **Mac App Store (seit 2026-11-29 in Arbeit):** Target «SetCraft DJ» neben der
+  DMG-App, gleiche Quellen, Bundle-ID der iPhone-App (ein App-Datensatz für
+  beide Plattformen), ohne Sparkle und ohne Sandbox-Ausnahmen
+  (`MAC_APP_STORE`). Privacy-Manifest und Datenschutz-Link für beide
+  Mac-Fassungen. Signatur eingerichtet, `scripts/release-mas.sh` baut und
+  prüft das .pkg. Offen: Plattform macOS in App Store Connect, Klick-Test,
+  Mac-Screenshots, Upload und Einreichung (`docs/DISTRIBUTION.md` §10).
 - **Mac v1.7-29 und iOS 1.4-41 (TestFlight), beide vom 2026-11-28:** eigene
   Key-Erkennung (`ChromaKeyAnalyzer`) und Tempo-Erkennung (`OnsetTempoAnalyzer`) auf
   beiden Plattformen, Tempo und Key in einem Lese-Durchgang (0.39 s pro 7-min-Track).
