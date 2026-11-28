@@ -86,6 +86,12 @@ Die Autokorrelation liefert nur ca. ±0.5 BPM. Für ein DJ-Tool zu grob. Zweistu
    Ausreisser (Breakdowns ohne Kick) per robuster Regression oder Residuen-Schwelle ausschliessen.
 - Ausgabe auf **0.1 BPM** runden (wie bisher angezeigt), intern 0.01.
 - Nebenprodukt: Achsenabschnitt = Position des ersten Beats → Beatgrid (Stufe 2).
+- **Umgesetzt 2026-11-28 mit Abweichung:** DP + Regression war auf echten Daten fragil (Phasensprünge
+  zwischen Abschnitten → Ausreisser-Ausschluss bis zwei Drittel der Beats → ~0.4 % schief). Default ist
+  stattdessen die **Kamm-Anpassung**: Periode und Phase eines starren Grids gemeinsam so, dass es über
+  den ganzen Track möglichst viel Onset-Energie trifft. Drift-Prüfung auf eigenen Tracks: 98.1 % statt
+  84.9 %. DP + Regression bleibt als Option. Details:
+  `docs/research/tempo-results/2026-11-28-bpm-schritt4.md`.
 
 ### 3.7 Konfiguration
 Alle Grössen (Sample-Rate, FFT/Hop, γ, Lag-Bereich, Anzahl Kandidaten, Pulsgewichte, Bass-Gewichtung)
@@ -136,10 +142,12 @@ Oktavfehler gut geeignet, für die **0.1-BPM-Präzision nicht**.
   https://github.com/GiantSteps/RBMA_various_annotations). Die Audios gibt es nur noch als Kauf auf
   Bandcamp (7 USD, FLAC). **Entschieden 2026-11-28: nicht gekauft** – die Tracks sind stilistisch bunt
   (kaum DnB/Psytrance) und nur 30.
-- **Stattdessen: automatische Drift-Prüfung** auf 20–30 eigenen ganzen Tracks (DnB, Psytrance; keine
-  Annotation nötig): Das Beatgrid aus Tempo und Phase der ersten Track-Hälfte wird starr bis zum Ende
-  verlängert und mit den Onsets im letzten Abschnitt verglichen. 0.1 BPM Fehler verschieben es nach
-  7 min um fast einen Beat – das fällt auf.
+- **Stattdessen: automatische Drift-Prüfung** auf eigenen ganzen Tracks (`TestData/TempoDatasets/DnB`,
+  `…/Psy`; keine Annotation nötig; `KeyBench --mode drift`): starres Grid mit dem geschätzten Tempo über
+  den Track legen, für den frühen (5–40 %) und späten Teil (60–95 %) je ein Rhythmus-Profil bilden (wo
+  innerhalb eines Beats die Onset-Energie liegt) und die Verschiebung zwischen beiden messen.
+  Auf dem Beat = Profile ähnlich (Korrelation ≥ 0.5) und höchstens ¼ Beat verschoben. Unabhängig davon,
+  ob Kick oder Offbeat-Bass lauter ist. 0.1 BPM Fehler verschieben das Grid nach 7 min um fast einen Beat.
 - Merke: Bei 7 min und 145 BPM verschiebt ein Fehler von 0.1 BPM das Grid am Ende um ca. 0.7 Beats.
 
 ### 6.3 Ablage
@@ -186,12 +194,19 @@ Tuning 1–2 Sitzungen. Eigene Zeit: ca. 1 h Beatgrid-Sichtprüfung.
   |---|---:|---:|
   | Acc2 gegen v2 (Puls richtig, Oktave egal) | **≥ 85 %** | 66.5 % |
   | Acc1 gegen v1 (richtiges Tempo in der DJ-Oktave) | **≥ 70 %** | 51.8 % |
-  | Präzision: Anteil der Acc1-Treffer innerhalb ±0.5 BPM (v1) | **≥ 90 %** | ~2 % |
+  | Präzision: Anteil der Acc1-Treffer innerhalb ±0.5 BPM (v1) | **≥ 90 %** (*offen, siehe unten*) | ~2 % |
   | in keiner Metrik schlechter als aubio | – | – |
   | Drift-Prüfung (§6.2): Grid am Trackende noch auf dem Kick | **≥ 90 % der Tracks** | – |
 
   aubio liegt systematisch +1.3 bis +1.8 % zu hoch (auch auf synthetischen Kicks, 128.000 → 129.85),
-  deshalb fast nie innerhalb ±0.5 BPM. Orientierung aus der Literatur:
+  deshalb fast nie innerhalb ±0.5 BPM.
+
+  **Offen (2026-11-28):** Das Präzisions-Kriterium gegen v1 ist mit den GiantSteps-Labels nicht
+  erreichbar – viele Labels liegen um ganze BPM neben dem exakten Tempo, das zwei unabhängige Verfahren
+  übereinstimmend finden (Schritt-4-Bericht, Punkt 3). Vorschlag: die Präzision über die Drift-Prüfung
+  abnehmen (≥ 90 %, bereits Kriterium) und ±0.5 BPM gegen v1 nur noch ausweisen. Entscheid beim Autor.
+
+  Orientierung aus der Literatur:
 
   | Labels | System | Acc1 | Acc2 |
   |---|---|---:|---:|
