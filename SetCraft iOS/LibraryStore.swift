@@ -539,7 +539,7 @@ final class LibraryStore {
         }
     }
 
-    /// Startet die Analyse (aubio für BPM, ChromaKeyAnalyzer für den Key) für einen Track (nur die noch fehlenden
+    /// Startet die Analyse (OnsetTempoAnalyzer für BPM, ChromaKeyAnalyzer für den Key) für einen Track (nur die noch fehlenden
     /// Werte). Resultate werden in `tracks` und über `LibraryRepository.save`
     /// auch in der Datei + DB-Cache aktualisiert. Wird vom Swipe-Trailing-
     /// Analyze in der Track-Liste aufgerufen.

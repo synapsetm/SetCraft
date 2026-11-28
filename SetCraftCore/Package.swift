@@ -28,7 +28,7 @@ let package = Package(
         ),
         .target(
             name: "SetCraftCoreObjC",
-            dependencies: ["TagLib", "Aubio", "KeyFinder"],
+            dependencies: ["TagLib"],
             path: "Sources/SetCraftCoreObjC",
             publicHeadersPath: "include",
             cxxSettings: [
@@ -48,16 +48,36 @@ let package = Package(
             ],
             path: "Sources/SetCraftCore"
         ),
-        // Mess-Harness für die Key-Erkennung (docs/design/KEY-spec.md §7).
-        // Nur für die Kommandozeile; die App linkt ihn nicht.
+        // aubio und libKeyFinder (GPLv3) als Vergleichswerte für den Mess-Harness.
+        // Gehören NICHT ins Produkt `SetCraftCore`: Die Apps dürfen sie nicht
+        // linken, sonst wird jedes ausgelieferte Binary wieder zum GPL-Werk
+        // (README → Licenses).
+        .target(
+            name: "GPLBaselinesBridge",
+            dependencies: ["Aubio", "KeyFinder"],
+            path: "Sources/GPLBaselinesBridge",
+            publicHeadersPath: "include",
+            linkerSettings: [
+                .linkedLibrary("c++"),
+                .linkedFramework("Accelerate"),
+                .linkedFramework("AudioToolbox")
+            ]
+        ),
+        .target(
+            name: "GPLBaselines",
+            dependencies: ["SetCraftCore", "GPLBaselinesBridge"],
+            path: "Sources/GPLBaselines"
+        ),
+        // Mess-Harness für Key- und Tempo-Erkennung (KEY-spec §7, BPM-spec §7).
+        // Nur für die Kommandozeile; die Apps linken ihn nicht.
         .executableTarget(
             name: "KeyBench",
-            dependencies: ["SetCraftCore"],
+            dependencies: ["SetCraftCore", "GPLBaselines"],
             path: "Sources/KeyBench"
         ),
         .testTarget(
             name: "SetCraftCoreTests",
-            dependencies: ["SetCraftCore"],
+            dependencies: ["SetCraftCore", "GPLBaselines"],
             path: "Tests/SetCraftCoreTests"
         )
     ],

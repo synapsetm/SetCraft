@@ -1,10 +1,11 @@
 import Foundation
-import SetCraftCoreObjC
+import GPLBaselinesBridge
+import SetCraftCore
 
-/// BPM-Analyse über aubio (Beat-Tracking). Wendet anschliessend die
-/// Oktav-Korrektur des `BPMRangePreset` an, damit DnB-typische
-/// halben/doppelten Schätzungen (z. B. 87 statt 174) in den erwarteten
-/// Bereich projiziert werden.
+/// BPM-Analyse über aubio (Beat-Tracking), mit der Oktav-Korrektur des
+/// `BPMRangePreset`. Nur noch Vergleichswert im Mess-Harness `KeyBench`;
+/// die Apps nutzen seit 2026-11-28 den `OnsetTempoAnalyzer` und linken
+/// aubio nicht mehr (GPL, README → Licenses).
 public actor AubioBPMAnalyzer: BPMAnalyzer {
 
     public init() {}

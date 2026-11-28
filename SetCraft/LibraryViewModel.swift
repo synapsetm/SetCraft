@@ -1745,7 +1745,7 @@ final class LibraryViewModel {
     /// Bulk-Trigger: stösst für jeden Track die Waveform-Vorberechnung an und
     /// — falls BPM oder Key fehlen — zusätzlich die Audio-Analyse. Der
     /// nil-Guard in `analyzeIfNeeded` sorgt dafür, dass die teure Analyse
-    /// (aubio für BPM, ChromaKeyAnalyzer für den Key) nur dort läuft, wo
+    /// (OnsetTempoAnalyzer und ChromaKeyAnalyzer in einem Durchgang) nur dort läuft, wo
     /// wirklich etwas fehlt.
     /// Bei aktivem Filter nur die sichtbaren Tracks.
     func analyzeAllMissing() {
@@ -1755,8 +1755,8 @@ final class LibraryViewModel {
     }
 
     /// Verdoppelt bzw. halbiert den BPM-Wert manuell und persistiert die
-    /// Änderung. Hilft bei einzelnen Tracks, bei denen aubio die Oktave
-    /// daneben gegriffen hat (typisch: 71 statt 142, 87 statt 174).
+    /// Änderung. Hilft bei einzelnen Tracks, bei denen die Analyse die Oktave
+    /// daneben gegriffen hat (typisch: 71 statt 142, 176 statt 88).
     /// Tracks ohne BPM-Wert werden übersprungen.
     func scaleBPM(_ track: Track, factor: Double) {
         guard let idx = tracks.firstIndex(where: { $0.id == track.id }),

@@ -1,7 +1,11 @@
 import Foundation
-import SetCraftCoreObjC
+import GPLBaselinesBridge
+import SetCraftCore
 
-/// Key-Erkennung über libKeyFinder. Mappt das Ergebnis auf Camelot.
+/// Key-Erkennung über libKeyFinder, Ergebnis in Camelot. Nur noch
+/// Vergleichswert im Mess-Harness `KeyBench`; die Apps nutzen seit
+/// 2026-11-27 den `ChromaKeyAnalyzer` und linken libKeyFinder nicht mehr
+/// (GPL, README → Licenses).
 public actor KeyFinderAnalyzer: KeyAnalyzer {
 
     public init() {}

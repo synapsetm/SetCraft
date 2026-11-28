@@ -1,5 +1,6 @@
 import XCTest
 import AVFoundation
+import GPLBaselines
 @testable import SetCraftCore
 
 /// Smoke-Tests, die die ObjC++-Bridge mit synthetischen Signalen anstossen.

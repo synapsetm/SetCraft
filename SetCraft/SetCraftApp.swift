@@ -118,10 +118,11 @@ struct SetCraftApp: App {
     }
 
     /// Eigenes About-Fenster mit Lizenz- und Quell-Hinweisen für die genutzten
-    /// Open-Source-Bibliotheken. GPLv3 (aubio, libKeyFinder), GPLv2 (FFTW)
-    /// verlangen, dass auf die korrespondierende Quelle hingewiesen wird;
-    /// LGPL/MIT/BSL verlangen Copyright + Lizenz-Nennung. Der GitHub-Link am
-    /// Ende deckt §6 GPLv3 ab.
+    /// Open-Source-Bibliotheken. LGPL/MPL (TagLib), MIT und BSL verlangen
+    /// Copyright + Lizenz-Nennung; der GitHub-Link am Ende liefert die Quelle
+    /// von SetCraft (GPLv3+) und das Build-Skript für TagLib (Relinken nach
+    /// LGPL). aubio, libKeyFinder und FFTW sind seit 2026-11-28 nicht mehr in
+    /// der App, nur noch im Mess-Harness KeyBench.
     private func showAboutPanel() {
         let credits = NSMutableAttributedString()
         let bodyAttrs: [NSAttributedString.Key: Any] = [
@@ -139,15 +140,6 @@ struct SetCraftApp: App {
 
         add("SetCraft uses the following open-source libraries:\n\n")
 
-        add("aubio (GPLv3)\n", headAttrs)
-        add("© The aubio Team — https://aubio.org\n\n")
-
-        add("libKeyFinder (GPLv3)\n", headAttrs)
-        add("© Ibrahim Sha’ath — https://github.com/mixxxdj/libKeyFinder\n\n")
-
-        add("FFTW (GPLv2+)\n", headAttrs)
-        add("© Matteo Frigo, Massachusetts Institute of Technology — https://www.fftw.org\n\n")
-
         add("TagLib (LGPLv2.1 / MPL)\n", headAttrs)
         add("© Scott Wheeler et al. — https://taglib.org\n\n")
 
@@ -161,9 +153,9 @@ struct SetCraftApp: App {
         add("© Gwendal Roué — https://github.com/groue/GRDB.swift\n\n")
 
         add(
-            "Per GPL §6 the complete corresponding source — including the " +
-            "build scripts that produced the bundled aubio, libKeyFinder and " +
-            "FFTW binaries — is available at:\nhttps://github.com/synapsetm/SetCraft\n",
+            "SetCraft is free software under the GPLv3 or later. Its complete " +
+            "source — including the build script that produced the bundled " +
+            "TagLib binary — is available at:\nhttps://github.com/synapsetm/SetCraft\n",
             bodyAttrs
         )
 
