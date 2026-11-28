@@ -12,9 +12,9 @@ beat-matched chops.
 
 ### iOS
 
-| Library | Player |
-|:---:|:---:|
-| ![iOS — Library](docs/screenshots/ios/library.png) | ![iOS — Player](docs/screenshots/ios/player.png) |
+| Player | Library | Tempo & key | Complete missing tags | Edit tags |
+|:---:|:---:|:---:|:---:|:---:|
+| ![iOS — Player](docs/screenshots/ios/player.png) | ![iOS — Library](docs/screenshots/ios/library.png) | ![iOS — Tempo and key](docs/screenshots/ios/tempo-key.png) | ![iOS — Complete missing tags](docs/screenshots/ios/complete-tags.png) | ![iOS — Edit tags](docs/screenshots/ios/edit-tags.png) |
 
 ---
 
