@@ -427,10 +427,14 @@ final class LibraryViewModel {
         scanTask = Task { [weak self, database, repository] in
             let bookmarkURLs = await PlaylistResolver.resolveBookmarks(sources.map(\.bookmark_data))
             guard let self, !Task.isCancelled else { return }
-            // `/Volumes/` ist per Entitlement freigegeben (siehe
+            // DMG-Fassung: `/Volumes/` ist per Entitlement freigegeben (siehe
             // `SetCraft.entitlements`) — Tracks auf NAS und USB brauchen
             // keinen Ordner-Dialog. Nur für Pfade ausserhalb bleibt er.
-            var roots: [URL] = [Self.volumesRoot]
+            // App-Store-Fassung: ohne diese Ausnahme. `/Volumes` darf dann
+            // nicht als freigegeben gelten, sonst meldet der Resolver solche
+            // Tracks als fehlend statt «kein Zugriff», und der Freigabe-Dialog
+            // erscheint nie.
+            var roots: [URL] = Self.implicitRoots
             var folderRoots: [URL] = []
             for (record, resolved) in zip(sources, bookmarkURLs) {
                 guard let resolved, self.scopes.addCompanion(resolved) else { continue }
@@ -505,8 +509,13 @@ final class LibraryViewModel {
         }
     }
 
-    /// Per Sandbox-Ausnahme freigegeben, siehe `SetCraft.entitlements`.
-    private static let volumesRoot = URL(fileURLWithPath: "/Volumes", isDirectory: true)
+    /// Ohne Ordner-Dialog freigegeben: in der DMG-Fassung `/Volumes` per
+    /// Sandbox-Ausnahme (`SetCraft.entitlements`), im App Store nichts.
+    #if MAC_APP_STORE
+    private static let implicitRoots: [URL] = []
+    #else
+    private static let implicitRoots = [URL(fileURLWithPath: "/Volumes", isDirectory: true)]
+    #endif
 
     private static func statusName(_ status: PlaylistEntryStatus) -> String {
         switch status {
