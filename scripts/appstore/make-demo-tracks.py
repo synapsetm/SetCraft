@@ -131,8 +131,15 @@ def render(bpm, root, minor, style):
     bar = 4 * beat
     bars = int(round(SECONDS / bar / 8)) * 8
     total = bars * bar
-    left = np.zeros(int(total * SR) + SR)
-    right = np.zeros_like(left)
+    n_all = int(total * SR) + SR
+    # Zwei Ebenen: Schlagzeug und „Musik" (Bass, Flächen, Stabs, Arpeggio).
+    # Die Musik wird bei jeder Kick kurz abgesenkt (Sidechain-Pumpen) – so
+    # entstehen in der Waveform sichtbare Schläge mit Lücken statt einer Wand.
+    drum_l = np.zeros(n_all); drum_r = np.zeros(n_all)
+    mus_l = np.zeros(n_all); mus_r = np.zeros(n_all)
+    pump = np.ones(n_all)
+    pump_len = int(0.28 * SR)
+    pump_curve = 1 - 0.8 * np.exp(-np.arange(pump_len) / SR / 0.075)
 
     # Abschnitte in Takten: Intro, Aufbau, Drop, Breakdown, Drop 2, Outro
     cut = [0, bars // 8, bars * 3 // 16, bars // 2, bars * 5 // 8, bars * 7 // 8, bars]
@@ -141,99 +148,147 @@ def render(bpm, root, minor, style):
     def section(b):
         for k in range(6):
             if cut[k] <= b < cut[k + 1]:
-                return names[k]
-        return "outro"
+                return k, names[k]
+        return 5, "outro"
 
     kick = kick_sample()
     clap = clap_sample()
-    hat_closed = noise_hit(0.05, 70, gain=0.22)
-    hat_open = noise_hit(0.22, 14, gain=0.16)
+    hat_closed = noise_hit(0.05, 70, gain=0.42)
+    hat_open = noise_hit(0.22, 14, gain=0.30)
+    shaker = noise_hit(0.03, 120, gain=0.16)
+    crash = noise_hit(2.2, 2.0, gain=0.45)
     prog = chords(root, minor)
 
+    def kick_at(t):
+        add(drum_l, t, kick); add(drum_r, t, kick)
+        i = int(round(t * SR))
+        j = min(n_all, i + pump_len)
+        if i < n_all:
+            pump[i:j] = np.minimum(pump[i:j], pump_curve[: j - i])
+
     for b in range(bars):
-        sec = section(b)
+        k, sec = section(b)
         t0 = b * bar
         pc, ivs = prog[(b // 2) % 4]
         chord_midi = [57 + ((pc - 9) % 12) + iv for iv in ivs]      # um A3
         bass_midi = 33 + ((pc - 9) % 12)                           # um A1
         has_kick = sec in ("intro", "build", "drop", "outro")
         has_full = sec == "drop"
+        first_of_section = b == cut[k]
+
+        # Becken zu Beginn jedes Drops: ein heller Blitz in der Waveform
+        if has_full and first_of_section:
+            add(drum_l, t0, crash); add(drum_r, t0 + 0.01, crash)
 
         # Schlagzeug
         if style == "dnb":
             if has_kick:
                 for p in (0.0, 2.5):
-                    add(left, t0 + p * beat, kick); add(right, t0 + p * beat, kick)
+                    kick_at(t0 + p * beat)
                 for p in (1.0, 3.0):
-                    add(left, t0 + p * beat, clap * 1.2); add(right, t0 + p * beat, clap * 1.2)
+                    add(drum_l, t0 + p * beat, clap * 1.2); add(drum_r, t0 + p * beat, clap * 1.2)
             for e in range(8):
                 g = 0.9 if e % 2 else 0.6
-                add(left, t0 + e * beat / 2, hat_closed * g)
-                add(right, t0 + e * beat / 2 + 0.004, hat_closed * g * 0.8)
+                add(drum_l, t0 + e * beat / 2, hat_closed * g)
+                add(drum_r, t0 + e * beat / 2 + 0.004, hat_closed * g * 0.8)
         else:
             if has_kick:
                 for p in range(4):
-                    add(left, t0 + p * beat, kick); add(right, t0 + p * beat, kick)
-            if sec != "intro" and sec != "breakdown" and style != "psy":
+                    kick_at(t0 + p * beat)
+            if sec not in ("intro", "breakdown") and style != "psy":
                 for p in (1, 3):
-                    add(left, t0 + p * beat, clap); add(right, t0 + p * beat, clap)
-            for p in range(4):
-                hat = hat_open if style == "disco" else hat_closed
-                add(left, t0 + (p + 0.5) * beat, hat)
-                add(right, t0 + (p + 0.5) * beat + 0.006, hat * 0.85)
-            if has_full and style in ("techno", "psy"):
+                    add(drum_l, t0 + p * beat, clap); add(drum_r, t0 + p * beat, clap)
+            if sec != "breakdown":
+                for p in range(4):
+                    hat = hat_open if style in ("disco", "house") and has_full else hat_closed
+                    add(drum_l, t0 + (p + 0.5) * beat, hat)
+                    add(drum_r, t0 + (p + 0.5) * beat + 0.006, hat * 0.85)
+            if has_full:
                 for s in range(16):
-                    if s % 4:
-                        add(right, t0 + s * beat / 4, hat_closed * 0.35)
+                    if s % 2:
+                        add(drum_r, t0 + s * beat / 4, shaker)
+                        add(drum_l, t0 + s * beat / 4 + 0.003, shaker * 0.7)
 
-        # Bass
+        # Aufbau: Rauschanstieg und eine Snare-Rolle in den letzten zwei Takten
+        if sec == "build":
+            span = cut[2] - cut[1]
+            pos = (b - cut[1]) / span
+            n = int(bar * SR)
+            riser = np.diff(rng.standard_normal(n + 1)) * np.linspace(pos, pos + 1 / span, n) * 0.22
+            add(drum_l, t0, riser); add(drum_r, t0, riser[::-1] * 0.9)
+            if b >= cut[2] - 2:
+                steps = 16 if b == cut[2] - 1 else 8
+                for e in range(steps):
+                    g = 0.35 + 0.5 * e / steps
+                    add(drum_l, t0 + e * bar / steps, clap * g); add(drum_r, t0 + e * bar / steps, clap * g)
+
+        # Bass (kurze Noten, damit zwischen den Kicks Luft bleibt)
         if sec in ("build", "drop") or (sec == "outro" and style == "psy"):
             f = hz(bass_midi)
             if style == "psy":
                 for p in range(4):
                     for s in (1, 2, 3):
-                        note = tone([f], beat / 4 * 0.9, release_rate=18, gain=0.55, saw=True)
-                        add(left, t0 + (p + s / 4) * beat, note); add(right, t0 + (p + s / 4) * beat, note)
+                        note = tone([f], beat / 4 * 0.85, release_rate=22, gain=0.55, saw=True)
+                        add(mus_l, t0 + (p + s / 4) * beat, note); add(mus_r, t0 + (p + s / 4) * beat, note)
             elif style == "dnb":
                 # mit den Kicks neu angeschlagen, wie im DnB üblich
                 for p in (0.0, 2.5):
                     note = tone([f], beat * 1.4, attack=0.01, release_rate=2.5, gain=0.55)
-                    add(left, t0 + p * beat, note); add(right, t0 + p * beat, note)
+                    add(mus_l, t0 + p * beat, note); add(mus_r, t0 + p * beat, note)
             elif style == "disco":
                 for e in range(8):
                     ff = f * (2 if e % 2 else 1)
-                    note = tone([ff], beat / 2 * 0.85, release_rate=9, gain=0.45, saw=True)
-                    add(left, t0 + e * beat / 2, note); add(right, t0 + e * beat / 2, note)
+                    note = tone([ff], beat / 2 * 0.8, release_rate=12, gain=0.45, saw=True)
+                    add(mus_l, t0 + e * beat / 2, note); add(mus_r, t0 + e * beat / 2, note)
             else:
                 for p in range(4):
-                    note = tone([f], beat / 2 * 0.9, release_rate=7, gain=0.5, saw=True)
-                    add(left, t0 + (p + 0.5) * beat, note); add(right, t0 + (p + 0.5) * beat, note)
+                    note = tone([f], beat / 2 * 0.8, release_rate=12, gain=0.5, saw=True)
+                    add(mus_l, t0 + (p + 0.5) * beat, note); add(mus_r, t0 + (p + 0.5) * beat, note)
 
         # Flächen im Breakdown und leise im Aufbau
         if sec in ("breakdown", "build"):
             pad = tone([hz(m) for m in chord_midi], bar, attack=0.4 * bar, release_rate=0.5,
-                       gain=0.75 if sec == "breakdown" else 0.35)
-            add(left, t0, pad); add(right, t0 + 0.012, pad)
+                       gain=0.85 if sec == "breakdown" else 0.35)
+            add(mus_l, t0, pad); add(mus_r, t0 + 0.012, pad)
 
         # Akkord-Stabs im Drop
         if has_full:
             stab_times = (0.5, 1.5, 2.75, 3.5) if style != "dnb" else (0.0, 1.5, 2.5, 3.0)
             for p in stab_times:
-                stab = tone([hz(m) for m in chord_midi], beat * 0.6, release_rate=6, gain=0.5, saw=True)
-                add(left, t0 + p * beat, stab); add(right, t0 + p * beat + 0.008, stab * 0.9)
+                stab = tone([hz(m) for m in chord_midi], beat * 0.6, release_rate=6, gain=0.6, saw=True)
+                add(mus_l, t0 + p * beat, stab); add(mus_r, t0 + p * beat + 0.008, stab * 0.9)
 
         # Arpeggio im Breakdown und zweiten Drop
         if sec == "breakdown" or (has_full and b >= cut[4]):
             arp_notes = chord_midi + [chord_midi[0] + 12]
             for s in range(16):
                 m = arp_notes[s % len(arp_notes)] + 12
-                note = tone([hz(m)], beat / 4 * 0.9, release_rate=14, gain=0.28)
+                note = tone([hz(m)], beat / 4 * 0.9, release_rate=14, gain=0.38, saw=sec == "breakdown")
                 pan = 0.6 + 0.4 * (s % 2)
-                add(left, t0 + s * beat / 4, note * pan); add(right, t0 + s * beat / 4, note * (1.6 - pan))
+                add(mus_l, t0 + s * beat / 4, note * pan); add(mus_r, t0 + s * beat / 4, note * (1.6 - pan))
+
+    # Lautstärke je Abschnitt: leises Intro, ansteigender Aufbau, voller Drop,
+    # ruhiger Breakdown – die Struktur wird in der Übersicht sichtbar.
+    level = {"intro": 0.62, "drop": 1.0, "breakdown": 0.5, "outro": 0.6}
+    gain = np.ones(n_all)
+    for b in range(bars):
+        k, sec = section(b)
+        i, j = int(b * bar * SR), int((b + 1) * bar * SR)
+        if sec == "build":
+            span = cut[2] - cut[1]
+            g0 = 0.55 + 0.4 * (b - cut[1]) / span
+            gain[i:j] = np.linspace(g0, g0 + 0.4 / span, j - i)
+        else:
+            gain[i:j] = level[sec]
+    smooth = int(0.03 * SR)
+    gain = np.convolve(gain, np.ones(smooth) / smooth, mode="same")
 
     n = int(total * SR)
-    mix = np.stack([left[:n], right[:n]], axis=1)
-    mix = np.tanh(mix * 0.9)
+    left = (drum_l + mus_l * pump)[:n] * gain[:n]
+    right = (drum_r + mus_r * pump)[:n] * gain[:n]
+    mix = np.stack([left, right], axis=1)
+    mix /= max(1e-9, np.max(np.abs(mix)))
+    mix = np.tanh(mix * 1.4) / np.tanh(1.4)      # sanft, damit die Spitzen bleiben
     mix *= 0.89 / max(1e-9, np.max(np.abs(mix)))
     return mix
 
