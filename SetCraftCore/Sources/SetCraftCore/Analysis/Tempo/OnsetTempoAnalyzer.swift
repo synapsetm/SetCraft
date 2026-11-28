@@ -202,7 +202,9 @@ final class OnsetStrength {
         // zrip liefert das Doppelte des DFT-Betrags; ein Sinus der Amplitude A
         // hat im DFT-Betrag ≈ A·Σw/2.
         scale = 0.5 / (window.reduce(0, +) / 2)
-        bassBins = min(n / 2, Int(config.bassCutoffHz / (sampleRate / Double(n))))
+        // Bins, deren Mittenfrequenz unter der Grenze liegt (bei 256 Punkten: Bin 0 und 1,
+        // denn ein Bin ist 172 Hz breit; Bin 0 wird als Gleichanteil ohnehin genullt).
+        bassBins = min(n / 2, Int(config.bassCutoffHz / (sampleRate / Double(n))) + 1)
         prevLog = Array(repeating: 0, count: n / 2)
         windowed = Array(repeating: 0, count: n)
         real = Array(repeating: 0, count: n / 2)

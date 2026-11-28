@@ -54,8 +54,11 @@ public struct TempoConfig: Sendable, Hashable, Codable {
     // MARK: Verdopplung (§2.4)
 
     /// Bilden zwei Kandidaten ein Verhältnis 2:1, gewinnt bis zu dieser Grenze
-    /// das doppelte Tempo, darüber das einfache (Paper: 68 BPM). `nil` = aus.
-    public var doublingThreshold: Double? = 68
+    /// das doppelte Tempo, darüber das einfache. Paper: 68 BPM (allgemeine Musik);
+    /// für EDM auf `train` getunt: 90 – sonst bleibt DnB im halben Tempo (85–90)
+    /// stehen, und der Universal-Preset korrigiert das nicht (Acc1 66 → 76 %,
+    /// docs/research/tempo-results/2026-11-28-bpm-schritt5.md). `nil` = aus.
+    public var doublingThreshold: Double? = 90
 
     // MARK: Präzision (BPM-spec §3.6)
 
