@@ -76,6 +76,10 @@ Kreuzkorrelation mit Pulsmustern → Oktav-Korrektur (BPMRangePreset) → Präzi
 
 ### 3.5 Oktav- und Triolenfehler
 - Ergebnis durch das vorhandene `BPMRangePreset.corrected(_:)` schicken. Keine zweite Logik bauen.
+- **Getunt 2026-11-28:** Die Verdopplungs-Heuristik des Papers (bei einem 2:1-Kandidatenpaar das
+  doppelte Tempo bis 68 BPM) steht für EDM auf **90 BPM** – sonst bleibt DnB im halben Tempo stehen.
+  Acc1 v1 auf train: roh 37 → 74 %, Universal 66 → 76 %, Genre-Preset unverändert 76 %.
+  `docs/research/tempo-results/2026-11-28-bpm-schritt5.md`.
 - Im Harness zusätzlich **ohne** Korrektur messen, damit sichtbar ist, wie viel der Detektor selbst richtig macht.
 
 ### 3.6 Präzision auf 0.1 BPM (eigener Schritt)
@@ -194,17 +198,17 @@ Tuning 1–2 Sitzungen. Eigene Zeit: ca. 1 h Beatgrid-Sichtprüfung.
   |---|---:|---:|
   | Acc2 gegen v2 (Puls richtig, Oktave egal) | **≥ 85 %** | 66.5 % |
   | Acc1 gegen v1 (richtiges Tempo in der DJ-Oktave) | **≥ 70 %** | 51.8 % |
-  | Präzision: Anteil der Acc1-Treffer innerhalb ±0.5 BPM (v1) | **≥ 90 %** (*offen, siehe unten*) | ~2 % |
+  | ~~Präzision: Anteil der Acc1-Treffer innerhalb ±0.5 BPM (v1)~~ | entfällt, nur ausgewiesen (siehe unten) | ~2 % |
   | in keiner Metrik schlechter als aubio | – | – |
   | Drift-Prüfung (§6.2): Grid am Trackende noch auf dem Kick | **≥ 90 % der Tracks** | – |
 
   aubio liegt systematisch +1.3 bis +1.8 % zu hoch (auch auf synthetischen Kicks, 128.000 → 129.85),
   deshalb fast nie innerhalb ±0.5 BPM.
 
-  **Offen (2026-11-28):** Das Präzisions-Kriterium gegen v1 ist mit den GiantSteps-Labels nicht
-  erreichbar – viele Labels liegen um ganze BPM neben dem exakten Tempo, das zwei unabhängige Verfahren
-  übereinstimmend finden (Schritt-4-Bericht, Punkt 3). Vorschlag: die Präzision über die Drift-Prüfung
-  abnehmen (≥ 90 %, bereits Kriterium) und ±0.5 BPM gegen v1 nur noch ausweisen. Entscheid beim Autor.
+  **Entschieden 2026-11-28 (Autor):** Das Präzisions-Kriterium gegen v1 entfällt – mit den
+  GiantSteps-Labels ist es nicht erreichbar, viele liegen um ganze BPM neben dem exakten Tempo, das zwei
+  unabhängige Verfahren übereinstimmend finden (Schritt-4-Bericht, Punkt 3). Die Präzision wird über die
+  **Drift-Prüfung** abgenommen (≥ 90 %); ±0.5 BPM gegen v1 wird nur noch ausgewiesen.
 
   Orientierung aus der Literatur:
 
