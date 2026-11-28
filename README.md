@@ -286,7 +286,7 @@ TestFlight.
 | aubio | 0.4.9 | GPLv3 | static, via ObjC++ bridge — `KeyBench` only since 2026-11-28 | none for the apps (not linked); `KeyBench` is not distributed | `Vendor/aubio/build-aubio.sh` (pinned version + SHA-256) |
 | libKeyFinder | 2.2.8 (Mixxx fork) | GPLv3 | static, via ObjC++ bridge — `KeyBench` only since 2026-11-28 | none for the apps (not linked); `KeyBench` is not distributed | `Vendor/KeyFinder/build-keyfinder.sh` |
 | FFTW | 3.3.11 | GPLv2+ | static, inside the KeyFinder xcframework — `KeyBench` only | none for the apps (not linked) | `Vendor/KeyFinder/build-keyfinder.sh` |
-| TagLib | 2.3.2 | LGPLv2.1 / MPL | static | LGPL: relinking rights, satisfied by the published build script + sources | `Vendor/TagLib/build-taglib.sh` |
+| TagLib | 2.3.2 | MPL 1.1 (alternatively LGPLv2.1) | static, built without the tracker modules (`WITH_MOD=OFF`) | MPL: notice and where TagLib's (unmodified) source is available; two tracker-module files are LGPL-only and are left out, so the whole build is usable under the MPL | `Vendor/TagLib/build-taglib.sh` |
 | utfcpp | 4.1.1 | Boost SL 1.0 | header-only, inside TagLib | permissive, attribution only | About panel |
 | GRDB.swift | 7.x | MIT | SwiftPM | permissive, attribution only | About panel |
 | Sparkle | 2.10.x | MIT | SwiftPM (macOS only) | permissive, attribution only | About panel |

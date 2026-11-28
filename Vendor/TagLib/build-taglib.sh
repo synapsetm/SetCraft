@@ -16,6 +16,11 @@ if ! xcode-select -p 2>/dev/null | grep -q "Xcode.app"; then
 fi
 
 TAGLIB_VERSION="2.3.2"
+# WITH_MOD=OFF: ohne Tracker-Formate (MOD, IT, S3M, XM). Zwei Dateien davon
+# (it/itfile.h, mod/modfileprivate.h) stehen nur unter LGPL 2.1, alle übrigen
+# wahlweise unter LGPL 2.1 oder MPL 1.1. Ohne sie ist das ganze gebaute TagLib
+# unter MPL 1.1 nutzbar – nötig für eine App-Store-Verteilung (README → Licenses).
+# SetCraft liest keine Tracker-Dateien.
 UTFCPP_VERSION="4.1.1"
 
 # SHA-256 der Quell-Tarballs. Ohne diese Prüfung wurde hier blind entpackt und
@@ -110,6 +115,7 @@ build_taglib_variant() {
     -DBUILD_EXAMPLES=OFF \
     -DBUILD_BINDINGS=OFF \
     -DWITH_ZLIB=OFF \
+    -DWITH_MOD=OFF \
     -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
     -DUTF8_CPP_INCLUDE_DIR="$UTFCPP_SRC/source" \
     -DCMAKE_CXX_STANDARD=17 \
