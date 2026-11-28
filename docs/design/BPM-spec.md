@@ -134,8 +134,12 @@ Oktavfehler gut geeignet, für die **0.1-BPM-Präzision nicht**.
   (2026-11-28):** öffentliche Daten mit Beat-Annotationen ganzer Tracks – **RBMA Various Assets 2013**
   (30 Tracks, Beat-, Akkord- und Key-Annotationen aus dem GiantSteps-Projekt,
   https://github.com/GiantSteps/RBMA_various_annotations). Die Audios gibt es nur noch als Kauf auf
-  Bandcamp (7 USD, FLAC); Entscheid beim Autor. Fallback ohne Annotation: automatische Prüfung, ob das
-  Beatgrid am Trackende noch auf den Onsets liegt (läuft auf beliebigen Tracks).
+  Bandcamp (7 USD, FLAC). **Entschieden 2026-11-28: nicht gekauft** – die Tracks sind stilistisch bunt
+  (kaum DnB/Psytrance) und nur 30.
+- **Stattdessen: automatische Drift-Prüfung** auf 20–30 eigenen ganzen Tracks (DnB, Psytrance; keine
+  Annotation nötig): Das Beatgrid aus Tempo und Phase der ersten Track-Hälfte wird starr bis zum Ende
+  verlängert und mit den Onsets im letzten Abschnitt verglichen. 0.1 BPM Fehler verschieben es nach
+  7 min um fast einen Beat – das fällt auf.
 - Merke: Bei 7 min und 145 BPM verschiebt ein Fehler von 0.1 BPM das Grid am Ende um ca. 0.7 Beats.
 
 ### 6.3 Ablage
@@ -175,8 +179,19 @@ Tuning 1–2 Sitzungen. Eigene Zeit: ca. 1 h Beatgrid-Sichtprüfung.
 ## 9. Abnahme
 - ~~GiantSteps-Testteil mit Universal-Korrektur: Acc1 ≥ 90 %, ±0.5 BPM ≥ 85 %.~~ **Revidiert 2026-11-28:**
   Kein publiziertes System erreicht das auf GiantSteps (der Datensatz besteht aus Tracks, bei denen
-  Beatport falsch lag). Die Schwellen werden nach der aubio-Messung relativ festgelegt, wie bei der KEY-Spec.
-  Orientierung aus der Literatur:
+  Beatport falsch lag). **Festgelegt nach der aubio-Messung, vor dem Bau des neuen Analyzers** (Testset,
+  Genre-Preset):
+
+  | Kriterium | Schwelle | aubio |
+  |---|---:|---:|
+  | Acc2 gegen v2 (Puls richtig, Oktave egal) | **≥ 85 %** | 66.5 % |
+  | Acc1 gegen v1 (richtiges Tempo in der DJ-Oktave) | **≥ 70 %** | 51.8 % |
+  | Präzision: Anteil der Acc1-Treffer innerhalb ±0.5 BPM (v1) | **≥ 90 %** | ~2 % |
+  | in keiner Metrik schlechter als aubio | – | – |
+  | Drift-Prüfung (§6.2): Grid am Trackende noch auf dem Kick | **≥ 90 % der Tracks** | – |
+
+  aubio liegt systematisch +1.3 bis +1.8 % zu hoch (auch auf synthetischen Kicks, 128.000 → 129.85),
+  deshalb fast nie innerhalb ±0.5 BPM. Orientierung aus der Literatur:
 
   | Labels | System | Acc1 | Acc2 |
   |---|---|---:|---:|
@@ -188,7 +203,7 @@ Tuning 1–2 Sitzungen. Eigene Zeit: ca. 1 h Beatgrid-Sichtprüfung.
 
 - Nicht schlechter als `AubioBPMAnalyzer` auf demselben Testteil.
 - Synthetische Tests (Kapitel 5) alle grün.
-- Beatgrid bei mindestens 90 % der eigenen Prüftracks am Trackende noch auf dem Kick.
+- Beatgrid bei mindestens 90 % der eigenen Prüftracks am Trackende noch auf dem Kick (automatische Drift-Prüfung, §6.2).
 - Analysezeit ≤ 2 s pro 7-min-Track (Key + BPM zusammen ≤ 3 s, gemeinsames `PCMLoader`-Ergebnis nutzen).
   Gemessen auf dem **Mac** statt auf dem iPhone (entschieden 2026-11-28, wie bei der KEY-Spec).
 - Kein Code aus aubio/madmom/Essentia; Quellen im README-Lizenzabschnitt.
