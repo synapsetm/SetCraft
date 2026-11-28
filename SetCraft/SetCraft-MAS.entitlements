@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- App-Store-Fassung (Target „SetCraft DJ"). Gegenüber SetCraft.entitlements
+     ohne die temporären Ausnahmen: kein Lese-/Schreibzugriff auf /Volumes/
+     ohne Freigabe (Netzlaufwerke nur über freigegebene Ordner) und keine
+     Mach-Lookups für Sparkles XPC-Dienste (kein Sparkle im App Store). -->
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

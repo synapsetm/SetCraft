@@ -11,9 +11,13 @@ struct SetCraftApp: App {
     @State private var transport: TransportViewModel
     @State private var waveform: WaveformViewModel
 
+    #if !MAC_APP_STORE
     /// Sparkle-Updater. Lebt über die gesamte App-Lebenszeit, damit
     /// Hintergrund-Checks gemäss `SUScheduledCheckInterval` laufen können.
+    /// Nicht in der App-Store-Fassung (Target „SetCraft DJ"): Apple erlaubt
+    /// dort keine eigenen Update-Mechanismen.
     @State private var updater = UpdaterController()
+    #endif
 
     @State private var showingDefaultPlayer = false
 
@@ -90,10 +94,12 @@ struct SetCraftApp: App {
                 }
             }
             CommandGroup(after: .appInfo) {
+                #if !MAC_APP_STORE
                 Button("Check for Updates…") {
                     updater.checkForUpdates()
                 }
                 .disabled(!updater.canCheckForUpdates)
+                #endif
 
                 Button("Set as Default Player…") {
                     showingDefaultPlayer = true
@@ -146,8 +152,10 @@ struct SetCraftApp: App {
         add("utfcpp (Boost Software License 1.0)\n", headAttrs)
         add("© Nemanja Trifunovic\n\n")
 
+        #if !MAC_APP_STORE
         add("Sparkle (MIT)\n", headAttrs)
         add("© Andy Matuschak and the Sparkle project — https://sparkle-project.org\n\n")
+        #endif
 
         add("GRDB.swift (MIT)\n", headAttrs)
         add("© Gwendal Roué — https://github.com/groue/GRDB.swift\n\n")
