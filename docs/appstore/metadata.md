@@ -144,14 +144,14 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 
 ## Hinweise für die App-Prüfung (App Review Information → Notes, englisch)
 
-Den Link zum Test-Paket einsetzen, sobald es veröffentlicht ist
-(`scripts/appstore/make-demo-tracks.py` erzeugt die Dateien).
+Das Test-Paket liegt als Pre-Release auf GitHub (`appstore-demo-tracks`),
+erzeugt mit `scripts/appstore/make-demo-tracks.py`.
 
 ```
 SetCraft DJ plays and analyses the user's own audio files. There is no account, no login and no in-app purchase.
 
 To test without your own music:
-1. Download the demo pack (8 synthetic MP3 tracks we generated ourselves, free of third-party rights): <LINK>
+1. Download the demo pack (8 synthetic MP3 tracks we generated ourselves, free of third-party rights): https://github.com/synapsetm/SetCraft/releases/download/appstore-demo-tracks/SetCraft-demo-tracks.zip
 2. In the Files app, save the tracks to "On My iPhone".
 3. In SetCraft DJ, tap "Open folder…", choose "On My iPhone" and tap "Open". The library lists the tracks with BPM, key and rating.
 4. Tap a track to play it; the Player tab shows the colour waveform and the tempo controls. "…" → "Master BPM" sets a tempo for all tracks.
