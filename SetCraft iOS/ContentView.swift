@@ -132,6 +132,8 @@ private struct LibraryScreen: View {
     @State private var fixStore: MetadataFixStore?
     /// Master-Tempo-Sheet — aus dem •••-Menü oder dem Kennzeichen im Kopf.
     @State private var showMasterSheet = false
+    /// „Über SetCraft" (Version, Datenschutz, Lizenzen) — aus dem •••-Menü.
+    @State private var showAbout = false
     @Environment(\.verticalSizeClass) private var vSizeClass
 
     var body: some View {
@@ -211,6 +213,9 @@ private struct LibraryScreen: View {
         }
         .sheet(isPresented: $showMasterSheet) {
             masterSheet
+        }
+        .sheet(isPresented: $showAbout) {
+            AboutSheet()
         }
         .sheet(isPresented: Binding(
             get: { fixStore != nil },
@@ -659,6 +664,14 @@ private struct LibraryScreen: View {
                         showResetConfirm = true
                     } label: {
                         Label("Reset play counts", systemImage: "arrow.counterclockwise.circle")
+                    }
+                }
+
+                Section {
+                    Button {
+                        showAbout = true
+                    } label: {
+                        Label("About SetCraft", systemImage: "info.circle")
                     }
                 }
             } label: {
