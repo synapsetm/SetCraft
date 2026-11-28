@@ -143,9 +143,8 @@ beat-matched chops.
 - **About panel** with full license and copyright listings for the bundled
   open-source libraries and a link back to the repo (GPL §6 compliant).
 
-A private project that depends on GPL libraries and is therefore itself
-**GPLv3 or later** (`LICENSE`) — see [Licenses](#licenses) for what that means
-per dependency.
+A private project, licensed under **GPLv3 or later** (`LICENSE`) — see
+[Licenses](#licenses) for the dependencies.
 
 > **Planning documents:** `CLAUDE.md` (project guardrails), `SPEC.md`
 > (full spec and phase plan), `STATUS.md` (rolling log).
@@ -279,9 +278,8 @@ the MPL, MIT or Boost licences.
 > the author's own devices: back then the apps linked third-party GPL code,
 > and Apple's distribution terms clash with GPLv3 §10 (the reason VLC was
 > pulled from the App Store in 2011). Since 2026-11-28 the apps contain none,
-> so that obstacle is gone. Whether an iOS build goes to anyone else is the
-> author's decision; App Store preparation is tracked in
-> `docs/DISTRIBUTION.md` §8.3.
+> so that obstacle is gone. Decided the same day: the iOS app goes to the App
+> Store, free and worldwide — preparation in `docs/DISTRIBUTION.md` §8.3.
 
 ### Sources for the in-house key detection
 

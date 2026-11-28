@@ -415,8 +415,8 @@ Der schreibende Zugriff laeuft ueber `asc_api_patch` in `scripts/asc-auth.sh`
 
 ### 8.3) App Store (Stand 2026-11-28, noch nicht eingereicht)
 
-Ob die App über TestFlight hinaus weitergegeben wird, entscheidet der Autor
-(CLAUDE.md). Vorbereitet ist im Projekt:
+**Entschieden 2026-11-28 (Autor): gratis, alle Länder.** Vorbereitet ist im
+Projekt:
 
 - `SetCraft iOS/PrivacyInfo.xcprivacy`: UserDefaults (`CA92.1`), Datei-
   Zeitstempel freigegebener Musikdateien (`3B52.1`), Laufzeit seit
@@ -436,9 +436,16 @@ Ob die App über TestFlight hinaus weitergegeben wird, entscheidet der Autor
   sechs Stunden (`CatalogCachePolicy`). SetCraft nutzt nur CC0-Felder, keine
   Bilder, Marktplatz- oder Nutzerdaten.
 
+- Store-Texte (EN, DE), Stichwörter, Prüfer-Hinweise: `docs/appstore/metadata.md`.
+- Demo-Tracks ohne fremde Rechte (für Screenshots und als Test-Paket für die
+  Prüfer): `python3 scripts/appstore/make-demo-tracks.py <Ordner>`. Tags und
+  Audio passen zusammen, die Analyse der App findet dieselben Werte.
+
 Offen, nur in App Store Connect bzw. beim Autor:
 
 - Die App heisst in App Store Connect bereits «SetCraft DJ» (Name reserviert).
+- Die Store-Version steht auf 1.0: auf **1.4** ändern, sonst lässt sich der
+  Build 1.4 (41) nicht auswählen.
 - Datenschutz-URL und Support-URL (das Repo genügt) eintragen.
 - App-Privacy-Angaben: vermutlich „keine Daten erfasst"; die optionale
   Discogs-Suche (Titel, Künstler, Katalognummer an api.discogs.com) bewusst

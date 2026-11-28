@@ -37,6 +37,10 @@ oder durch permissiv lizenzierte ersetzt werden. Der macOS-Weg ist davon nicht b
 aubio und libKeyFinder sind in keinem App-Binary mehr. Ob eine zweite Person einen iOS-Build
 bekommt, bleibt eine Lizenzentscheidung des Autors; bis dahin gilt die Regel oben.
 
+**Entschieden 2026-11-28 (Autor):** Die iOS-App wird **gratis und weltweit im App Store**
+veröffentlicht; die Beschränkung auf eigene Geräte ist damit aufgehoben. Vorbereitung und offene
+Schritte: `docs/DISTRIBUTION.md` §8.3, Store-Texte: `docs/appstore/metadata.md`.
+
 ---
 
 ## Tech-Stack (Kurzfassung)

@@ -1103,6 +1103,9 @@ Serialisierung, Active-Track-Guard).
   zweiter Tester dazukommt, bleibt Lizenzentscheid des Autors. App-Store-
   Vorbereitung (Privacy-Manifest, «Über SetCraft», Datenschutzerklärung,
   TagLib unter MPL) erledigt; offene Schritte in `docs/DISTRIBUTION.md` §8.3.
+  **Entschieden 2026-11-28:** gratis und weltweit im App Store; Store-Texte in
+  `docs/appstore/metadata.md`, Demo-Tracks für Screenshots und Prüfer aus
+  `scripts/appstore/make-demo-tracks.py`.
 - **Früher hörbarer Ton bei Netz-Quellen** — bewusst offen. Machbar wäre es:
   der Provider liefert sequenziell, man könnte mit eigenen Puffern abspielen,
   während der Download läuft (`AVAudioFile` kann das nicht, es legt die Länge
