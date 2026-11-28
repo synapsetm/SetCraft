@@ -33,11 +33,21 @@ public actor LibraryRepository: TrackStore {
 
     /// Liest einen Track aus DB-Cache oder Datei. Bei stale Cache wird die
     /// Datei via TagLib (neu) gelesen und das Resultat re-cached.
+    ///
+    /// Nebenbei erfährt der `PlaybackCache`, welche Grösse und welches Datum die
+    /// Datei gerade hat – daran erkennt er veraltete Wiedergabe-Kopien. Nur mit
+    /// einem tatsächlich gelesenen Datum: Das Ersatzdatum „jetzt" liesse ihn
+    /// offline eine gute Kopie verwerfen.
     public func loadTrack(url: URL) async -> Track? {
-        let mtime = (try? fileModifiedDate(url: url)) ?? Date()
+        let readMtime = try? fileModifiedDate(url: url)
+        let mtime = readMtime ?? Date()
         if let cached = try? await database.loadTrack(url: url),
            abs(cached.modified_at - mtime.timeIntervalSince1970) < 1.0 {
-            return cached.track()
+            let track = cached.track()
+            if readMtime != nil {
+                PlaybackCache.shared.noteSource(url, size: track.fileSize, modified: mtime)
+            }
+            return track
         }
         do {
             var fresh = try TagReader.read(url: url)
@@ -47,6 +57,9 @@ public actor LibraryRepository: TrackStore {
             // alte Zeile existierte, deren Wert auch ins In-Memory-Track ziehen.
             if let row = try? await database.loadTrack(url: url) {
                 fresh.playCount = row.play_count
+            }
+            if readMtime != nil {
+                PlaybackCache.shared.noteSource(url, size: fresh.fileSize, modified: mtime)
             }
             return fresh
         } catch {

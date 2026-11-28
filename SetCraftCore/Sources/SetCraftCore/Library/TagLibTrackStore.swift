@@ -150,6 +150,7 @@ public actor TagLibTrackStore: TrackStore {
                 label: track.label,
                 copyError: error
             )
+            Self.restampPlaybackCopy(original)
             return
         }
 
@@ -170,6 +171,17 @@ public actor TagLibTrackStore: TrackStore {
         }
 
         try Self.atomicReplace(original: original, with: tempFile, fm: fm)
+        Self.restampPlaybackCopy(original)
+    }
+
+    /// Nach dem eigenen Write den Stempel der Wiedergabe-Kopie nachführen: Nur
+    /// die Tags haben sich geändert, das Audio nicht. Sonst hielte der Cache die
+    /// Kopie für veraltet, und jede Bewertung kostete beim nächsten Abspielen
+    /// einen neuen Download.
+    private static func restampPlaybackCopy(_ url: URL) {
+        if let stamp = PlaybackCache.currentStamp(of: url) {
+            PlaybackCache.shared.restamp(url, to: stamp)
+        }
     }
 
     /// Letzter Ausweg: schreibt direkt auf die Originaldatei, ohne Sibling-

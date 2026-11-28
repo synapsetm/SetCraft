@@ -69,6 +69,35 @@ public final class PlaybackCache: @unchecked Sendable {
     /// Verdrängungsordnung — bei dieser Kapazität reicht eine Liste, kein Heap.
     private var recent: [String] = []
     private var didClearStaleEntries = false
+    /// Was der Bibliotheks-Scan zuletzt über eine Quelle wusste, nach
+    /// Cache-Dateiname. Gegen diesen Stand wird der Stempel einer Kopie geprüft.
+    private var knownStamps: [String: SourceStamp] = [:]
+
+    /// Grösse und Änderungsdatum einer Quelle. Hängt als erweitertes Attribut
+    /// an jeder Kopie: Passt der Stempel nicht mehr zu dem, was der Scan über
+    /// die Quelle weiss, wurde die Datei ersetzt, und die Kopie ist veraltet.
+    ///
+    /// Ohne diese Prüfung spielte SetCraft nach dem Ersetzen einer Datei unter
+    /// gleichem Namen weiter die alte Kopie – und rechnete aus ihr Waveform und
+    /// BPM/Key, die dann unter dem neuen Änderungsdatum gespeichert wurden
+    /// (gefunden 2026-11-28 bei den App-Store-Screenshots).
+    public struct SourceStamp: Sendable, Equatable {
+        public let size: Int64
+        public let modified: Date
+
+        public init(size: Int64, modified: Date) {
+            self.size = size
+            self.modified = modified
+        }
+
+        /// Änderungsdaten weichen je nach Dateisystem um Bruchteile ab (SMB
+        /// rundet), deshalb mit Toleranz.
+        func matches(_ other: SourceStamp) -> Bool {
+            size == other.size && abs(modified.timeIntervalSince(other.modified)) < 2
+        }
+    }
+
+    private static let stampAttribute = "ch.setcraft.playback.source"
 
     private lazy var directory: URL? = {
         guard let caches = FileManager.default.urls(
@@ -123,13 +152,93 @@ public final class PlaybackCache: @unchecked Sendable {
     /// Eine Datei mit null Bytes gilt als nicht vorhanden: `AVAudioFile`
     /// beantwortet die sonst mit einem nackten CoreAudio-Fehler, und der
     /// Aufrufer soll in dem Fall die Quelle nehmen statt aufzugeben.
+    ///
+    /// Passt die Kopie nicht mehr zu dem, was der Scan über die Quelle weiss
+    /// (`noteSource`), wird sie verworfen. Auch das liest nur die Kopie, nie
+    /// die Quelle.
     public func existingCopy(of source: URL) -> URL? {
         guard let target = targetURL(for: source),
               let size = try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize,
               size > 0
         else { return nil }
+        if isStale(target, copySize: Int64(size)) {
+            Self.log.notice("Kopie veraltet, Quelle wurde ersetzt: \(source.lastPathComponent, privacy: .public)")
+            invalidate(source)
+            return nil
+        }
         touch(target.lastPathComponent)
         return target
+    }
+
+    // MARK: - Stempel
+
+    /// Meldet, was der Bibliotheks-Scan über eine Quelle weiss. Reiner
+    /// Speicherzugriff, vom MainActor aus unbedenklich.
+    public func noteSource(_ source: URL, size: Int64?, modified: Date?) {
+        guard let size, let modified, let name = targetURL(for: source)?.lastPathComponent else { return }
+        lock.withLock { knownStamps[name] = SourceStamp(size: size, modified: modified) }
+    }
+
+    /// Nach einem eigenen Tag-Write: Die Quelle hat ein neues Datum und oft eine
+    /// neue Grösse, das Audio ist aber dasselbe. Ohne Nachführen hielte
+    /// `existingCopy` die Kopie für veraltet, und jede Bewertung kostete beim
+    /// nächsten Abspielen einen neuen Download vom NAS.
+    public func restamp(_ source: URL, to stamp: SourceStamp) {
+        guard let target = targetURL(for: source) else { return }
+        lock.withLock { knownStamps[target.lastPathComponent] = stamp }
+        if FileManager.default.fileExists(atPath: target.path) {
+            Self.writeStamp(stamp, to: target)
+        }
+    }
+
+    /// Grösse und Änderungsdatum einer Datei, wie sie auch der Scan liest.
+    /// Blockierendes IO – nicht auf dem MainActor aufrufen.
+    static func currentStamp(of url: URL) -> SourceStamp? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = (attributes[.size] as? NSNumber)?.int64Value,
+              let modified = attributes[.modificationDate] as? Date
+        else { return nil }
+        return SourceStamp(size: size, modified: modified)
+    }
+
+    /// Veraltet, wenn der Scan für die Quelle etwas anderes kennt als den
+    /// Stempel der Kopie. Kopien ohne Stempel (angelegt vor 2026-11-28)
+    /// vergleichen die Grösse – eine Kopie ist byte-gleich mit ihrer Quelle.
+    /// Weiss der Scan nichts über die Quelle, gilt die Kopie wie bisher.
+    private func isStale(_ target: URL, copySize: Int64) -> Bool {
+        guard let known = lock.withLock({ knownStamps[target.lastPathComponent] }) else { return false }
+        if let stamp = Self.readStamp(of: target) {
+            return !stamp.matches(known)
+        }
+        return copySize != known.size
+    }
+
+    /// Stempel einer frischen Kopie: bevorzugt der Stand des Scans. Er beschreibt
+    /// die Quelle, gegen die `existingCopy` später prüft – so entsteht keine
+    /// Kopierschleife, wenn sich die Datei geändert hat, der Scan es aber noch
+    /// nicht weiss. Ohne Scan-Stand liest der Stempel die Quelle selbst.
+    private func stampFreshCopy(_ target: URL, source: URL) {
+        let known = lock.withLock { knownStamps[target.lastPathComponent] }
+        if let stamp = known ?? Self.currentStamp(of: source) {
+            Self.writeStamp(stamp, to: target)
+        }
+    }
+
+    static func writeStamp(_ stamp: SourceStamp, to target: URL) {
+        let value = "\(stamp.size) \(stamp.modified.timeIntervalSince1970)"
+        _ = value.withCString { pointer in
+            setxattr(target.path, stampAttribute, pointer, strlen(pointer), 0, 0)
+        }
+    }
+
+    static func readStamp(of target: URL) -> SourceStamp? {
+        let length = getxattr(target.path, stampAttribute, nil, 0, 0, 0)
+        guard length > 0 else { return nil }
+        var buffer = [CChar](repeating: 0, count: length + 1)
+        guard getxattr(target.path, stampAttribute, &buffer, length, 0, 0) == length else { return nil }
+        let parts = String(cString: buffer).split(separator: " ")
+        guard parts.count == 2, let size = Int64(parts[0]), let seconds = Double(parts[1]) else { return nil }
+        return SourceStamp(size: size, modified: Date(timeIntervalSince1970: seconds))
     }
 
     /// Wirft die Kopie weg. Für den Fall, dass sie sich nicht öffnen lässt —
@@ -187,10 +296,15 @@ public final class PlaybackCache: @unchecked Sendable {
         let fm = FileManager.default
 
         if fm.fileExists(atPath: target.path) {
-            touch(target.lastPathComponent)
-            evictBeyondCapacity()
-            onProgress?(1)
-            return .cached(target)
+            let size = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+            if size > 0, !isStale(target, copySize: size) {
+                touch(target.lastPathComponent)
+                evictBeyondCapacity()
+                onProgress?(1)
+                return .cached(target)
+            }
+            // Leer oder veraltet: wegwerfen und neu kopieren.
+            invalidate(cacheKey ?? source)
         }
 
         clearStaleEntriesOnce()
@@ -214,6 +328,7 @@ public final class PlaybackCache: @unchecked Sendable {
             // zweite `moveItem` scheitert am inzwischen vorhandenen Ziel. Die
             // fremde Kopie ist genauso gut wie unsere.
             if fm.fileExists(atPath: target.path) {
+                stampFreshCopy(target, source: cacheKey ?? source)
                 touch(target.lastPathComponent)
                 evictBeyondCapacity()
                 onProgress?(1)
@@ -230,6 +345,7 @@ public final class PlaybackCache: @unchecked Sendable {
             return .cacheUnavailable(reason: error.localizedDescription)
         }
 
+        stampFreshCopy(target, source: cacheKey ?? source)
         touch(target.lastPathComponent)
         evictBeyondCapacity()
         return .cached(target)
@@ -258,7 +374,13 @@ public final class PlaybackCache: @unchecked Sendable {
         to staging: URL,
         onProgress: (@Sendable (Double) -> Void)?
     ) throws {
-        let total = (try? source.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        // Frisch lesen: Foundation hält Ressourcenwerte pro URL-Objekt fest, und
+        // die URL eines Tracks lebt lange. Nach dem Ersetzen der Datei lieferte
+        // sie noch die alte Grösse, und die Gegenprobe unten meldete eine
+        // unvollständige Quelle („Only 120 of 100 bytes").
+        var fresh = source
+        fresh.removeAllCachedResourceValues()
+        let total = (try? fresh.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
         // Die Kopie muss bei gesperrtem Gerät lesbar bleiben — sonst wäre sie
         // genau dann wertlos, wenn sie am meisten gebraucht wird (Track-Wechsel
         // in der Hosentasche). `completeUntilFirstUserAuthentication` ist zwar
