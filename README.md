@@ -160,33 +160,30 @@ per dependency.
 | Xcode (App Store) | App build, `xcodebuild`, `xcodebuild -create-xcframework` | App Store |
 | Command-Line Tools | git, clang | `xcode-select --install` |
 | Homebrew | build tools | https://brew.sh |
-| CMake | build TagLib (+ fftw3 and libKeyFinder for `KeyBench`) | `brew install cmake` |
-| Python 3.11 | aubio build for `KeyBench` (waf doesn't run on 3.12+) | `brew install python@3.11` |
+| CMake | build TagLib | `brew install cmake` |
 
-The C / C++ libraries are **not** pulled via Homebrew. They're built from
-source as universal Apple `.xcframework`s and checked into
-`SetCraftCore/Vendor/` so the build is reproducible.
+TagLib is **not** pulled via Homebrew. It's built from source as a universal
+Apple `.xcframework` and checked into `SetCraftCore/Vendor/` so the build is
+reproducible.
 
 ---
 
 ## Build
 
-### 1) Generate the `.xcframework`s (one-off, only when updating a library)
+### 1) Generate the `.xcframework` (one-off, only when updating TagLib)
 
 ```bash
 Vendor/TagLib/build-taglib.sh
-Vendor/aubio/build-aubio.sh          # KeyBench comparison baseline only
-Vendor/KeyFinder/build-keyfinder.sh  # KeyBench comparison baseline only
 ```
 
-Each script downloads the sources, builds for `arm64 + x86_64` (macOS) and
+The script downloads the sources, builds for `arm64 + x86_64` (macOS) and
 `arm64 + arm64-simulator` (iOS) and drops the `.xcframework` into
 `SetCraftCore/Vendor/`. Every download is checked against a pinned SHA-256
 before anything is unpacked or built. The `Vendor/*/build/` and `Vendor/*/src/`
 directories are gitignored.
 
-Pre-built frameworks are already in the repo; you only need to run the
-scripts if you bump a dependency version.
+The pre-built framework is already in the repo; you only need to run the
+script if you bump the TagLib version.
 
 ### 2) Build the apps
 
@@ -212,7 +209,7 @@ bookmarks; iOS uses `UIDocumentPickerViewController` for source folders.
 cd SetCraftCore && swift test
 ```
 
-242 tests, no network access — the Discogs layer is exercised through an
+374 tests, no network access — the Discogs layer is exercised through an
 HTTP stub built from real API responses.
 
 ### 4) Localisation check
@@ -257,79 +254,41 @@ uploaded (`SKIP_L10N_CHECK=1` overrides it deliberately).
 ```
 
 The UI only sees the protocols exposed by `SetCraftCore`; the C++
-libraries stay sealed behind the ObjC++ bridge — keeps the iOS port
-straightforward.
-
-Not part of the apps: the GPL comparison baselines of the `KeyBench`
-harness. `GPLBaselinesBridge` (`SetCraftAnalyzerBridge` → aubio +
-libKeyFinder, from `aubio.xcframework` and `KeyFinder.xcframework` with
-fftw3 included) and the Swift wrappers in `GPLBaselines` are linked only by
-`KeyBench` and the tests — never by the `SetCraftCore` product the apps
-consume (see [Licenses](#licenses)).
+library stays sealed behind the ObjC++ bridge — keeps the iOS port
+straightforward. BPM and key detection are SetCraft's own Swift code on
+Accelerate (see [Licenses](#licenses)).
 
 ---
 
 ## Licenses
 
 **SetCraft is licensed under the GNU GPL v3 or later** — full text in
-`LICENSE`. That followed from its dependencies rather than from preference:
-until 2026-11-28 aubio and libKeyFinder (GPLv3) were linked **statically**
-into the apps, so every app binary handed to anyone else was a combined work
-that had to be conveyed under the GPL. Since then both apps detect BPM and
-key with SetCraft's own code (sources below); aubio and libKeyFinder are
-linked only into the `KeyBench` measurement harness, which is never
-distributed. SetCraft's own licence is unchanged.
-
-Being a private, non-commercial project does **not** change that. GPL
-obligations attach to *conveying*, not to charging money — and SetCraft is
-conveyed: the macOS DMG hangs in GitHub Releases, the iOS build goes out via
-TestFlight.
+`LICENSE`. The apps contain no third-party GPL code: BPM and key detection
+are SetCraft's own (sources below), and the libraries they bundle are under
+the MPL, MIT or Boost licences.
 
 | Dependency | Version | License | Linkage | Distribution impact | Compliance artifact |
 |---|---|---|---|---|---|
-| aubio | 0.4.9 | GPLv3 | static, via ObjC++ bridge — `KeyBench` only since 2026-11-28 | none for the apps (not linked); `KeyBench` is not distributed | `Vendor/aubio/build-aubio.sh` (pinned version + SHA-256) |
-| libKeyFinder | 2.2.8 (Mixxx fork) | GPLv3 | static, via ObjC++ bridge — `KeyBench` only since 2026-11-28 | none for the apps (not linked); `KeyBench` is not distributed | `Vendor/KeyFinder/build-keyfinder.sh` |
-| FFTW | 3.3.11 | GPLv2+ | static, inside the KeyFinder xcframework — `KeyBench` only | none for the apps (not linked) | `Vendor/KeyFinder/build-keyfinder.sh` |
 | TagLib | 2.3.2 | MPL 1.1 (alternatively LGPLv2.1) | static, built without the tracker modules (`WITH_MOD=OFF`) | MPL: notice and where TagLib's (unmodified) source is available; two tracker-module files are LGPL-only and are left out, so the whole build is usable under the MPL | `Vendor/TagLib/build-taglib.sh` |
 | utfcpp | 4.1.1 | Boost SL 1.0 | header-only, inside TagLib | permissive, attribution only | About panel |
 | GRDB.swift | 7.x | MIT | SwiftPM | permissive, attribution only | About panel |
 | Sparkle | 2.10.x | MIT | SwiftPM (macOS only) | permissive, attribution only | About panel |
 | AVFoundation, Accelerate, Metal | — | Apple system frameworks | dynamic | system libraries, no obligation | — |
 
-Source availability (GPL §6): the repository is public, and the vendor build
-scripts pin each upstream version and verify the downloaded tarball by
-SHA-256, so the exact GPL sources that went into a release binary can be
-reproduced from the tag.
-
-> **GPLv3 and TestFlight — decided 2026-10-02: the iOS build stays on the
-> author's own devices.** GPL obligations attach to conveying, and a build
-> that never leaves its author's devices is not conveyed, so the question does
-> not arise. It would the moment a second person receives a build: Apple's
-> distribution terms bind installs to Apple IDs and device counts, which the
-> FSF reads as the "further restrictions" GPLv3 §10 forbids — the reason VLC
-> was pulled from the App Store in 2011.
->
-> **Adding a second TestFlight tester is therefore a licensing decision, not a
-> logistical one.** Before that happens, pick one: drop aubio/libKeyFinder
-> from the iOS target and analyse on the Mac (costs the feature), or replace
-> them with permissively licensed analysis (the only route to a public
-> release, and it would free the Mac side too). The macOS DMG is unaffected
-> either way — public sources satisfy GPL §6 and Apple adds no terms there.
->
-> **Update 2026-11-28:** the second route is done — in-house tempo and key
-> detection replaced aubio and libKeyFinder in both apps, and neither library
-> (nor FFTW) is linked into an app binary anymore. The precondition above is
-> met; whether a second person receives an iOS build remains the author's
-> licensing decision.
+> **iOS distribution.** On 2026-10-02 it was decided that iOS builds stay on
+> the author's own devices: back then the apps linked third-party GPL code,
+> and Apple's distribution terms clash with GPLv3 §10 (the reason VLC was
+> pulled from the App Store in 2011). Since 2026-11-28 the apps contain none,
+> so that obstacle is gone. Whether an iOS build goes to anyone else is the
+> author's decision; App Store preparation is tracked in
+> `docs/DISTRIBUTION.md` §8.3.
 
 ### Sources for the in-house key detection
 
-`ChromaKeyAnalyzer` (SetCraftCore) is the permissively licensed replacement
-for libKeyFinder in the iOS target, specified in `docs/design/KEY-spec.md`.
-It implements the method as *published* — written from the papers, not from
-libKeyFinder's or Essentia's code — and uses only Accelerate. Since 2026-11-27
-both apps use it for key detection; libKeyFinder remains only as the
-comparison baseline of the `KeyBench` harness and is not linked into the apps.
+`ChromaKeyAnalyzer` (SetCraftCore) is SetCraft's own key detector, specified
+in `docs/design/KEY-spec.md`. It implements the method as *published* —
+written from the papers, not from the code of existing implementations — and
+uses only Accelerate. Both apps use it since 2026-11-27.
 
 | Source | Used for |
 |---|---|
@@ -344,11 +303,11 @@ the GiantSteps MTG Key set; measurements and method in `docs/research/key-result
 
 ### Sources for the in-house tempo detection
 
-`OnsetTempoAnalyzer` (SetCraftCore) is the permissively licensed replacement
-for aubio, specified in `docs/design/BPM-spec.md`. Like the key detector it
-implements the method as *published* — written from the papers, not from
-aubio's, Marsyas', madmom's or librosa's code — and uses only Accelerate.
-Since 2026-11-28 both apps use it for BPM detection.
+`OnsetTempoAnalyzer` (SetCraftCore) is SetCraft's own tempo detector,
+specified in `docs/design/BPM-spec.md`. Like the key detector it implements
+the method as *published* — written from the papers, not from the code of
+existing implementations — and uses only Accelerate. Both apps use it since
+2026-11-28.
 
 | Source | Used for |
 |---|---|
@@ -361,4 +320,23 @@ threshold (90 BPM instead of the paper's 68) was fitted on GiantSteps Tempo
 folds 1–7; measurements and method in `docs/research/tempo-results/`.
 
 Copyrights and full license texts of the bundled libraries also live in the
-app's About panel.
+About window (macOS) and under “About SetCraft” (iOS).
+
+### KeyBench (developer tool, not part of the apps)
+
+`KeyBench` is the command-line harness that measures the key and tempo
+detectors against public reference data (`docs/research/`). For comparison
+it also runs aubio and libKeyFinder, through the separate targets
+`GPLBaselinesBridge` and `GPLBaselines`; the `SetCraftCore` product the apps
+consume never links them, and KeyBench itself is never distributed.
+
+| Library | Version | License | Build script |
+|---|---|---|---|
+| aubio | 0.4.9 | GPLv3 | `Vendor/aubio/build-aubio.sh` (needs Python 3.11 — waf doesn't run on 3.12+) |
+| libKeyFinder | 2.2.8 (Mixxx fork) | GPLv3 | `Vendor/KeyFinder/build-keyfinder.sh` (needs CMake) |
+| FFTW | 3.3.11 | GPLv2+ | built inside the KeyFinder script |
+
+Their pre-built `.xcframework`s are checked into `SetCraftCore/Vendor/`; the
+scripts pin each upstream version and verify it by SHA-256. Releases up to
+v1.6 still contained aubio and libKeyFinder — their exact sources can be
+reproduced from the release tags.
