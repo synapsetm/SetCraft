@@ -13,11 +13,11 @@ final class OnsetTempoAnalyzerTests: XCTestCase {
     }
 
     func test_clickTrack_145_37() {
-        // Roh entscheidet die Verdopplungs-Heuristik des Papers (Paar 2:1 über 68 BPM →
-        // das tiefere Tempo); in der App bringt der Preset das Ergebnis in den Bereich.
+        // Kandidatenpaar 72.7 / 145.4: Das tiefere Tempo liegt unter der Verdopplungs-
+        // Schwelle (90 BPM), also gewinnt schon roh das doppelte.
         let s = Self.drums(bpm: 145.37, seconds: 60, kickEvery: 1, click: true)
         let raw = analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0
-        XCTAssertTrue(abs(raw - 145.37) <= 0.3 || abs(raw - 145.37 / 2) <= 0.15, "roh \(raw)")
+        XCTAssertEqual(raw, 145.37, accuracy: 0.05)
         XCTAssertEqual(BPMRangePreset.universal.corrected(raw), 145.37, accuracy: 0.05)
     }
 
@@ -27,13 +27,24 @@ final class OnsetTempoAnalyzerTests: XCTestCase {
         XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0, 128, accuracy: 0.5)
     }
 
-    func test_drumAndBass_174_withPreset() {
-        // Kick auf 1 und „3-und", Snare auf 2 und 4. Roh darf es 87 oder 174 sein,
-        // mit dem DnB-Preset muss 174 herauskommen.
+    func test_drumAndBass_174_rawAndWithPreset() {
+        // Kick auf 1 und „3-und", Snare auf 2 und 4. Das halbe Tempo (87) liegt unter der
+        // Verdopplungs-Schwelle (90, auf EDM getunt): 174 schon ohne Preset, damit auch
+        // der Universal-Preset stimmt.
         let s = Self.dnb(bpm: 174, seconds: 40)
         let raw = analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0
-        XCTAssertTrue(abs(raw - 174) <= 1 || abs(raw - 87) <= 0.5, "roh \(raw)")
+        XCTAssertEqual(raw, 174, accuracy: 0.1)
+        XCTAssertEqual(BPMRangePreset.universal.corrected(raw), 174, accuracy: 0.1)
         XCTAssertEqual(BPMRangePreset.dnb.corrected(raw), 174, accuracy: 0.1)
+    }
+
+    func test_hipHop_88_withPreset() {
+        // Gegenstück zur Verdopplungs-Schwelle: Ein echtes 88-BPM-Stück kann roh auf 176
+        // landen; der HipHop-Preset (75–110) muss es zurückholen.
+        let s = Self.drums(bpm: 88, seconds: 40, kickEvery: 2, offbeatHat: true, backbeatClap: true)
+        let raw = analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0
+        XCTAssertTrue(abs(raw - 88) <= 0.1 || abs(raw - 176) <= 0.2, "roh \(raw)")
+        XCTAssertEqual(BPMRangePreset.hipHop.corrected(raw), 88, accuracy: 0.1)
     }
 
     func test_sampleRate48k() {

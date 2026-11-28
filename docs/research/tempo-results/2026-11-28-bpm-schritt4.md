@@ -59,6 +59,6 @@ Genre-Preset jeweils nach Beatport-Genre bzw. Ordner (DnB, Psy-Trance).
 
 ## Offen
 
-- Entscheid zum Präzisions-Kriterium aus §9 (siehe Punkt 3).
-- Schritt 5: Tuning auf `train` (u. a. Verdopplungs-Schwelle, damit keine Roh-Werte unter 75 BPM entstehen,
-  die der Universal-Preset knapp zwischen ×1.5 und ×2 entscheiden muss), dann Bericht auf `test`.
+- ~~Entscheid zum Präzisions-Kriterium aus §9 (siehe Punkt 3).~~ Entschieden 2026-11-28: Präzision über die
+  Drift-Prüfung, ±0.5 BPM gegen v1 nur ausgewiesen (BPM-spec §9).
+- ~~Schritt 5: Tuning auf `train`~~ erledigt, siehe `2026-11-28-bpm-schritt5.md`; danach Bericht auf `test`.
