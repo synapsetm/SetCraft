@@ -14,6 +14,8 @@ Tracks sichten, analysieren, bewerten, Tempo/Key prüfen und anpassen, Metadaten
 **Lizenzrahmen:** privates, nicht-kommerzielles Projekt. GPL ist daher unproblematisch.
 Falls das Projekt je kommerziell werden soll, sind die GPL-Bausteine (aubio, libKeyFinder) die Blocker —
 deshalb sind sie hinter Protokollen gekapselt und austauschbar (siehe Architektur).
+**Stand 2026-11-28:** ausgetauscht — eigene Tempo- und Key-Erkennung; aubio und libKeyFinder nur noch
+als Vergleich im Mess-Harness `KeyBench`, nicht in den Apps.
 
 **Aktueller Stand:** Das Xcode-Projekt existiert bereits in der schlanken Default-Struktur (siehe §6).
 

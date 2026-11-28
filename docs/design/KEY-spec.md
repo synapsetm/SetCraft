@@ -4,6 +4,9 @@ Ziel: Eine eigene Key-Erkennung in Swift, die **libKeyFinder (GPL v3)** ersetzen
 iOS-Target. Damit wird die iOS-Weitergabe (TestFlight) lizenzrechtlich möglich, sobald auch die
 BPM-Erkennung (aubio, GPL) ersetzt ist. Der macOS-Weg darf libKeyFinder vorerst behalten.
 
+> **Stand 2026-11-28:** erreicht und auf beide Apps ausgedehnt — Key und BPM kommen aus eigenem Code,
+> libKeyFinder und aubio sind in keinem App-Binary mehr (nur noch Vergleich in `KeyBench`, BPM-spec §9).
+
 Grundlage ist die publizierte Masterarbeit des libKeyFinder-Autors:
 
 > Ibrahim Sha'ath: *Estimation of key in digital music recordings*. MSc Computer Science Project Report,

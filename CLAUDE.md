@@ -20,16 +20,22 @@ Kernmerkmale:
 - **Tempo- und Key-Steuerung**: pro Track änderbar **und** global als „Master" setzbar — jeder geöffnete Track wird auf den Master-Wert gezogen.
 - **Automatische BPM- und Key-Analyse** beim Öffnen, falls die Werte nicht in den Metadaten stehen.
 
-Das Projekt ist **privat / nicht-kommerziell** — GPL-Libraries sind eingebunden, und **SetCraft
-selbst steht deshalb unter GPLv3+** (`LICENSE`). Nicht-kommerziell heißt *nicht* „GPL egal": die
-Pflichten hängen am Verteilen, nicht am Geldverdienen, und verteilt wird (DMG in GitHub Releases,
-iOS über TestFlight). Details pro Abhängigkeit in der Lizenztabelle im `README.md`.
+Das Projekt ist **privat / nicht-kommerziell**, und **SetCraft selbst steht unter GPLv3+**
+(`LICENSE`) — ursprünglich, weil die GPL-Libraries aubio und libKeyFinder eingebunden waren. Seit
+2026-11-28 sind sie in keiner App mehr (eigene Tempo- und Key-Erkennung), nur noch im Mess-Harness
+`KeyBench`. Nicht-kommerziell heißt *nicht* „GPL egal": die Pflichten hängen am Verteilen, nicht am
+Geldverdienen, und verteilt wird (DMG in GitHub Releases, iOS über TestFlight). Details pro
+Abhängigkeit in der Lizenztabelle im `README.md`.
 
 **iOS-Verteilung ist dadurch begrenzt** (entschieden 2026-10-02): die Builds bleiben auf den
 eigenen Geräten des Autors. Weitergabe an eine zweite Person — ein TestFlight-Tester, ein
 App-Store-Release — kollidiert mit Apples Zusatzbedingungen und ist deshalb eine
 Lizenzentscheidung, keine organisatorische. Vorher muss die GPL-Analyse aus dem iOS-Target
 oder durch permissiv lizenzierte ersetzt werden. Der macOS-Weg ist davon nicht betroffen.
+
+**Stand 2026-11-28:** Diese Voraussetzung ist erfüllt — die Analyse ist durch eigenen Code ersetzt,
+aubio und libKeyFinder sind in keinem App-Binary mehr. Ob eine zweite Person einen iOS-Build
+bekommt, bleibt eine Lizenzentscheidung des Autors; bis dahin gilt die Regel oben.
 
 ---
 
@@ -58,6 +64,9 @@ oder durch permissiv lizenzierte ersetzt werden. Der macOS-Weg ist davon nicht b
 - Die C/C++-Libraries (**aubio, libKeyFinder, TagLib**) werden über eine **Objective-C++-Brücke (`.mm`)** eingebunden
   und hinter **sauberen Swift-Protokollen** versteckt (`Analyzer`, `TrackStore`, `AudioEngine`).
   Niemand außerhalb der Bridge sieht C++-Typen.
+- **aubio und libKeyFinder (GPL) leben nur in `GPLBaselinesBridge` / `GPLBaselines`**, die allein
+  `KeyBench` und die Tests linken. Nie vom Produkt `SetCraftCore` (also von den Apps) aus
+  einbinden — sonst ist jedes ausgelieferte Binary wieder ein GPL-Werk (README → Licenses).
 - Grund: einfacher iOS-Port, und die GPL-Bausteine bleiben an einer Stelle austauschbar.
 
 ---

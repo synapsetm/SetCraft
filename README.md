@@ -156,8 +156,8 @@ per dependency.
 | Xcode (App Store) | App build, `xcodebuild`, `xcodebuild -create-xcframework` | App Store |
 | Command-Line Tools | git, clang | `xcode-select --install` |
 | Homebrew | build tools | https://brew.sh |
-| CMake | build TagLib + fftw3 + libKeyFinder | `brew install cmake` |
-| Python 3.11 | aubio build (waf doesn't run on 3.12+) | `brew install python@3.11` |
+| CMake | build TagLib (+ fftw3 and libKeyFinder for `KeyBench`) | `brew install cmake` |
+| Python 3.11 | aubio build for `KeyBench` (waf doesn't run on 3.12+) | `brew install python@3.11` |
 
 The C / C++ libraries are **not** pulled via Homebrew. They're built from
 source as universal Apple `.xcframework`s and checked into
@@ -171,8 +171,8 @@ source as universal Apple `.xcframework`s and checked into
 
 ```bash
 Vendor/TagLib/build-taglib.sh
-Vendor/aubio/build-aubio.sh
-Vendor/KeyFinder/build-keyfinder.sh
+Vendor/aubio/build-aubio.sh          # KeyBench comparison baseline only
+Vendor/KeyFinder/build-keyfinder.sh  # KeyBench comparison baseline only
 ```
 
 Each script downloads the sources, builds for `arm64 + x86_64` (macOS) and
@@ -245,29 +245,36 @@ uploaded (`SKIP_L10N_CHECK=1` overrides it deliberately).
 ┌──────────────────────▼─────────────────────────────┐
 │ SetCraftCoreObjC target                            │
 │  SetCraftTagBridge      → TagLib                   │
-│  SetCraftAnalyzerBridge → aubio + libKeyFinder     │
 └──────────────────────┬─────────────────────────────┘
-                       │  static libs (binaryTarget)
+                       │  static lib (binaryTarget)
 ┌──────────────────────▼─────────────────────────────┐
-│ SetCraftCore/Vendor/                               │
-│  TagLib.xcframework • aubio.xcframework            │
-│  KeyFinder.xcframework (fftw3 included)            │
+│ SetCraftCore/Vendor/TagLib.xcframework             │
 └────────────────────────────────────────────────────┘
 ```
 
 The UI only sees the protocols exposed by `SetCraftCore`; the C++
 libraries stay sealed behind the ObjC++ bridge — keeps the iOS port
-straightforward and the GPL components in one swappable place.
+straightforward.
+
+Not part of the apps: the GPL comparison baselines of the `KeyBench`
+harness. `GPLBaselinesBridge` (`SetCraftAnalyzerBridge` → aubio +
+libKeyFinder, from `aubio.xcframework` and `KeyFinder.xcframework` with
+fftw3 included) and the Swift wrappers in `GPLBaselines` are linked only by
+`KeyBench` and the tests — never by the `SetCraftCore` product the apps
+consume (see [Licenses](#licenses)).
 
 ---
 
 ## Licenses
 
 **SetCraft is licensed under the GNU GPL v3 or later** — full text in
-`LICENSE`. That follows from its dependencies rather than from preference:
-aubio and libKeyFinder are GPLv3 and are linked **statically** into the
-binary, so every binary handed to anyone else is a combined work and has to
-be conveyed under the GPL.
+`LICENSE`. That followed from its dependencies rather than from preference:
+until 2026-11-28 aubio and libKeyFinder (GPLv3) were linked **statically**
+into the apps, so every app binary handed to anyone else was a combined work
+that had to be conveyed under the GPL. Since then both apps detect BPM and
+key with SetCraft's own code (sources below); aubio and libKeyFinder are
+linked only into the `KeyBench` measurement harness, which is never
+distributed. SetCraft's own licence is unchanged.
 
 Being a private, non-commercial project does **not** change that. GPL
 obligations attach to *conveying*, not to charging money — and SetCraft is
@@ -276,9 +283,9 @@ TestFlight.
 
 | Dependency | Version | License | Linkage | Distribution impact | Compliance artifact |
 |---|---|---|---|---|---|
-| aubio | 0.4.9 | GPLv3 | static, via ObjC++ bridge | combined work is GPL | `Vendor/aubio/build-aubio.sh` (pinned version + SHA-256) |
-| libKeyFinder | 2.2.8 (Mixxx fork) | GPLv3 | static, via ObjC++ bridge | combined work is GPL | `Vendor/KeyFinder/build-keyfinder.sh` |
-| FFTW | 3.3.11 | GPLv2+ | static, inside the KeyFinder xcframework | GPLv3-compatible (v2 *or later*) | `Vendor/KeyFinder/build-keyfinder.sh` |
+| aubio | 0.4.9 | GPLv3 | static, via ObjC++ bridge — `KeyBench` only since 2026-11-28 | none for the apps (not linked); `KeyBench` is not distributed | `Vendor/aubio/build-aubio.sh` (pinned version + SHA-256) |
+| libKeyFinder | 2.2.8 (Mixxx fork) | GPLv3 | static, via ObjC++ bridge — `KeyBench` only since 2026-11-28 | none for the apps (not linked); `KeyBench` is not distributed | `Vendor/KeyFinder/build-keyfinder.sh` |
+| FFTW | 3.3.11 | GPLv2+ | static, inside the KeyFinder xcframework — `KeyBench` only | none for the apps (not linked) | `Vendor/KeyFinder/build-keyfinder.sh` |
 | TagLib | 2.3.2 | LGPLv2.1 / MPL | static | LGPL: relinking rights, satisfied by the published build script + sources | `Vendor/TagLib/build-taglib.sh` |
 | utfcpp | 4.1.1 | Boost SL 1.0 | header-only, inside TagLib | permissive, attribution only | About panel |
 | GRDB.swift | 7.x | MIT | SwiftPM | permissive, attribution only | About panel |
@@ -304,6 +311,12 @@ reproduced from the tag.
 > them with permissively licensed analysis (the only route to a public
 > release, and it would free the Mac side too). The macOS DMG is unaffected
 > either way — public sources satisfy GPL §6 and Apple adds no terms there.
+>
+> **Update 2026-11-28:** the second route is done — in-house tempo and key
+> detection replaced aubio and libKeyFinder in both apps, and neither library
+> (nor FFTW) is linked into an app binary anymore. The precondition above is
+> met; whether a second person receives an iOS build remains the author's
+> licensing decision.
 
 ### Sources for the in-house key detection
 
@@ -311,9 +324,8 @@ reproduced from the tag.
 for libKeyFinder in the iOS target, specified in `docs/design/KEY-spec.md`.
 It implements the method as *published* — written from the papers, not from
 libKeyFinder's or Essentia's code — and uses only Accelerate. Since 2026-11-27
-both apps use it for key detection. libKeyFinder is still linked, as the
-comparison baseline of the `KeyBench` harness, so the GPL situation above is
-unchanged until libKeyFinder and aubio leave the iOS target.
+both apps use it for key detection; libKeyFinder remains only as the
+comparison baseline of the `KeyBench` harness and is not linked into the apps.
 
 | Source | Used for |
 |---|---|

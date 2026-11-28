@@ -4,13 +4,18 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-22 (Mac v1.6-28; iOS 1.3-40 in TestFlight).
+Letzte Aktualisierung: 2026-11-28 (Mac v1.6-28; iOS 1.3-40 in TestFlight; eigene Key- und
+Tempo-Erkennung auf `main`, noch nicht released).
 
 ---
 
 ## Aktueller Stand
 
 - **Phasen 0–5a komplett**, **Phase 5b (iOS-Target) voll umgesetzt**.
+- **Auf `main`, noch nicht released:** eigene Key-Erkennung (`ChromaKeyAnalyzer`, seit 2026-11-27)
+  und Tempo-Erkennung (`OnsetTempoAnalyzer`, 2026-11-28) auf beiden Plattformen, Tempo und Key in
+  einem Lese-Durchgang. aubio und libKeyFinder sind aus beiden Apps entfernt (nur noch `KeyBench`).
+  Messungen und Entscheide: `docs/research/key-results/`, `docs/research/tempo-results/`.
 - **Mac-Release:** v1.6-28 (Build 28), notarisiert, Sparkle-Auto-Update live.
   Kleines Folge-Release vom 2026-11-22: M3U/M3U8 im Dialog „Set as Default
   Player…" (Info.plist meldet `public.m3u-playlist` als Alternate an); ein
@@ -145,7 +150,8 @@ Letzte Aktualisierung: 2026-11-22 (Mac v1.6-28; iOS 1.3-40 in TestFlight).
 Code-Organisation: **Weg B** — lokales Swift Package `SetCraftCore` mit der
 gesamten plattformfreien Logik; beide App-Targets (macOS, iOS) konsumieren es.
 C/C++-Libs (aubio, libKeyFinder, TagLib) liegen als vorgebaute
-`.xcframework`s in `SetCraftCore/Vendor/`, gekapselt hinter ObjC++-Bridges.
+`.xcframework`s in `SetCraftCore/Vendor/`, gekapselt hinter ObjC++-Bridges. aubio und
+libKeyFinder linken seit 2026-11-28 nur noch `KeyBench` und die Tests (Module `GPLBaselines*`).
 
 ---
 
@@ -465,11 +471,11 @@ Serialisierung, Active-Track-Guard).
   `<!-- sparkle-signatures:`-Block da ist, und bricht sonst ab — vor dem Push.
   **`docs/appcast.xml` darum nie von Hand editieren**, das macht die Signatur
   ungültig und der Update-Check schlägt bei allen Clients fehl.
-- About-Panel mit vollständigen Lizenz-Credits (GPL §6). SetCraft selbst steht
-  unter **GPLv3+** (`LICENSE`, seit 2026-10-02) — die statisch gelinkten
-  aubio/libKeyFinder lassen keine andere Wahl, und „nicht-kommerziell" ändert
-  daran nichts: die Pflichten hängen am Verteilen. Lizenztabelle pro
-  Abhängigkeit im `README.md`.
+- About-Panel mit vollständigen Lizenz-Credits. SetCraft selbst steht
+  unter **GPLv3+** (`LICENSE`, seit 2026-10-02) — damals wegen der statisch
+  gelinkten aubio/libKeyFinder; seit 2026-11-28 sind beide nicht mehr in den
+  Apps (Credits entsprechend gekürzt), an der Lizenz von SetCraft ändert das
+  nichts. Lizenztabelle pro Abhängigkeit im `README.md`.
 - Lokalisiert (EN + DE, Auto-Switch). Dark Mode als Default.
 
 ---
@@ -1037,7 +1043,8 @@ Serialisierung, Active-Track-Guard).
 - WAV ist als Tag-Ziel schwach → UI-Warnung im Edit-Sheet, Write läuft durch.
 - Rekordbox lädt geänderte Tags nicht automatisch neu („reload tags" nötig).
 - Vendor-Versionen: TagLib 2.3.2 (utfcpp 4.1.1), libKeyFinder 2.2.8 + fftw
-  3.3.11, aubio 0.4.9 (letztes Release seit 2019 — kein Upgrade-Pfad).
+  3.3.11, aubio 0.4.9 (letztes Release seit 2019 — kein Upgrade-Pfad; libKeyFinder,
+  fftw und aubio seit 2026-11-28 nur noch für `KeyBench`).
   Gepinnt jeweils oben in `Vendor/*/build-*.sh`, **samt SHA-256 jedes
   Tarballs**. Die Prüfung bricht den Build ab, wenn der Download abweicht;
   vorher wurde ungeprüft entpackt und gebaut, und das Ergebnis wandert als
@@ -1086,6 +1093,9 @@ Serialisierung, Active-Track-Guard).
   2011). Vorher zu klaeren: GPL-Analyse aus dem iOS-Target nehmen (kostet das
   Feature) oder durch permissiv lizenzierte ersetzen (der einzige Weg in den
   App Store, wuerde auch den Mac befreien). Der macOS-Weg ist nicht betroffen.
+  **Stand 2026-11-28:** Voraussetzung erfüllt — die Analyse ist durch eigene
+  ersetzt, aubio und libKeyFinder sind in keinem App-Binary mehr. Ob ein
+  zweiter Tester dazukommt, bleibt Lizenzentscheid des Autors.
 - **Früher hörbarer Ton bei Netz-Quellen** — bewusst offen. Machbar wäre es:
   der Provider liefert sequenziell, man könnte mit eigenen Puffern abspielen,
   während der Download läuft (`AVAudioFile` kann das nicht, es legt die Länge

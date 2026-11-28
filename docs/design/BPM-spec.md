@@ -233,8 +233,8 @@ Tuning 1–2 Sitzungen. Eigene Zeit: ca. 1 h Beatgrid-Sichtprüfung.
 
 **Entschieden 2026-11-28 (Autor): macOS und iOS nutzen den `OnsetTempoAnalyzer`.** Der
 `AnalysisCoordinator` rechnet Tempo und Key in einem gemeinsamen Lese-Durchgang (0.39 s pro
-7-min-Track); aubio und libKeyFinder werden danach aus den Apps entfernt und bleiben nur als
-Vergleich in `KeyBench`.
+7-min-Track); aubio und libKeyFinder sind aus beiden Apps entfernt und bleiben nur als
+Vergleich in `KeyBench` (Module `GPLBaselines*`; App-Binaries ohne deren Symbole geprüft).
 Protokoll und Zahlen: `docs/research/tempo-results/2026-11-28-bpm-entscheid.md`.
 
 ---
