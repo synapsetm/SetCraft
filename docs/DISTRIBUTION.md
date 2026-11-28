@@ -1,24 +1,61 @@
 # Distribution — SetCraft
 
 Anleitung, um SetCraft auszuliefern: als notarisiertes,
-automatisch-updatebares macOS-DMG **außerhalb des App Stores** (Abschnitte
-1–7) und als iOS-Build über TestFlight (Abschnitt 8). Das Repo enthält die
-fertigen Build-Pfade in `scripts/release.sh` und `scripts/release-ios.sh`;
-diese Doku erklärt, was du einmalig einrichten musst, bevor die Skripte
-durchlaufen.
+automatisch-updatebares macOS-DMG **ausserhalb des App Stores** (Abschnitte
+1–7) und als iOS-App über TestFlight und den App Store (Abschnitt 8). Das Repo
+enthält die fertigen Build-Pfade in `scripts/release.sh` und
+`scripts/release-ios.sh`; diese Doku erklärt, was du **einmalig** einrichten
+musst, bevor die Skripte durchlaufen.
 
 > Voraussetzung: Apple Developer Program-Mitgliedschaft (kostenpflichtig), weil
-> nur damit ein „Developer ID Application"-Zertifikat sowie Notarisierung
-> möglich sind.
+> nur damit Zertifikate, Notarisierung und TestFlight möglich sind.
+
+### Stand der Einrichtung (2026-11-28)
+
+Alles Folgende ist **erledigt** und für einen Release nicht zu wiederholen.
+Neu anlegen nur, wenn etwas abgelaufen ist oder auf einem neuen Mac der private
+Schlüssel fehlt.
+
+| Was | Wofür | Abschnitt | Gültig bis |
+|---|---|---|---|
+| Zertifikat „Developer ID Application" (Sub-CA G2) | Mac-DMG signieren | 1 | 17.09.2031 |
+| Notarytool-Profil `AC_SETCRAFT` | Mac-DMG notarisieren | 2 | – |
+| Sparkle-EdDSA-Schlüssel (Schlüsselbund) | Auto-Updates signieren | 3 | – |
+| Zertifikat „Apple Distribution" + Profil „SetCraft iOS App Store" | iOS: TestFlight und App Store | 8.1 | 18.09.2027 |
+| App-Store-Connect-API-Key (`~/.appstoreconnect/`) | iOS-Upload, Status, Ablauf alter Builds | 8 | – |
+
+Prüfen, welche Signier-Identitäten im Schlüsselbund liegen:
+
+```sh
+security find-identity -v -p codesigning
+```
+
+Erwartet: „Developer ID Application", „Apple Distribution" und „Apple
+Development". **TestFlight und App Store brauchen kein Developer-ID-Zertifikat**
+– das ist nur für den Mac ausserhalb des Stores.
 
 ---
 
-## 1) Developer-ID-Zertifikat erzeugen
+## 1) Developer-ID-Zertifikat erzeugen (nur bei Ablauf oder neuem Mac)
 
-1. https://developer.apple.com/account → **Certificates, IDs & Profiles**.
-2. **Certificates → +** → „Developer ID Application" → CSR aus Keychain
-   Access erzeugen (Menü → **Certificate Assistant → Request a Certificate
-   from a Certificate Authority…**, Save to disk).
+**Vorhanden bis 17.09.2031** (siehe „Stand der Einrichtung"). Nicht vorsorglich
+ein zweites anlegen: Gleichnamige Zertifikate lassen `codesign` mit „ambiguous"
+abbrechen (unten), und ein Developer-ID-Zertifikat lässt sich nicht selbst
+widerrufen.
+
+1. Die Zertifikatsanfrage (CSR) als Datei erzeugen, in der App **Keychain
+   Access** (Schlüsselbundverwaltung). Sie liegt in aktuellen macOS-Versionen
+   nicht mehr unter Programme → Dienstprogramme, sondern unter
+   `/System/Library/CoreServices/Applications/` (geprüft auf macOS 27); am
+   schnellsten per Spotlight („Keychain Access"). Dort im Menü **Keychain
+   Access → Certificate Assistant → Request a Certificate From a Certificate
+   Authority…** (deutsch: *Zertifikatsassistent → Zertifikat einer
+   Zertifizierungsinstanz anfordern…*), E-Mail und Namen eintragen, **Saved to
+   disk** wählen. Ergebnis: `CertificateSigningRequest.certSigningRequest`. Der
+   private Schlüssel bleibt dabei im Login-Schlüsselbund.
+2. https://developer.apple.com/account → **Certificates, IDs & Profiles →
+   Certificates → +** → „Developer ID Application" → als Intermediary die
+   **G2 Sub-CA** wählen (siehe unten) → die CSR-Datei aus Schritt 1 hochladen.
 3. Heruntergeladene `.cer` doppelklicken → landet im Login-Keychain.
 4. Prüfen mit:
    ```sh
@@ -441,7 +478,9 @@ Projekt:
   Prüfer): `python3 scripts/appstore/make-demo-tracks.py <Ordner>`. Tags und
   Audio passen zusammen, die Analyse der App findet dieselben Werte.
 
-Offen, nur in App Store Connect bzw. beim Autor:
+Offen, nur in App Store Connect bzw. beim Autor (im Developer-Portal unter
+**Certificates** ist für den App Store nichts zu tun – signiert wird mit
+„Apple Distribution" aus 8.1):
 
 - Die App heisst in App Store Connect bereits «SetCraft DJ» (Name reserviert).
 - Die Store-Version steht auf 1.0: auf **1.4** ändern, sonst lässt sich der
