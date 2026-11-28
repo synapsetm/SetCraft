@@ -1,0 +1,162 @@
+import AVFoundation
+import XCTest
+@testable import SetCraftCore
+
+/// Synthetische Tests nach docs/design/BPM-spec.md §5. Toleranzen für Schritt 3
+/// (Pipeline ohne Präzisionsschritt); die 0.05-BPM-Grenzen folgen mit Schritt 4.
+final class OnsetTempoAnalyzerTests: XCTestCase {
+
+    private let analyzer = OnsetTempoAnalyzer()
+
+    func test_fourOnTheFloorWithOffbeatHat_128() {
+        let s = Self.drums(bpm: 128, seconds: 40, kickEvery: 1, offbeatHat: true)
+        XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0, 128, accuracy: 0.3)
+    }
+
+    func test_clickTrack_145_37() {
+        // Roh entscheidet die Verdopplungs-Heuristik des Papers (Paar 2:1 über 68 BPM →
+        // das tiefere Tempo); in der App bringt der Preset das Ergebnis in den Bereich.
+        let s = Self.drums(bpm: 145.37, seconds: 60, kickEvery: 1, click: true)
+        let raw = analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0
+        XCTAssertTrue(abs(raw - 145.37) <= 0.3 || abs(raw - 145.37 / 2) <= 0.15, "roh \(raw)")
+        XCTAssertEqual(BPMRangePreset.universal.corrected(raw), 145.37, accuracy: 0.3)
+    }
+
+    func test_kickOnEverySecondBeat_withBackbeat_findsFullTempo() {
+        // Kick auf 1 und 3, Clap auf 2 und 4: richtige Periode, nicht das halbe Tempo.
+        let s = Self.drums(bpm: 128, seconds: 40, kickEvery: 2, backbeatClap: true)
+        XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0, 128, accuracy: 0.5)
+    }
+
+    func test_drumAndBass_174_withPreset() {
+        // Kick auf 1 und „3-und", Snare auf 2 und 4. Roh darf es 87 oder 174 sein,
+        // mit dem DnB-Preset muss 174 herauskommen.
+        let s = Self.dnb(bpm: 174, seconds: 40)
+        let raw = analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0
+        XCTAssertTrue(abs(raw - 174) <= 1 || abs(raw - 87) <= 0.5, "roh \(raw)")
+        XCTAssertEqual(BPMRangePreset.dnb.corrected(raw), 174, accuracy: 1)
+    }
+
+    func test_sampleRate48k() {
+        let s = Self.drums(bpm: 128, seconds: 40, kickEvery: 1, offbeatHat: true, sampleRate: 48000)
+        XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 48000) ?? 0, 128, accuracy: 0.3)
+    }
+
+    func test_onsetSignal_peaksOnKicks() {
+        let s = Self.drums(bpm: 120, seconds: 10, kickEvery: 1)
+        let oss = analyzer.onsetSignal(samples: s, sampleRate: 44100)
+        XCTAssertEqual(oss.rate, 44100.0 / 128, accuracy: 1e-9)
+        // Bei 120 BPM ein Kick alle 0.5 s: das OSS ist kurz nach dem Kick deutlich höher als in der Mitte dazwischen.
+        let beat = Int(0.5 * oss.rate)
+        let atKick = (2..<10).map { oss.values[$0 * beat + 3] }.reduce(0, +)
+        let between = (2..<10).map { oss.values[$0 * beat + beat / 2] }.reduce(0, +)
+        XCTAssertGreaterThan(atKick, 5 * between)
+    }
+
+    func test_silence_failsWithoutValue() async throws {
+        XCTAssertNil(analyzer.rawBPM(samples: [Float](repeating: 0, count: 44100 * 10), sampleRate: 44100))
+        let url = FileManager.default.temporaryDirectory.appending(path: "tempo-silence-\(UUID().uuidString).wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try ChromaKeyAnalyzerTests.writeStereoWAV([Float](repeating: 0, count: 44100 * 10), sampleRate: 44100, to: url)
+        do {
+            _ = try await analyzer.analyzeRawBPM(url: url)
+            XCTFail("Stille darf kein Tempo liefern")
+        } catch let error as AnalysisError {
+            guard case .analysisFailed = error else { return XCTFail("falscher Fehler: \(error)") }
+        }
+    }
+
+    func test_fromFile_matchesInMemory() async throws {
+        let s = Self.drums(bpm: 126, seconds: 30, kickEvery: 1, offbeatHat: true)
+        let url = FileManager.default.temporaryDirectory.appending(path: "tempo-\(UUID().uuidString).wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try ChromaKeyAnalyzerTests.writeStereoWAV(s, sampleRate: 44100, to: url)
+        let fromFile = try await analyzer.analyzeRawBPM(url: url)
+        XCTAssertEqual(fromFile, 126, accuracy: 0.3)
+        let corrected = try await analyzer.analyzeBPM(url: url, expectedRange: .house)
+        XCTAssertEqual(corrected, 126, accuracy: 0.3)
+    }
+
+    func test_configID_isStableAndChanges() {
+        XCTAssertEqual(TempoConfig().configID, TempoConfig.default.configID)
+        var c = TempoConfig()
+        c.acfExponent = 1
+        XCTAssertNotEqual(c.configID, TempoConfig().configID)
+        XCTAssertEqual(TempoConfig().fftSize(for: 44100), 256)
+        XCTAssertEqual(TempoConfig().fftSize(for: 48000), 256)
+        XCTAssertEqual(TempoConfig().fftSize(for: 22050), 128)
+        XCTAssertEqual(TempoConfig().fftSize(for: 96000), 512)
+    }
+
+    // MARK: - Signal-Helfer
+
+    /// Deterministisches Rauschen (für Hi-Hat und Clap).
+    struct Noise {
+        var state: UInt64 = 0x9E37_79B9_7F4A_7C15
+        mutating func next() -> Float {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            return Float(Int64(bitPattern: state >> 11) % 2_000_001 - 1_000_000) / 1_000_000
+        }
+    }
+
+    static func addKick(_ s: inout [Float], at start: Int, sr: Double) {
+        guard start >= 0, start < s.count else { return }
+        for i in 0..<min(Int(0.12 * sr), s.count - start) {
+            let t = Double(i) / sr
+            let f = 50 + 70 * exp(-t * 30)   // Pitch-Abfall wie bei einer Kick
+            s[start + i] += Float(sin(2 * .pi * f * t) * exp(-t * 25) * 0.8)
+        }
+    }
+
+    static func addBurst(_ s: inout [Float], at start: Int, sr: Double, seconds: Double, decay: Double,
+                         gain: Float, noise: inout Noise) {
+        guard start >= 0, start < s.count else { return }
+        for i in 0..<min(Int(seconds * sr), s.count - start) {
+            s[start + i] += noise.next() * gain * Float(exp(-Double(i) / sr * decay))
+        }
+    }
+
+    static func drums(bpm: Double, seconds: Double, kickEvery: Int, offbeatHat: Bool = false,
+                      backbeatClap: Bool = false, click: Bool = false, sampleRate sr: Double = 44100) -> [Float] {
+        var s = [Float](repeating: 0, count: Int(seconds * sr))
+        var noise = Noise()
+        let beat = 60 / bpm * sr
+        var k = 0
+        while Double(k) * beat < Double(s.count) {
+            let pos = Int((Double(k) * beat).rounded())
+            if click {
+                addBurst(&s, at: pos, sr: sr, seconds: 0.01, decay: 400, gain: 0.7, noise: &noise)
+            } else if k % kickEvery == 0 {
+                addKick(&s, at: pos, sr: sr)
+            }
+            if backbeatClap && k % 2 == 1 {
+                addBurst(&s, at: pos, sr: sr, seconds: 0.08, decay: 40, gain: 0.4, noise: &noise)
+            }
+            if offbeatHat {
+                addBurst(&s, at: Int((Double(k) * beat + beat / 2).rounded()), sr: sr,
+                         seconds: 0.03, decay: 150, gain: 0.15, noise: &noise)
+            }
+            k += 1
+        }
+        return s
+    }
+
+    static func dnb(bpm: Double, seconds: Double, sampleRate sr: Double = 44100) -> [Float] {
+        var s = [Float](repeating: 0, count: Int(seconds * sr))
+        var noise = Noise()
+        let beat = 60 / bpm * sr
+        var bar = 0
+        while Double(bar * 4) * beat < Double(s.count) {
+            let b0 = Double(bar * 4) * beat
+            for kickBeat in [0.0, 2.5] { addKick(&s, at: Int(b0 + kickBeat * beat), sr: sr) }
+            for snareBeat in [1.0, 3.0] {
+                addBurst(&s, at: Int(b0 + snareBeat * beat), sr: sr, seconds: 0.1, decay: 30, gain: 0.5, noise: &noise)
+            }
+            for eighth in 0..<8 {
+                addBurst(&s, at: Int(b0 + Double(eighth) * beat / 2), sr: sr, seconds: 0.02, decay: 200, gain: 0.1, noise: &noise)
+            }
+            bar += 1
+        }
+        return s
+    }
+}
