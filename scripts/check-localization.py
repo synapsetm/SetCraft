@@ -17,6 +17,7 @@ Befund oder fehlende/veraltete Build-Daten. Rein informative Kategorien
 
     python3 scripts/check-localization.py                 # beide Targets
     python3 scripts/check-localization.py --target ios    # nur iOS
+    python3 scripts/check-localization.py --target mas    # Mac-App-Store-Fassung
 """
 import argparse, collections, glob, json, os, re, sys
 
@@ -40,6 +41,9 @@ DERIVED_GLOBS = [
 TARGETS = {
     "macos": ("macOS", "SetCraft/Localizable.xcstrings", "SetCraft.build", "SetCraft"),
     "ios":   ("iOS", "SetCraft iOS/Localizable.xcstrings", "SetCraft iOS.build", "SetCraft iOS"),
+    # App-Store-Fassung der Mac-App: derselbe Katalog, eigenes Target. Nicht
+    # in "both" – der macOS/iOS-Vergleich laeuft ueber die DMG-Fassung.
+    "mas":   ("macOS App Store", "SetCraft/Localizable.xcstrings", "SetCraft DJ.build", "SetCraft"),
 }
 
 # Alles andere ist rein informativ und laesst den Rueckgabewert in Ruhe.
@@ -105,7 +109,7 @@ def specs(text):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", choices=["macos", "ios", "both"], default="both",
+    ap.add_argument("--target", choices=["macos", "ios", "mas", "both"], default="both",
                     help="Welche Kataloge geprueft werden (Default: both).")
     args = ap.parse_args()
     wanted = ["macos", "ios"] if args.target == "both" else [args.target]

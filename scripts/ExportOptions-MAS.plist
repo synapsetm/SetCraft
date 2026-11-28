@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac App Store (Target „SetCraft DJ"), exportiert als signiertes .pkg.
+
+	     Manual signing aus demselben Grund wie ExportOptions-iOS.plist (kein
+	     Cloud-Signing über den API-Key). Die App signiert „Apple Distribution",
+	     das .pkg „Mac Installer Distribution" — beides plus das Profil legt
+	     scripts/asc-setup-signing-mac.sh an.
+
+	     Beim Installer-Zertifikat der Name, nicht der Typ: Apple stellt es
+	     als „3rd Party Mac Developer Installer: …" aus, und der Selektor
+	     „Mac Installer Distribution" findet es nicht („No certificate …
+	     matching"). -->
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>D75S77JA58</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>installerSigningCertificate</key>
+	<string>3rd Party Mac Developer Installer</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>ch.buehler.beat.SetCraft.iOS</key>
+		<string>SetCraft DJ Mac App Store</string>
+	</dict>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
