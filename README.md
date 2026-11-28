@@ -50,12 +50,16 @@ beat-matched chops.
 - **Discogs is a second opinion, not an authority.** It costs two requests per
   track (search is release-level, the tracklist needs a second call), so the
   default only asks where the offline stages are uncertain; responses are
-  cached in SQLite for a month, and a sliding-window limiter honours the 25 /
-  60 requests-per-minute budget. Where the sources disagree, the value derived
+  cached in SQLite for at most six hours (the Discogs API terms allow no
+  longer; expired ones are deleted), and a sliding-window limiter honours the
+  25 / 60 requests-per-minute budget. Where the sources disagree, the value derived
   from your files wins — Discogs does not know your bootlegs — except when it
   looks like a spelling fix (`IK N` → `Ikøn`), adds a mix version you lack, or
   resolves swapped artist/title sides. A disagreement never reaches "high"
-  confidence and is never pre-selected.
+  confidence and is never pre-selected. Every proposal that used Discogs
+  carries a “Data provided by Discogs.” link to its release page.
+  *This application uses Discogs’ API but is not affiliated with, sponsored or
+  endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.*
 - **Automatic BPM and key analysis** (in-house tempo and chroma key
   detectors, both in one decoding pass — see [Licenses](#licenses)) on track open or
   via the menu's "Analyze all" button. BPM octave correction by genre preset

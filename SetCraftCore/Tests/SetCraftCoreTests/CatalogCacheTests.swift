@@ -63,3 +63,28 @@ final class CatalogCacheTests: XCTestCase {
         Date().addingTimeInterval(-hours * 60 * 60)
     }
 }
+
+/// Pflicht-Hinweise der Discogs-API-Bedingungen.
+final class DiscogsAttributionTests: XCTestCase {
+
+    func test_releaseURL_comesFromTheCatalogReference() {
+        XCTAssertEqual(DiscogsAttribution.releaseURL(forReference: "discogs:release/42#A1"),
+                       URL(string: "https://www.discogs.com/release/42"))
+        XCTAssertEqual(DiscogsAttribution.releaseURL(forReference: "discogs:release/1234567"),
+                       URL(string: "https://www.discogs.com/release/1234567"))
+    }
+
+    func test_releaseURL_isNilWithoutAReleaseID() {
+        XCTAssertNil(DiscogsAttribution.releaseURL(forReference: nil))
+        XCTAssertNil(DiscogsAttribution.releaseURL(forReference: ""))
+        XCTAssertNil(DiscogsAttribution.releaseURL(forReference: "discogs:release/#A1"))
+        XCTAssertNil(DiscogsAttribution.releaseURL(forReference: "discogs:master/42"))
+        XCTAssertNil(DiscogsAttribution.releaseURL(forReference: "musicbrainz:release/42"))
+    }
+
+    func test_notices_keepTheRequiredWording() {
+        XCTAssertEqual(DiscogsAttribution.dataNotice, "Data provided by Discogs.")
+        XCTAssertEqual(DiscogsAttribution.apiNotice,
+                       "This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.")
+    }
+}

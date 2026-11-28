@@ -429,6 +429,12 @@ Ob die App über TestFlight hinaus weitergegeben wird, entscheidet der Autor
 - Datenschutzerklärung `docs/privacy.html`, erreichbar unter
   https://synapsetm.github.io/SetCraft/privacy.html (erst nach dem Push live).
 - TagLib ohne Tracker-Formate, damit ganz unter MPL 1.1.
+- Discogs-API-Bedingungen (Stand 2025-05-27, umgesetzt 2026-11-28): der
+  vorgeschriebene Satz „This application uses Discogs’ API …" im About (Mac
+  und iOS) und im README; „Data provided by Discogs." mit Link auf die
+  Release-Seite bei jedem Vorschlag, der Discogs genutzt hat; Cache höchstens
+  sechs Stunden (`CatalogCachePolicy`). SetCraft nutzt nur CC0-Felder, keine
+  Bilder, Marktplatz- oder Nutzerdaten.
 
 Offen, nur in App Store Connect bzw. beim Autor:
 
@@ -446,9 +452,10 @@ Offen, nur in App Store Connect bzw. beim Autor:
 - Länderauswahl. Für EU-Storefronts den Händlerstatus nach DSA angeben;
   einzelne Länder (z. B. Texas, Brasilien, Australien) haben eigene
   Alters-Regeln. Am einfachsten zuerst nur die Schweiz.
-- Discogs-API-Bedingungen im Browser lesen (die Seite blockt automatische
-  Abrufe): Namensnennung und erlaubte Cache-Dauer – SetCraft hält
-  Discogs-Antworten bis zu 30 Tage.
+- In der App-Store-Beschreibung Discogs nur beschreibend nennen und den
+  Pflichtsatz „This application uses Discogs’ API …" anfügen; die
+  Namensrichtlinie von Discogs („Application Name and Description Policy")
+  vorher lesen.
 - Die App ist iPhone-only, läuft aber im Kompatibilitätsmodus auch auf dem
   iPad, und Prüfer testen manchmal dort: einmal im iPad-Simulator prüfen.
 

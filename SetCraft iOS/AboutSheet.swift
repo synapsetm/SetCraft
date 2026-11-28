@@ -4,12 +4,14 @@
 //
 
 import SwiftUI
+import SetCraftCore
 
 /// „Über SetCraft": Version, Datenschutz, Quellcode und die Lizenzhinweise der
 /// mitgelieferten Bibliotheken – das Gegenstück zum About-Fenster der Mac-App.
 /// Für eine Weitergabe über den App Store nötig: Richtlinie 5.1.1 verlangt den
 /// Link zur Datenschutzerklärung in der App, GRDB (MIT) und TagLib (MPL 1.1)
-/// verlangen Copyright- bzw. Quellenhinweise.
+/// verlangen Copyright- bzw. Quellenhinweise, Discogs einen festen Satz
+/// (`DiscogsAttribution.apiNotice`).
 ///
 /// Lizenz- und Rechtstexte stehen bewusst als `verbatim` da: Sie sind englische
 /// Originaltexte und gehören nicht in den String-Katalog.
@@ -56,7 +58,7 @@ struct AboutSheet: View {
                 }
 
                 Section {
-                    Text(verbatim: Acknowledgement.discogsNotice)
+                    Text(verbatim: DiscogsAttribution.apiNotice)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } header: {
@@ -128,9 +130,6 @@ struct Acknowledgement: Identifiable {
         THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         """
     )
-
-    /// Hinweis, den Apps mit Discogs-Daten üblicherweise zeigen.
-    static let discogsNotice = "SetCraft uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC."
 }
 
 private struct AcknowledgementView: View {

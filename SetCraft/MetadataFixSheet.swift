@@ -334,6 +334,16 @@ private struct ProposalCard: View {
                 FieldRow(field: $field)
             }
 
+            if let releaseURL = proposal.discogsReleaseURL {
+                // Pflicht nach den Discogs-API-Bedingungen: direkt bei den
+                // Daten, verlinkt auf die Release-Seite, Wortlaut fest.
+                Link(destination: releaseURL) {
+                    Text(verbatim: DiscogsAttribution.dataNotice)
+                }
+                .font(.caption2)
+                .padding(.leading, Self.markerWidth + Self.markerSpacing)
+            }
+
             if !proposal.notes.isEmpty {
                 Text(proposal.notes.map(noteText).joined(separator: " · "))
                     .font(.caption2)

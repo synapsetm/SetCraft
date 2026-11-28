@@ -152,6 +152,10 @@ struct SetCraftApp: App {
         add("GRDB.swift (MIT)\n", headAttrs)
         add("© Gwendal Roué — https://github.com/groue/GRDB.swift\n\n")
 
+        // Wortlaut von den Discogs-API-Bedingungen vorgegeben.
+        add("Discogs\n", headAttrs)
+        add("\(DiscogsAttribution.apiNotice)\n\n")
+
         add(
             "SetCraft is free software under the GPLv3 or later. Its complete " +
             "source — including the build script that produced the bundled " +
