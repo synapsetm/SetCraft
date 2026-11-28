@@ -438,6 +438,7 @@ Ob die App über TestFlight hinaus weitergegeben wird, entscheidet der Autor
 
 Offen, nur in App Store Connect bzw. beim Autor:
 
+- Die App heisst in App Store Connect bereits «SetCraft DJ» (Name reserviert).
 - Datenschutz-URL und Support-URL (das Repo genügt) eintragen.
 - App-Privacy-Angaben: vermutlich „keine Daten erfasst"; die optionale
   Discogs-Suche (Titel, Künstler, Katalognummer an api.discogs.com) bewusst
@@ -491,6 +492,17 @@ Offen, nur in App Store Connect bzw. beim Autor:
   Targets hat die Daten weggeraeumt — dann einmal bauen und erneut pruefen.
   Der Befund ist bewusst blockierend: „nicht pruefbar" darf nicht als „sauber"
   durchgehen.
+- **`generate_appcast`: „Private key for account ed25519 not found in the
+  Keychain (-60008)"**: Der Schlüssel ist da (`generate_keys -p` zeigt ihn),
+  aber die Schlüsselbund-Abfrage für `generate_appcast` blieb unbeantwortet.
+  `release.sh` bricht dann **nach** dem GitHub-Release ab, der Feed fehlt
+  (zuletzt bei v1.7-29). Nicht das ganze Skript neu starten, sondern Schritt 8
+  von Hand: `generate_appcast --download-url-prefix
+  https://github.com/synapsetm/SetCraft/releases/download/v<version>-<build>/
+  build/release/dist`, prüfen, dass `build/release/dist/appcast.xml` den
+  Block `<!-- sparkle-signatures:` enthält und das DMG auf GitHub gleich gross
+  ist, dann nach `docs/appcast.xml` kopieren, committen, pushen. Im Dialog
+  „**Immer erlauben**" wählen.
 - **„The application can't be opened"** auf einem Test-Mac, der zuvor das
   unsignierte Dev-Build kannte: Quarantäne-Attribut hängt noch dran,
   `xattr -dr com.apple.quarantine /Applications/SetCraft.app` räumt auf.

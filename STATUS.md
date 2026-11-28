@@ -4,19 +4,23 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-28 (Mac v1.6-28; iOS 1.3-40 in TestFlight; eigene Key- und
-Tempo-Erkennung auf `main`, noch nicht released).
+Letzte Aktualisierung: 2026-11-28 (Mac v1.7-29; iOS 1.4-41 in TestFlight).
 
 ---
 
 ## Aktueller Stand
 
 - **Phasen 0–5a komplett**, **Phase 5b (iOS-Target) voll umgesetzt**.
-- **Auf `main`, noch nicht released:** eigene Key-Erkennung (`ChromaKeyAnalyzer`, seit 2026-11-27)
-  und Tempo-Erkennung (`OnsetTempoAnalyzer`, 2026-11-28) auf beiden Plattformen, Tempo und Key in
-  einem Lese-Durchgang. aubio und libKeyFinder sind aus beiden Apps entfernt (nur noch `KeyBench`).
-  Messungen und Entscheide: `docs/research/key-results/`, `docs/research/tempo-results/`.
-- **Mac-Release:** v1.6-28 (Build 28), notarisiert, Sparkle-Auto-Update live.
+- **Mac v1.7-29 und iOS 1.4-41 (TestFlight), beide vom 2026-11-28:** eigene
+  Key-Erkennung (`ChromaKeyAnalyzer`) und Tempo-Erkennung (`OnsetTempoAnalyzer`) auf
+  beiden Plattformen, Tempo und Key in einem Lese-Durchgang (0.39 s pro 7-min-Track).
+  aubio und libKeyFinder sind aus beiden Apps entfernt (nur noch `KeyBench`), TagLib
+  ist ohne Tracker-Formate gebaut (ganz MPL 1.1). Discogs nach den API-Bedingungen:
+  Pflichthinweise, Cache höchstens sechs Stunden. iOS zusätzlich: Privacy-Manifest
+  und Blatt «Über SetCraft» (Datenschutz, Lizenzen). App-Store-Vorbereitung:
+  `docs/DISTRIBUTION.md` §8.3. Messungen und Entscheide: `docs/research/key-results/`,
+  `docs/research/tempo-results/`.
+- **Mac-Release davor:** v1.6-28 (Build 28), notarisiert, Sparkle-Auto-Update live.
   Kleines Folge-Release vom 2026-11-22: M3U/M3U8 im Dialog „Set as Default
   Player…" (Info.plist meldet `public.m3u-playlist` als Alternate an); ein
   Doppelklick auf eine M3U nimmt sie als Playlist-Quelle auf bzw. schaltet zu
