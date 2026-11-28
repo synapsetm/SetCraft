@@ -91,8 +91,9 @@ Letzte Aktualisierung: 2026-11-28 (Mac v1.7-29; iOS 1.4-41 in TestFlight).
   mitwachsende Waveform.
   v1.0-11 hatte einen Kaltstart-Bug (Öffnen aus dem Finder erzeugte kein
   Fenster, s. u.) und sollte übersprungen werden.
-- **iOS-Release:** 1.3 (Build 40) in TestFlight (hochgeladen 2026-11-21 11:13,
-  VALID). Gegenüber 39 neu: App-Icon mit dem Motiv des Mac-Icons (randlos,
+- **iOS-Release:** 1.4 (Build 41) in TestFlight (hochgeladen 2026-11-28 17:42,
+  Upload ohne Fehler). Inhalt siehe oben unter „Mac v1.7-29 und iOS 1.4-41".
+  Davor 1.3 (Build 40, 2026-11-21, VALID). Gegenüber 39 neu: App-Icon mit dem Motiv des Mac-Icons (randlos,
   `docs/icon/ios/render_ios_icon.py`) und GRDB 7.12.0.
   39 (hochgeladen 2026-11-21 10:57, gleichentags abgelaufen) war das
   Design-Release: iOS im Redesign „I1 · Amber" (Gegenstück zu B6,
