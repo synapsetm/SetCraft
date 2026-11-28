@@ -445,7 +445,8 @@ Offen, nur in App Store Connect bzw. beim Autor:
 
 - Die App heisst in App Store Connect bereits «SetCraft DJ» (Name reserviert).
 - Die Store-Version steht auf 1.0: auf **1.4** ändern, sonst lässt sich der
-  Build 1.4 (41) nicht auswählen.
+  Build 1.4 (42) nicht auswählen. Build 42 statt 41 einreichen: Er enthält den
+  Fix für veraltete Wiedergabe-Kopien.
 - Datenschutz-URL und Support-URL (das Repo genügt) eintragen.
 - App-Privacy-Angaben: vermutlich „keine Daten erfasst"; die optionale
   Discogs-Suche (Titel, Künstler, Katalognummer an api.discogs.com) bewusst
