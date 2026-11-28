@@ -40,10 +40,13 @@ struct TempoEntry: Codable, Sendable {
 
 enum TempoAnalyzerKind: String, CaseIterable, Sendable {
     case aubio
+    /// OnsetTempoAnalyzer (Tzanetakis & Percival 2013) mit der Default-Konfiguration.
+    case onset
 
     var configID: String {
         switch self {
         case .aubio: "aubio-raw-v1"
+        case .onset: "onset-\(TempoConfig.default.configID)"
         }
     }
 
@@ -152,6 +155,7 @@ enum TempoBench {
                 let raw: Double
                 switch analyzer {
                 case .aubio: raw = try await AubioBPMAnalyzer().analyzeRawBPM(url: url)
+                case .onset: raw = try await OnsetTempoAnalyzer().analyzeRawBPM(url: url)
                 }
                 return TempoEntry(raw: raw, seconds: Date().timeIntervalSince(t0), error: nil)
             } catch {
