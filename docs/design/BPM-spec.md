@@ -227,6 +227,11 @@ Tuning 1–2 Sitzungen. Eigene Zeit: ca. 1 h Beatgrid-Sichtprüfung.
   Gemessen auf dem **Mac** statt auf dem iPhone (entschieden 2026-11-28, wie bei der KEY-Spec).
 - Kein Code aus aubio/madmom/Essentia; Quellen im README-Lizenzabschnitt.
 
+**Stand nach Test-Lauf 1 (2026-11-28): alle Kriterien erfüllt.** Testset, Genre-Preset: Acc2 v2 93.4 %
+(aubio 66.5), Acc1 v1 73.9 % (aubio 51.8), in jeder Metrik und jedem Genre vor aubio; Drift-Prüfung
+98.1 %; Tempo + Key 0.60 s pro 7-min-Track (Mac, Release). Entscheid zur Umstellung der Apps beim Autor.
+Protokoll und Zahlen: `docs/research/tempo-results/2026-11-28-bpm-entscheid.md`.
+
 ---
 
 ## 10. Quellen

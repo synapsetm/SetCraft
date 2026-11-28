@@ -326,5 +326,24 @@ unchanged until libKeyFinder and aubio leave the iOS target.
 The octave weights of the default configuration are SetCraft's own, fitted on
 the GiantSteps MTG Key set; measurements and method in `docs/research/key-results/`.
 
+### Sources for the in-house tempo detection
+
+`OnsetTempoAnalyzer` (SetCraftCore) is the permissively licensed replacement
+for aubio, specified in `docs/design/BPM-spec.md`. Like the key detector it
+implements the method as *published* — written from the papers, not from
+aubio's, Marsyas', madmom's or librosa's code — and uses only Accelerate.
+As of 2026-11-28 it has passed the acceptance measurement but is not yet used
+by the apps; aubio still provides the BPM until the switch.
+
+| Source | Used for |
+|---|---|
+| G. Tzanetakis, G. Percival (2013): An Effective, Simple Tempo Estimation Method Based on Self-Similarity and Regularity. ICASSP | onset strength signal, generalized autocorrelation, beat histogram, pulse-train scoring, doubling heuristic; default parameters |
+| D. P. W. Ellis (2007): Beat Tracking by Dynamic Programming. *Journal of New Music Research* 36(1) | optional beat-tracking refinement (`TempoConfig.Refinement.beatRegression`) |
+| P. Knees et al. (2015): Two Data Sets for Tempo Estimation and Key Detection in Electronic Dance Music Annotated from User Corrections. ISMIR; H. Schreiber, M. Müller (2018): A Crowdsourced Experiment for Tempo Estimation of Electronic Dance Music. ISMIR; GiantSteps Tempo dataset | reference annotations (v1 and v2) for tuning and evaluation; the audio previews are not redistributed |
+
+The comb-fit refinement and the drift check are SetCraft's own. The doubling
+threshold (90 BPM instead of the paper's 68) was fitted on GiantSteps Tempo
+folds 1–7; measurements and method in `docs/research/tempo-results/`.
+
 Copyrights and full license texts of the bundled libraries also live in the
 app's About panel.
