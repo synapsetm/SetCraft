@@ -16,8 +16,8 @@ public struct DiscogsConfiguration: Sendable {
 
     public var baseURL: URL
 
-    /// Wie lange eine gecachte Antwort gilt. Katalogdaten ändern sich selten;
-    /// ein Monat spart bei wiederholten Läufen fast das gesamte Budget.
+    /// Wie lange eine gecachte Antwort gilt. Höchstens `CatalogCachePolicy.maxAge`
+    /// (sechs Stunden, Discogs-API-Bedingungen); kürzer ist erlaubt.
     public var cacheMaxAge: TimeInterval
 
     /// Wie viele Suchtreffer wir überhaupt betrachten.
@@ -31,7 +31,7 @@ public struct DiscogsConfiguration: Sendable {
         token: String? = nil,
         userAgent: String,
         baseURL: URL = URL(string: "https://api.discogs.com")!,
-        cacheMaxAge: TimeInterval = 30 * 24 * 60 * 60,
+        cacheMaxAge: TimeInterval = CatalogCachePolicy.maxAge,
         searchResultLimit: Int = 10,
         releaseFetchLimit: Int = 2
     ) {
@@ -161,7 +161,7 @@ public actor DiscogsClient {
         guard let url = components?.url else { throw DiscogsError.invalidResponse }
 
         let key = cacheKey(for: url)
-        if let cache, let data = await cache.cachedResponse(forKey: key, maxAge: configuration.cacheMaxAge) {
+        if let cache, let data = await cache.cachedResponse(forKey: key, maxAge: min(configuration.cacheMaxAge, CatalogCachePolicy.maxAge)) {
             if let decoded = try? decoder.decode(Value.self, from: data) {
                 Self.log.debug("Discogs cache hit: \(path, privacy: .public)")
                 return decoded

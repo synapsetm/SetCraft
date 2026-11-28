@@ -21,6 +21,14 @@ public actor DatabaseService {
         config.foreignKeysEnabled = true
         self.dbQueue = try DatabaseQueue(path: databaseURL.path, configuration: config)
         try Self.migrator.migrate(dbQueue)
+        // Abgelaufene Katalog-Antworten gleich beim Öffnen löschen: Die
+        // Discogs-Bedingungen erlauben Speichern nur so lange wie nötig
+        // (`CatalogCachePolicy`). Scheitert das, öffnet die Datenbank trotzdem.
+        do {
+            try dbQueue.write { db in try Self.deleteExpiredCatalogResponses(db) }
+        } catch {
+            Self.log.error("Pruning the catalog cache failed: \(error.localizedDescription, privacy: .public)")
+        }
         Self.log.info("Database ready at \(databaseURL.path, privacy: .public)")
     }
 
@@ -271,14 +279,27 @@ public actor DatabaseService {
     }
 
     public func saveCatalogResponse(_ data: Data, key: String) async throws {
-        let row = CachedCatalogResponse(key: key, payload: data)
+        try await saveCatalogResponse(data, key: key, cachedAt: Date())
+    }
+
+    /// Wie oben, mit wählbarem Zeitstempel (für Tests). Löscht zuerst, was
+    /// abgelaufen ist: Die Mac-App läuft oft tagelang, ohne neu zu öffnen.
+    func saveCatalogResponse(_ data: Data, key: String, cachedAt: Date) async throws {
+        let row = CachedCatalogResponse(key: key, payload: data, cachedAt: cachedAt)
         try await dbQueue.write { db in
+            try Self.deleteExpiredCatalogResponses(db)
             try row.save(db)
         }
     }
 
-    /// Raeumt abgelaufene Antworten weg. Wird beim Start angestossen, damit die
-    /// Datei nicht unbegrenzt waechst.
+    private static func deleteExpiredCatalogResponses(_ db: Database) throws {
+        let cutoff = Date().timeIntervalSince1970 - CatalogCachePolicy.maxAge
+        try db.execute(sql: "DELETE FROM catalog_cache WHERE cached_at < ?", arguments: [cutoff])
+    }
+
+    /// Räumt Antworten weg, die älter als `maxAge` sind. Abgelaufene nach
+    /// `CatalogCachePolicy` löscht die Datenbank ohnehin selbst (beim Öffnen und
+    /// beim Speichern); das hier ist für ein strengeres Aufräumen von aussen.
     public func pruneCatalogCache(olderThan maxAge: TimeInterval) async throws {
         let cutoff = Date().timeIntervalSince1970 - maxAge
         try await dbQueue.write { db in
