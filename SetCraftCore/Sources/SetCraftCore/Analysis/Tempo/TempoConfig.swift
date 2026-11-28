@@ -57,6 +57,37 @@ public struct TempoConfig: Sendable, Hashable, Codable {
     /// das doppelte Tempo, darüber das einfache (Paper: 68 BPM). `nil` = aus.
     public var doublingThreshold: Double? = 68
 
+    // MARK: Präzision (BPM-spec §3.6)
+
+    /// Tempo nach dem Beat-Histogramm auf 0.01 BPM verfeinern.
+    public var refinePrecision: Bool = true
+    /// Wie verfeinert wird. Default seit 2026-11-28: `comb` – auf eigenen ganzen
+    /// Tracks 98 % ohne Drift gegenüber 85 % mit `beatRegression`
+    /// (docs/research/tempo-results/2026-11-28-bpm-schritt4.md).
+    public var refinement: Refinement = .comb
+
+    public enum Refinement: String, Sendable, Hashable, Codable, CaseIterable {
+        /// Beat-Positionen per dynamischer Programmierung (Ellis 2007), dann
+        /// robuste Regression Beat-Nummer → Zeit (BPM-spec §3.6).
+        case beatRegression
+        /// Starres Grid: Periode und Phase gemeinsam so gewählt, dass das Grid
+        /// über den ganzen Track möglichst viel Onset-Energie trifft.
+        case comb
+    }
+    /// Gewicht α der Übergangskosten −α·ln(Δ/τ)² (Ellis: bestes 680, wenig empfindlich).
+    public var beatTightness: Double = 680
+    /// Fenster für den lokalen Mittelwert, der vor dem Beat-Tracking vom
+    /// Onset-Signal abgezogen wird (Ellis: Hochpass um 0.4 Hz).
+    public var beatDetrendSeconds: Double = 2.5
+    /// Beats, deren Abstand zur Regressionsgeraden mehr als dieser Anteil der
+    /// Periode beträgt, fliegen raus (Breakdowns ohne Kick).
+    public var beatOutlierFraction: Double = 0.1
+    /// Suchbereich der Kamm-Anpassung um das grobe Tempo (±, relativ).
+    public var combSearchFraction: Double = 0.008
+    /// Weicht das verfeinerte Tempo um mehr als diesen Anteil vom groben ab,
+    /// gilt die Verfeinerung als gescheitert und das grobe bleibt.
+    public var maxRefinementDeviation: Double = 0.02
+
     /// Unter diesem RMS (über den ganzen Track, in dBFS) gilt der Track als Stille.
     public var silenceThresholdDB: Double = -70
 

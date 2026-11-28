@@ -45,10 +45,37 @@ final class ChromaKeyPerformanceTests: XCTestCase {
                                  String(format: "KEY-spec §9: höchstens 2 s pro 7-min-Track, schlechtester Lauf %.2f s", worst))
     }
 
-    /// Schreibt eine Akkordfolge (Am – Dm – E – Am, je 2 s) als AAC, sekundenweise
-    /// erzeugt, damit nie der ganze Track im Speicher liegt. Eigene Funktion,
-    /// damit die Datei beim Rücksprung geschlossen ist.
-    static func writeAAC(seconds: Int, to url: URL) throws {
+    /// BPM-spec §9: Tempo ≤ 2 s, Key + Tempo zusammen ≤ 3 s pro 7-min-Track.
+    func test_sevenMinuteTrack_tempoAndKeyWithinLimits() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SETCRAFT_PERF"] == "1",
+                          "Performance-Test nur mit SETCRAFT_PERF=1")
+        let url = FileManager.default.temporaryDirectory.appending(path: "tempo-perf-\(UUID().uuidString).m4a")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Self.writeAAC(seconds: 7 * 60, to: url, withKick: true)
+
+        let tempo = OnsetTempoAnalyzer()
+        let key = ChromaKeyAnalyzer()
+        var worstTempo = 0.0, worstBoth = 0.0
+        let options = XCTMeasureOptions()
+        options.iterationCount = 3
+        measure(metrics: [XCTClockMetric()], options: options) {
+            let t0 = Date()
+            let bpm = try? tempo.analyzeTempoSync(url: url)
+            let t1 = Date()
+            _ = try? key.analyzeKeySync(url: url)
+            worstTempo = max(worstTempo, t1.timeIntervalSince(t0))
+            worstBoth = max(worstBoth, Date().timeIntervalSince(t0))
+            XCTAssertEqual(bpm?.bpm ?? 0, 128, accuracy: 0.05)
+        }
+        XCTAssertLessThanOrEqual(worstTempo, 2.0, String(format: "Tempo: schlechtester Lauf %.2f s", worstTempo))
+        XCTAssertLessThanOrEqual(worstBoth, 3.0, String(format: "Key + Tempo: schlechtester Lauf %.2f s", worstBoth))
+    }
+
+    /// Schreibt eine Akkordfolge (Am – Dm – E – Am, je 2 s; mit Kick durchgehend
+    /// Am plus Four-on-the-floor bei 128 BPM) als AAC. Blockweise erzeugt (Blöcke
+    /// als Vielfaches der AAC-Framegrösse 1024), damit nie der ganze Track im
+    /// Speicher liegt. Eigene Funktion, damit die Datei beim Rücksprung geschlossen ist.
+    static func writeAAC(seconds: Int, to url: URL, withKick: Bool = false) throws {
         let sampleRate = 44100.0
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatMPEG4AAC,
@@ -58,8 +85,8 @@ final class ChromaKeyPerformanceTests: XCTestCase {
         ]
         let file = try AVAudioFile(forWriting: url, settings: settings,
                                    commonFormat: .pcmFormatFloat32, interleaved: false)
-        let n = Int(sampleRate)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(n)) else {
+        let block = 1024 * 40
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(block)) else {
             throw XCTSkip("Kein PCM-Puffer verfügbar")
         }
         let chords: [[Double]] = [
@@ -68,15 +95,46 @@ final class ChromaKeyPerformanceTests: XCTestCase {
             [82.41, 207.65, 246.94, 329.63],    // E
             [110.00, 220.00, 261.63, 329.63],   // Am
         ]
-        for second in 0..<seconds {
-            let chord = chords[(second / 2) % chords.count]
+        let total = seconds * Int(sampleRate)
+        let chordLength = Int(2 * sampleRate)
+        let beat = 60.0 / 128 * sampleRate
+        let kickLength = Int(0.12 * sampleRate)
+        var offset = 0
+        while offset < total {
+            let n = min(block, total - offset)
             var mix = [Double](repeating: 0, count: n)
-            for f in chord {
-                let w = 2 * Double.pi * f
-                let phase = vDSP.ramp(withInitialValue: w * Double(second), increment: w / sampleRate, count: n)
-                mix = vDSP.add(mix, vForce.sin(phase))
+            // Abschnitte mit gleichem Akkord innerhalb des Blocks
+            var i = 0
+            while i < n {
+                let absolute = offset + i
+                let index = withKick ? 0 : (absolute / chordLength) % chords.count
+                let runEnd = withKick ? n : min(n, (absolute / chordLength + 1) * chordLength - offset)
+                let count = runEnd - i
+                for f in chords[index] {
+                    let w = 2 * Double.pi * f / sampleRate
+                    let phase = vDSP.ramp(withInitialValue: w * Double(absolute), increment: w, count: count)
+                    let sines = vForce.sin(phase)
+                    for j in 0..<count { mix[i + j] += sines[j] }
+                }
+                i = runEnd
             }
-            let samples = mix.map { Float($0 * 0.2) }
+            // Mit Kick ein leiser Akkord unter der Kick (wie eine Fläche im Mix). Laute,
+            // exakt gestimmte Sinus-Akkorde im selben FFT-Band schweben streng
+            // periodisch und täuschen sonst einen zweiten Puls vor (gemessen 124.6 statt 128).
+            let level = withKick ? 0.05 : 0.2
+            var samples = mix.map { Float($0 * level) }
+            if withKick {
+                var k = (Double(offset - kickLength) / beat).rounded(.up)
+                if k < 0 { k = 0 }
+                while k * beat < Double(offset + n) {
+                    let start = Int((k * beat).rounded()) - offset
+                    for j in 0..<kickLength where start + j >= 0 && start + j < n {
+                        let t = Double(j) / sampleRate
+                        samples[start + j] += Float(sin(2 * .pi * (50 + 70 * exp(-t * 30)) * t) * exp(-t * 25) * 0.6)
+                    }
+                    k += 1
+                }
+            }
             buffer.frameLength = AVAudioFrameCount(n)
             for ch in 0..<2 {
                 samples.withUnsafeBufferPointer { src in
@@ -84,6 +142,7 @@ final class ChromaKeyPerformanceTests: XCTestCase {
                 }
             }
             try file.write(from: buffer)
+            offset += n
         }
     }
 }

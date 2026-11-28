@@ -2,15 +2,14 @@ import AVFoundation
 import XCTest
 @testable import SetCraftCore
 
-/// Synthetische Tests nach docs/design/BPM-spec.md §5. Toleranzen für Schritt 3
-/// (Pipeline ohne Präzisionsschritt); die 0.05-BPM-Grenzen folgen mit Schritt 4.
+/// Synthetische Tests nach docs/design/BPM-spec.md §5, mit Präzisionsschritt.
 final class OnsetTempoAnalyzerTests: XCTestCase {
 
     private let analyzer = OnsetTempoAnalyzer()
 
     func test_fourOnTheFloorWithOffbeatHat_128() {
         let s = Self.drums(bpm: 128, seconds: 40, kickEvery: 1, offbeatHat: true)
-        XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0, 128, accuracy: 0.3)
+        XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0, 128, accuracy: 0.05)
     }
 
     func test_clickTrack_145_37() {
@@ -19,7 +18,7 @@ final class OnsetTempoAnalyzerTests: XCTestCase {
         let s = Self.drums(bpm: 145.37, seconds: 60, kickEvery: 1, click: true)
         let raw = analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0
         XCTAssertTrue(abs(raw - 145.37) <= 0.3 || abs(raw - 145.37 / 2) <= 0.15, "roh \(raw)")
-        XCTAssertEqual(BPMRangePreset.universal.corrected(raw), 145.37, accuracy: 0.3)
+        XCTAssertEqual(BPMRangePreset.universal.corrected(raw), 145.37, accuracy: 0.05)
     }
 
     func test_kickOnEverySecondBeat_withBackbeat_findsFullTempo() {
@@ -34,12 +33,58 @@ final class OnsetTempoAnalyzerTests: XCTestCase {
         let s = Self.dnb(bpm: 174, seconds: 40)
         let raw = analyzer.rawBPM(samples: s, sampleRate: 44100) ?? 0
         XCTAssertTrue(abs(raw - 174) <= 1 || abs(raw - 87) <= 0.5, "roh \(raw)")
-        XCTAssertEqual(BPMRangePreset.dnb.corrected(raw), 174, accuracy: 1)
+        XCTAssertEqual(BPMRangePreset.dnb.corrected(raw), 174, accuracy: 0.1)
     }
 
     func test_sampleRate48k() {
         let s = Self.drums(bpm: 128, seconds: 40, kickEvery: 1, offbeatHat: true, sampleRate: 48000)
-        XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 48000) ?? 0, 128, accuracy: 0.3)
+        XCTAssertEqual(analyzer.rawBPM(samples: s, sampleRate: 48000) ?? 0, 128, accuracy: 0.05)
+    }
+
+    func test_beatRegressionAlternative_staysPrecise() {
+        var config = TempoConfig()
+        config.refinement = .beatRegression
+        let s = Self.drums(bpm: 128, seconds: 40, kickEvery: 1, offbeatHat: true)
+        let t = OnsetTempoAnalyzer(config: config).tempo(samples: s, sampleRate: 44100)
+        XCTAssertEqual(t?.bpm ?? 0, 128, accuracy: 0.05)
+        XCTAssertTrue(t?.isRefined ?? false)
+    }
+
+    func test_breakdownWithoutKick_doesNotPullTheTempo() {
+        // 16 Takte Kick, 32 Takte Breakdown nur mit Flächen-Akkord, 16 Takte Kick.
+        let bpm = 128.0, sr = 44100.0
+        let bar = 4 * 60 / bpm
+        let groove = Self.drums(bpm: bpm, seconds: 16 * bar, kickEvery: 1, offbeatHat: true)
+        var breakdown = ChromaKeyAnalyzerTests.tone([220, 277.18, 329.63], seconds: 32 * bar, sampleRate: sr)
+        breakdown = breakdown.map { $0 * 0.5 }
+        let s = groove + breakdown + groove
+        let t = analyzer.tempo(samples: s, sampleRate: sr)
+        XCTAssertNotNil(t)
+        XCTAssertTrue(t?.isRefined ?? false)
+        XCTAssertEqual(t?.bpm ?? 0, bpm, accuracy: 0.05)
+    }
+
+    func test_firstBeat_isFoundWithinTwentyMilliseconds() {
+        // Kicks ab 0.3 s; das Onset-Signal reagiert ein paar Millisekunden verzögert.
+        let sr = 44100.0
+        let s = [Float](repeating: 0, count: Int(0.3 * sr)) + Self.drums(bpm: 128, seconds: 40, kickEvery: 1)
+        let t = analyzer.tempo(samples: s, sampleRate: sr)
+        let first = t?.firstBeatSeconds ?? -1
+        XCTAssertEqual(first, 0.3, accuracy: 0.02)
+    }
+
+    func test_gridDrift_detectsTempoErrorsOfATenthBPM() {
+        let s = Self.drums(bpm: 128, seconds: 240, kickEvery: 1, offbeatHat: true)
+        let signal = analyzer.onsetSignal(samples: s, sampleRate: 44100)
+        let tracker = BeatTracker(config: TempoConfig())
+        let exact = tracker.drift(signal, bpm: 128)
+        XCTAssertNotNil(exact)
+        XCTAssertLessThan(abs(exact?.driftBeats ?? 1), 0.05)
+        XCTAssertTrue(exact?.isOnBeat ?? false)
+        // 0.2 BPM daneben: über ~132 s verschiebt sich das Grid um ~0.44 Beats.
+        let off = tracker.drift(signal, bpm: 128.2)
+        XCTAssertGreaterThan(abs(off?.driftBeats ?? 0), 0.25)
+        XCTAssertFalse(off?.isOnBeat ?? true)
     }
 
     func test_onsetSignal_peaksOnKicks() {
@@ -72,9 +117,11 @@ final class OnsetTempoAnalyzerTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: url) }
         try ChromaKeyAnalyzerTests.writeStereoWAV(s, sampleRate: 44100, to: url)
         let fromFile = try await analyzer.analyzeRawBPM(url: url)
-        XCTAssertEqual(fromFile, 126, accuracy: 0.3)
+        XCTAssertEqual(fromFile, 126, accuracy: 0.05)
         let corrected = try await analyzer.analyzeBPM(url: url, expectedRange: .house)
-        XCTAssertEqual(corrected, 126, accuracy: 0.3)
+        XCTAssertEqual(corrected, 126, accuracy: 0.05)
+        let drift = try await analyzer.gridDrift(url: url, bpm: corrected)
+        XCTAssertTrue(drift?.isOnBeat ?? false)
     }
 
     func test_configID_isStableAndChanges() {

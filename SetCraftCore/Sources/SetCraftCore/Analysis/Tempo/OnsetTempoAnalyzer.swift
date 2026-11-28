@@ -8,8 +8,10 @@ import Foundation
 ///
 /// Pipeline: Mono → Onset-Stärke-Signal (positiver Flux des log-Spektrums,
 /// Tiefpass) → verallgemeinerte Autokorrelation je 6-s-Fenster → Beat-Histogramm
-/// → Kandidaten → Bewertung per Pulsfolgen → Verdopplungs-Heuristik.
-/// Die Oktav-Korrektur des `BPMRangePreset` kommt erst danach.
+/// → Kandidaten → Bewertung per Pulsfolgen → Verdopplungs-Heuristik →
+/// Präzision: Beat-Positionen per dynamischer Programmierung nach D. P. W. Ellis,
+/// *Beat Tracking by Dynamic Programming* (JNMR 2007), Tempo per robuster
+/// Regression. Die Oktav-Korrektur des `BPMRangePreset` kommt erst danach.
 public struct OnsetTempoAnalyzer: BPMAnalyzer {
 
     public let config: TempoConfig
@@ -29,15 +31,38 @@ public struct OnsetTempoAnalyzer: BPMAnalyzer {
 
     /// Tempo ohne Oktav-Korrektur.
     public func analyzeRawBPM(url: URL) async throws -> Double {
+        try await analyzeTempo(url: url).bpm
+    }
+
+    /// Tempo mit Zusatzangaben (grobes Tempo, erster Beat), ohne Oktav-Korrektur.
+    public func analyzeTempo(url: URL) async throws -> TempoEstimate {
         try await withCheckedThrowingContinuation { continuation in
             Self.queue.async {
-                continuation.resume(with: Result { try self.analyzeRawBPMSync(url: url) })
+                continuation.resume(with: Result { try self.analyzeTempoSync(url: url) })
             }
         }
     }
 
     /// Synchrone Variante; blockiert, bis die Datei dekodiert ist.
-    public func analyzeRawBPMSync(url: URL) throws -> Double {
+    public func analyzeTempoSync(url: URL) throws -> TempoEstimate {
+        let signal = try onsetSignal(url: url)
+        guard let estimate = estimateTempo(signal) else {
+            throw AnalysisError.analysisFailed(url, reason: "kein Tempo erkennbar")
+        }
+        return estimate
+    }
+
+    /// Wie weit ein starres Beatgrid mit `bpm` am Trackende von den Onsets
+    /// abweicht (BPM-spec §6.2). `bpm` in der Oktave, in der das Grid liegen soll.
+    public func gridDrift(url: URL, bpm: Double) async throws -> GridDrift? {
+        try await withCheckedThrowingContinuation { continuation in
+            Self.queue.async {
+                continuation.resume(with: Result { try BeatTracker(config: self.config).drift(try self.onsetSignal(url: url), bpm: bpm) })
+            }
+        }
+    }
+
+    private func onsetSignal(url: URL) throws -> OnsetSignal {
         var oss: OnsetStrength?
         try PCMLoader.stream(
             url: url,
@@ -48,15 +73,16 @@ public struct OnsetTempoAnalyzer: BPMAnalyzer {
             onBlock: { block in oss?.feed(block) }
         )
         guard let oss else { throw AnalysisError.noSamples(url) }
-        guard let bpm = estimate(oss.finish()) else {
-            throw AnalysisError.analysisFailed(url, reason: "kein Tempo erkennbar")
-        }
-        return bpm
+        return oss.finish()
     }
 
     /// Tempo ohne Oktav-Korrektur aus bereits dekodiertem Mono-PCM (gemeinsame
     /// Dekodierung mit der Key-Analyse); `nil` bei Stille.
     public func analyzeRawBPM(pcm: PCMLoader.PCM) -> Double? {
+        analyzeTempo(pcm: pcm)?.bpm
+    }
+
+    public func analyzeTempo(pcm: PCMLoader.PCM) -> TempoEstimate? {
         let oss = OnsetStrength(config: config, sampleRate: pcm.sampleRate)
         pcm.samples.withUnsafeBytes { raw in
             let all = raw.bindMemory(to: Float.self)
@@ -68,15 +94,17 @@ public struct OnsetTempoAnalyzer: BPMAnalyzer {
                 offset += n
             }
         }
-        return estimate(oss.finish())
+        return estimateTempo(oss.finish())
     }
 
     // MARK: - Für Tests
 
     func rawBPM(samples: [Float], sampleRate: Double) -> Double? {
-        let oss = OnsetStrength(config: config, sampleRate: sampleRate)
-        samples.withUnsafeBufferPointer { oss.feed($0) }
-        return estimate(oss.finish())
+        tempo(samples: samples, sampleRate: sampleRate)?.bpm
+    }
+
+    func tempo(samples: [Float], sampleRate: Double) -> TempoEstimate? {
+        estimateTempo(onsetSignal(samples: samples, sampleRate: sampleRate))
     }
 
     func onsetSignal(samples: [Float], sampleRate: Double) -> OnsetSignal {
@@ -85,10 +113,44 @@ public struct OnsetTempoAnalyzer: BPMAnalyzer {
         return oss.finish()
     }
 
-    func estimate(_ signal: OnsetSignal) -> Double? {
-        guard signal.rmsDB >= config.silenceThresholdDB else { return nil }
-        return TempoInduction(config: config).tempo(signal)
+    func estimateTempo(_ signal: OnsetSignal) -> TempoEstimate? {
+        guard signal.rmsDB >= config.silenceThresholdDB,
+              let coarse = TempoInduction(config: config).tempo(signal) else { return nil }
+        guard config.refinePrecision,
+              let fine = BeatTracker(config: config).refine(signal, coarseBPM: coarse) else {
+            return TempoEstimate(bpm: coarse, coarseBPM: coarse, firstBeatSeconds: nil, beatsUsed: 0)
+        }
+        return fine
     }
+}
+
+/// Ergebnis der Tempo-Analyse, ohne Oktav-Korrektur.
+public struct TempoEstimate: Sendable, Equatable {
+    /// Tempo; mit Präzisionsschritt aus der Regression über alle Beats.
+    public let bpm: Double
+    /// Grobes Tempo aus dem Beat-Histogramm (0.25-BPM-Raster).
+    public let coarseBPM: Double
+    /// Zeit des ersten Grid-Beats ab Trackbeginn in Sekunden (nur mit Präzisionsschritt).
+    public let firstBeatSeconds: Double?
+    /// Anzahl Beats, die in die Regression eingingen (0 = nicht verfeinert).
+    public let beatsUsed: Int
+
+    public var isRefined: Bool { beatsUsed > 0 }
+}
+
+/// Abweichung eines starren Beatgrids am Trackende (BPM-spec §6.2).
+public struct GridDrift: Sendable, Equatable {
+    /// Verschiebung des Rhythmus-Musters am Ende gegenüber dem Anfang, in Beats (−0.5…0.5).
+    public let driftBeats: Double
+    /// Korrelation der beiden Muster (−1…1). Niedrig, wenn das Grid schon
+    /// innerhalb der Abschnitte verrutscht und die Muster verschmieren.
+    public let coherence: Double
+    /// Abstand zwischen frühem und spätem Abschnitt in Sekunden.
+    public let spanSeconds: Double
+    public let durationSeconds: Double
+
+    /// „Liegt am Trackende noch auf dem Kick": Muster ähnlich und höchstens ¼ Beat verschoben.
+    public var isOnBeat: Bool { coherence >= 0.5 && abs(driftBeats) <= 0.25 }
 }
 
 // MARK: - Onset-Stärke-Signal (§2.1)
@@ -448,5 +510,220 @@ final class GeneralizedACF {
             }
         }
         return (0..<length).map { Double(buffer[$0]) }
+    }
+}
+
+// MARK: - Präzision (BPM-spec §3.6) und Drift-Prüfung (§6.2)
+
+/// Beat-Tracking per dynamischer Programmierung nach Ellis (2007), Formeln
+/// (1)–(4): maximiert die Onset-Stärke an den Beats minus α·ln(Δ/τ)² für jeden
+/// Beat-Abstand Δ. Danach Tempo per gewichteter, robuster Regression.
+struct BeatTracker {
+    let config: TempoConfig
+
+    func refine(_ signal: OnsetSignal, coarseBPM: Double) -> TempoEstimate? {
+        let o = Self.normalized(signal.values, rate: signal.rate, detrendSeconds: config.beatDetrendSeconds)
+        let period = 60 * signal.rate / coarseBPM
+        let fit: (period: Double, intercept: Double, used: Int)
+        switch config.refinement {
+        case .beatRegression:
+            guard let f = regression(beats(o, period: period), weights: o, period: period) else { return nil }
+            fit = f
+        case .comb:
+            guard let f = combFit(o, period: period) else { return nil }
+            fit = f
+        }
+        let bpm = 60 * signal.rate / fit.period
+        guard abs(bpm - coarseBPM) <= config.maxRefinementDeviation * coarseBPM else { return nil }
+        var first = fit.intercept.truncatingRemainder(dividingBy: fit.period)
+        if first < 0 { first += fit.period }
+        return TempoEstimate(bpm: bpm, coarseBPM: coarseBPM, firstBeatSeconds: first / signal.rate, beatsUsed: fit.used)
+    }
+
+    /// Onset-Signal mit lokalem Mittelwert 0 und Standardabweichung 1 (Ellis §3.1).
+    static func normalized(_ x: [Double], rate: Double, detrendSeconds: Double) -> [Double] {
+        let n = x.count
+        guard n > 0 else { return [] }
+        let half = max(1, Int(detrendSeconds * rate / 2))
+        var prefix = [Double](repeating: 0, count: n + 1)
+        for i in 0..<n { prefix[i + 1] = prefix[i] + x[i] }
+        var y = [Double](repeating: 0, count: n)
+        for i in 0..<n {
+            let lo = max(0, i - half), hi = min(n, i + half + 1)
+            y[i] = x[i] - (prefix[hi] - prefix[lo]) / Double(hi - lo)
+        }
+        let mean = y.reduce(0, +) / Double(n)
+        let sd = (y.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(n)).squareRoot()
+        return sd > 0 ? y.map { $0 / sd } : y
+    }
+
+    /// Beat-Positionen in OSS-Samples für die Zielperiode `period` (OSS-Samples).
+    /// Vorgänger werden im Bereich t − 2τ … t − τ/2 gesucht (Ellis §2).
+    func beats(_ o: [Double], period p: Double) -> [Int] {
+        let n = o.count
+        let lo = max(1, Int((p / 2).rounded())), hi = max(lo, Int((2 * p).rounded()))
+        guard n > hi else { return [] }
+        let cost = (lo...hi).map { d in config.beatTightness * pow(log(Double(d) / p), 2) }
+        var score = [Double](repeating: 0, count: n)
+        var back = [Int](repeating: -1, count: n)
+        score.withUnsafeMutableBufferPointer { sc in
+            cost.withUnsafeBufferPointer { c in
+                for t in 0..<n {
+                    var best = -Double.infinity
+                    var arg = -1
+                    if t >= lo {
+                        for d in lo...min(hi, t) {
+                            let v = sc[t - d] - c[d - lo]
+                            if v > best {
+                                best = v
+                                arg = t - d
+                            }
+                        }
+                    }
+                    sc[t] = o[t] + (arg >= 0 ? best : 0)
+                    back[t] = arg
+                }
+            }
+        }
+        guard var t = score.indices.max(by: { score[$0] < score[$1] }) else { return [] }
+        var out: [Int] = []
+        while t >= 0 {
+            out.append(t)
+            t = back[t]
+        }
+        return out.reversed()
+    }
+
+    /// Beat-Nummer → Position, gewichtet mit der Onset-Stärke am Beat, mit
+    /// wiederholtem Ausschluss der Ausreisser. Liefert Periode und
+    /// Achsenabschnitt in OSS-Samples.
+    func regression(_ beats: [Int], weights o: [Double], period p: Double) -> (period: Double, intercept: Double, used: Int)? {
+        guard beats.count >= 8 else { return nil }
+        var index = [Double](repeating: 0, count: beats.count)
+        for k in 1..<beats.count {
+            index[k] = index[k - 1] + Double(max(1, Int((Double(beats[k] - beats[k - 1]) / p).rounded())))
+        }
+        let t = beats.map(Double.init)
+        let w = beats.map { max(o[$0], 0) + 1e-3 }
+        var keep = [Bool](repeating: true, count: beats.count)
+        var slope = p, intercept = t[0]
+        for _ in 0..<5 {
+            var sw = 0.0, sx = 0.0, sy = 0.0, sxx = 0.0, sxy = 0.0
+            for k in beats.indices where keep[k] {
+                sw += w[k]
+                sx += w[k] * index[k]
+                sy += w[k] * t[k]
+                sxx += w[k] * index[k] * index[k]
+                sxy += w[k] * index[k] * t[k]
+            }
+            let det = sw * sxx - sx * sx
+            guard sw > 0, det > 0 else { return nil }
+            slope = (sw * sxy - sx * sy) / det
+            intercept = (sy - slope * sx) / sw
+            let limit = config.beatOutlierFraction * slope
+            var changed = false
+            for k in beats.indices {
+                let ok = abs(t[k] - (intercept + slope * index[k])) <= limit
+                if ok != keep[k] {
+                    keep[k] = ok
+                    changed = true
+                }
+            }
+            if keep.filter({ $0 }).count < 8 { return nil }
+            if !changed { break }
+        }
+        return (slope, intercept, keep.filter { $0 }.count)
+    }
+
+    /// Starres Grid über den ganzen Track: Periode (± `combSearchFraction` um die
+    /// grobe) und Phase so, dass die Summe des Onset-Signals an den Grid-Punkten
+    /// maximal wird. Erst grob (0.05 % / 1 Sample), dann fein (0.005 % / ¼ Sample).
+    func combFit(_ o: [Double], period p: Double) -> (period: Double, intercept: Double, used: Int)? {
+        let n = o.count
+        guard Double(n) > 8 * p else { return nil }
+        func value(_ x: Double) -> Double {
+            let i = Int(x)
+            guard i >= 0, i + 1 < n else { return 0 }
+            let f = x - Double(i)
+            return o[i] * (1 - f) + o[i + 1] * f
+        }
+        func score(_ t: Double, _ phi: Double) -> Double {
+            var s = 0.0
+            var x = phi
+            while x < Double(n - 1) {
+                s += value(x)
+                x += t
+            }
+            return s
+        }
+        var best = (score: -Double.infinity, t: p, phi: 0.0)
+        let range = config.combSearchFraction
+        for r in stride(from: -range, through: range, by: 0.0005) {
+            let t = p * (1 + r)
+            var phi = 0.0
+            while phi < t {
+                let v = score(t, phi)
+                if v > best.score { best = (v, t, phi) }
+                phi += 1
+            }
+        }
+        var fine = best
+        for dr in stride(from: -0.0006, through: 0.0006, by: 0.00005) {
+            let t = best.t * (1 + dr)
+            var dphi = -1.5
+            while dphi <= 1.5 {
+                let v = score(t, best.phi + dphi)
+                if v > fine.score { fine = (v, t, best.phi + dphi) }
+                dphi += 0.25
+            }
+        }
+        return (fine.t, fine.phi, Int(Double(n) / fine.t))
+    }
+
+    /// Vergleich der Rhythmus-Muster am Anfang und am Ende eines starren Grids:
+    /// Für den frühen (5–40 %) und den späten Teil (60–95 % der Länge) wird ein
+    /// Profil gebildet, wo innerhalb eines Beats (Periode aus `bpm`) die
+    /// Onset-Energie liegt. Liegt das Grid richtig, sind beide Profile
+    /// deckungsgleich; die zirkuläre Verschiebung mit der besten Korrelation ist
+    /// die Drift. Unabhängig davon, ob Kick oder Bass lauter ist; bei grossem
+    /// Tempofehler verschmieren beide Profile und die Ähnlichkeit fällt.
+    func drift(_ signal: OnsetSignal, bpm: Double) -> GridDrift? {
+        let o = Self.normalized(signal.values, rate: signal.rate, detrendSeconds: config.beatDetrendSeconds)
+        let n = o.count
+        let p = 60 * signal.rate / bpm
+        let m = Int(p.rounded(.down))
+        guard bpm > 0, m >= 8, Double(n) > 8 * p else { return nil }
+        func profile(from a: Int, to b: Int) -> [Double] {
+            var sum = [Double](repeating: 0, count: m)
+            var count = [Int](repeating: 0, count: m)
+            for pos in a..<b {
+                let phase = Double(pos).truncatingRemainder(dividingBy: p) / p
+                let j = min(m - 1, Int(phase * Double(m)))
+                sum[j] += o[pos]
+                count[j] += 1
+            }
+            let prof = sum.indices.map { count[$0] > 0 ? sum[$0] / Double(count[$0]) : 0 }
+            let mean = prof.reduce(0, +) / Double(m)
+            return prof.map { $0 - mean }
+        }
+        let ea = Int(0.05 * Double(n)), eb = Int(0.40 * Double(n))
+        let la = Int(0.60 * Double(n)), lb = Int(0.95 * Double(n))
+        let early = profile(from: ea, to: eb)
+        let late = profile(from: la, to: lb)
+        let ne = early.reduce(0) { $0 + $1 * $1 }.squareRoot()
+        let nl = late.reduce(0) { $0 + $1 * $1 }.squareRoot()
+        guard ne > 0, nl > 0 else { return nil }
+        var bestLag = 0, bestCorr = -Double.infinity
+        for lag in (-m / 2)..<(m - m / 2) {
+            var c = 0.0
+            for j in 0..<m { c += early[j] * late[((j + lag) % m + m) % m] }
+            if c > bestCorr {
+                bestCorr = c
+                bestLag = lag
+            }
+        }
+        let span = (Double(la + lb) - Double(ea + eb)) / 2 / signal.rate
+        return GridDrift(driftBeats: Double(bestLag) / Double(m), coherence: bestCorr / (ne * nl),
+                         spanSeconds: span, durationSeconds: Double(n) / signal.rate)
     }
 }
