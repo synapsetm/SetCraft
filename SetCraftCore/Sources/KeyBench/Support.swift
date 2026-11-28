@@ -6,11 +6,15 @@ import SetCraftCore
 struct UsageError: Error { let message: String }
 
 struct Options: Sendable {
-    enum Mode: String, Sendable { case key, tempo }
+    enum Mode: String, Sendable { case key, tempo, drift }
 
     var root: URL
     var mode: Mode = .key
     var tempoAnalyzer: TempoAnalyzerKind = .aubio
+    /// Konfiguration des OnsetTempoAnalyzer im Tempo-Modus.
+    var tempoConfig = TempoConfig()
+    /// Drift-Modus: Unterordner mit eigenen Tracks (leer = alle ausser den Datensätzen).
+    var folders: [String] = []
     var referencePath = "docs/research/key-datasets/reference.json"
     var dataPath: String?
     var outPath = "docs/research/key-results"
@@ -29,7 +33,8 @@ struct Options: Sendable {
     static let usage = """
     KeyBench – Messung der Key- und Tempo-Erkennung (KEY-spec.md §7, BPM-spec.md §7)
 
-      --mode <m>          key | tempo (Default: key)
+      --mode <m>          key | tempo | drift (Default: key)
+                          drift: Beatgrid-Drift auf eigenen ganzen Tracks (BPM-spec §6.2)
       --analyzer <name>   key: \(AnalyzerChoice.Kind.allCases.map(\.rawValue).joined(separator: " | ")) (Default: keyfinder)
                           tempo: \(TempoAnalyzerKind.allCases.map(\.rawValue).joined(separator: " | ")) (Default: aubio)
 
@@ -45,6 +50,14 @@ struct Options: Sendable {
       --p <wert>          Q-Stretch p (Default: 0.8)
       --octaves <n>       Anzahl Oktaven (Default: 6)
       --lowest <midi>     tiefste Note als MIDI-Nummer (Default: 24 = C1)
+
+      Nur für --mode tempo --analyzer onset (Defaults = TempoConfig.default):
+      --no-refine         ohne Präzisionsschritt (nur Beat-Histogramm, 0.25-BPM-Raster)
+      --refinement <m>    beatRegression | comb (Default: TempoConfig.default)
+      --folders <liste>   nur für drift: Unterordner von TestData/TempoDatasets (Default: alle eigenen)
+      --tightness <α>     Gewicht der Übergangskosten im Beat-Tracking (Default: 680)
+      --outlier <f>       Ausreisser-Grenze als Anteil der Periode (Default: 0.1)
+      --doubling <bpm>    Schwelle der Verdopplungs-Heuristik oder off (Default: 68)
 
       Tuning (KEY-spec.md §8, Schritt 5) – nur auf train:
       --tune              Raster über Profile/Ähnlichkeit/Oktav-Gewichte, dann Koordinatensuche
@@ -121,6 +134,24 @@ struct Options: Sendable {
                 guard let eta = Double(try value(arg)), eta >= 0 else { throw UsageError(message: "--compression braucht eine Zahl ≥ 0") }
                 o.analyzer.chroma.frameCompression = eta
             case "--tuning-search": o.analyzer.chroma.tuningSearch = true
+            case "--no-refine": o.tempoConfig.refinePrecision = false
+            case "--refinement":
+                let v = try value(arg)
+                guard let r = TempoConfig.Refinement(rawValue: v) else { throw UsageError(message: "Unbekannte Verfeinerung: \(v)") }
+                o.tempoConfig.refinement = r
+            case "--folders": o.folders = try value(arg).split(separator: ",").map(String.init)
+            case "--tightness":
+                guard let a = Double(try value(arg)), a > 0 else { throw UsageError(message: "--tightness braucht eine Zahl > 0") }
+                o.tempoConfig.beatTightness = a
+            case "--outlier":
+                guard let f = Double(try value(arg)), f > 0 else { throw UsageError(message: "--outlier braucht eine Zahl > 0") }
+                o.tempoConfig.beatOutlierFraction = f
+            case "--doubling":
+                let v = try value(arg)
+                if v == "off" { o.tempoConfig.doublingThreshold = nil } else {
+                    guard let t = Double(v), t > 0 else { throw UsageError(message: "--doubling braucht eine Zahl oder off") }
+                    o.tempoConfig.doublingThreshold = t
+                }
             case "--p":
                 guard let p = Double(try value(arg)), p > 0 else { throw UsageError(message: "--p braucht eine Zahl > 0") }
                 o.analyzer.chroma.qStretch = p
@@ -158,7 +189,7 @@ struct Options: Sendable {
                 guard let k = AnalyzerChoice.Kind(rawValue: analyzerName) else { throw UsageError(message: "Unbekannter Analyzer: \(analyzerName)") }
                 o.analyzer.kind = k
             }
-        case .tempo:
+        case .tempo, .drift:
             if let analyzerName {
                 guard let k = TempoAnalyzerKind(rawValue: analyzerName) else { throw UsageError(message: "Unbekannter Tempo-Analyzer: \(analyzerName)") }
                 o.tempoAnalyzer = k

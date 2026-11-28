@@ -33,6 +33,10 @@ struct KeyBench {
             try await TempoBench.run(o)
             return
         }
+        if o.mode == .drift {
+            try await DriftBench.run(o)
+            return
+        }
         let reference = try Reference.load(o.root.appending(path: o.referencePath))
         let dataRoot = o.root.appending(path: o.dataPath ?? reference.dataRoot)
         var tracks = reference.tracks.filter { $0.set == o.set }

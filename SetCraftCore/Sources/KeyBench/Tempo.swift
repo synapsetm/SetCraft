@@ -43,10 +43,10 @@ enum TempoAnalyzerKind: String, CaseIterable, Sendable {
     /// OnsetTempoAnalyzer (Tzanetakis & Percival 2013) mit der Default-Konfiguration.
     case onset
 
-    var configID: String {
+    func configID(_ config: TempoConfig) -> String {
         switch self {
         case .aubio: "aubio-raw-v1"
-        case .onset: "onset-\(TempoConfig.default.configID)"
+        case .onset: "onset-\(config.configID)"
         }
     }
 
@@ -146,16 +146,18 @@ enum TempoBench {
         if let limit = o.limit { tracks = Array(tracks.prefix(limit)) }
 
         let analyzer = o.tempoAnalyzer
-        let cacheURL = dataRoot.appending(path: "cache/tempo-\(analyzer.configID).json")
+        let config = o.tempoConfig
+        let id = analyzer.configID(config)
+        let cacheURL = dataRoot.appending(path: "cache/tempo-\(id).json")
         let entries = try await KeyBench.cached(tracks.map(\.file), cacheURL: cacheURL,
-                                                label: "tempo \(analyzer.rawValue) (\(analyzer.configID))",
+                                                label: "tempo \(analyzer.rawValue) (\(id))",
                                                 dataRoot: dataRoot, options: o) { url in
             let t0 = Date()
             do {
                 let raw: Double
                 switch analyzer {
                 case .aubio: raw = try await AubioBPMAnalyzer().analyzeRawBPM(url: url)
-                case .onset: raw = try await OnsetTempoAnalyzer().analyzeRawBPM(url: url)
+                case .onset: raw = try await OnsetTempoAnalyzer(config: config).analyzeRawBPM(url: url)
                 }
                 return TempoEntry(raw: raw, seconds: Date().timeIntervalSince(t0), error: nil)
             } catch {
@@ -207,7 +209,7 @@ enum TempoBench {
         # Tempo-Messung: \(o.tempoAnalyzer.rawValue), Set `\(o.set)`
 
         - Datum: \(date)
-        - Analyzer: `\(o.tempoAnalyzer.rawValue)` (Konfiguration `\(o.tempoAnalyzer.configID)`)
+        - Analyzer: `\(o.tempoAnalyzer.rawValue)` (Konfiguration `\(o.tempoAnalyzer.configID(o.tempoConfig))`)
         - Referenz: `\(o.referencePath)`\(o.limit.map { ", nur die ersten \($0) Tracks" } ?? "")
         - Tracks: \(e.tracks.count), davon mit v2-Tempo: \(n2); Analyse-Fehler: \(e.errors)
         - Labels: **v2** = Schreiber & Müller 2018 (Crowd-Tapping, wahrgenommene Oktave),
