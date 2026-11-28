@@ -1095,7 +1095,9 @@ Serialisierung, Active-Track-Guard).
   App Store, wuerde auch den Mac befreien). Der macOS-Weg ist nicht betroffen.
   **Stand 2026-11-28:** Voraussetzung erfüllt — die Analyse ist durch eigene
   ersetzt, aubio und libKeyFinder sind in keinem App-Binary mehr. Ob ein
-  zweiter Tester dazukommt, bleibt Lizenzentscheid des Autors.
+  zweiter Tester dazukommt, bleibt Lizenzentscheid des Autors. App-Store-
+  Vorbereitung (Privacy-Manifest, «Über SetCraft», Datenschutzerklärung,
+  TagLib unter MPL) erledigt; offene Schritte in `docs/DISTRIBUTION.md` §8.3.
 - **Früher hörbarer Ton bei Netz-Quellen** — bewusst offen. Machbar wäre es:
   der Provider liefert sequenziell, man könnte mit eigenen Puffern abspielen,
   während der Download läuft (`AVAudioFile` kann das nicht, es legt die Länge

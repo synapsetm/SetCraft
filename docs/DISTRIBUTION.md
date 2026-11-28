@@ -273,17 +273,22 @@ Veröffentlicht wird automatisch:
 
 ## 6) GPL-Hinweis (Hintergrund)
 
-SetCraft linkt **aubio** (GPL) und **libKeyFinder** (GPL). Sobald du die
-fertige App an Dritte weitergibst, musst du nach GPL §3 entweder:
+Bis v1.6 linkten die Apps **aubio** und **libKeyFinder** (GPL). Seit
+2026-11-28 sind beide nicht mehr in den Apps (eigene Tempo- und Key-Erkennung;
+die beiden Bibliotheken nur noch im Mess-Harness `KeyBench`).
 
-- den Quellcode mitliefern, oder
-- ein schriftliches Angebot beilegen, dass du den Quellcode auf Anfrage
-  herausgibst.
-
-Beides ist trivial erfüllt, solange das GitHub-Repo öffentlich ist und in
-einer `README.md`-Notiz beim Download verlinkt wird. Die `.xcframework`s in
+Für die bereits verteilten Versionen gilt die GPL weiter: Solange ihre DMGs
+zum Download stehen, muss der zugehörige Quellcode verfügbar bleiben. Das
+erfüllt das öffentliche Repo mit den Release-Tags; die `.xcframework`s in
 `SetCraftCore/Vendor/` sind aus reproduzierbaren Build-Skripten gebaut, deren
-Quelle ebenfalls im Repo liegt.
+Quelle ebenfalls im Repo liegt. **Repo nicht privat schalten, solange alte
+DMGs downloadbar sind** – das würde ausserdem Sparkle brechen (Feed auf
+GitHub Pages, DMGs in GitHub Releases).
+
+Ab dem ersten Release ohne aubio/libKeyFinder enthalten die Apps nur noch
+TagLib unter MPL 1.1 (gebaut ohne die LGPL-only Tracker-Formate), utfcpp
+(Boost) sowie GRDB und Sparkle (MIT). SetCraft selbst steht unter GPLv3+;
+den Autor als Urheber bindet das nicht. Details: README → Licenses.
 
 ---
 
@@ -407,6 +412,45 @@ Der schreibende Zugriff laeuft ueber `asc_api_patch` in `scripts/asc-auth.sh`
   muss vor der Übernahme auf RGB geflattet werden.
 - `CURRENT_PROJECT_VERSION` muss pro Upload eindeutig sein — Apple zählt
   auch abgelehnte Builds mit.
+
+### 8.3) App Store (Stand 2026-11-28, noch nicht eingereicht)
+
+Ob die App über TestFlight hinaus weitergegeben wird, entscheidet der Autor
+(CLAUDE.md). Vorbereitet ist im Projekt:
+
+- `SetCraft iOS/PrivacyInfo.xcprivacy`: UserDefaults (`CA92.1`), Datei-
+  Zeitstempel freigegebener Musikdateien (`3B52.1`), Laufzeit seit
+  Systemstart (`35F9.1`). GRDB bringt sein eigenes Manifest mit, TagLib ruft
+  keine meldepflichtigen Funktionen auf. **Nutzt neuer Code eine Funktion aus
+  Apples Liste, hier nachziehen.**
+- Blatt «Über SetCraft» (•••-Menü der Bibliothek): Link zur
+  Datenschutzerklärung (Richtlinie 5.1.1), Quellcode, Lizenzhinweise für
+  TagLib, utfcpp, GRDB und der Discogs-Hinweis.
+- Datenschutzerklärung `docs/privacy.html`, erreichbar unter
+  https://synapsetm.github.io/SetCraft/privacy.html (erst nach dem Push live).
+- TagLib ohne Tracker-Formate, damit ganz unter MPL 1.1.
+
+Offen, nur in App Store Connect bzw. beim Autor:
+
+- Datenschutz-URL und Support-URL (das Repo genügt) eintragen.
+- App-Privacy-Angaben: vermutlich „keine Daten erfasst"; die optionale
+  Discogs-Suche (Titel, Künstler, Katalognummer an api.discogs.com) bewusst
+  einordnen.
+- Screenshots in 6.9" (1320×2868, iPhone 17 Pro Max) oder 6.5". Die
+  Screenshots im Repo (1206×2622, 6.3") reichen allein nicht.
+- Beschreibung, Stichwörter, Kategorie (Musik), Copyright.
+- Altersfreigabe-Fragebogen, inklusive Social-Media-Fragen (seit 2026-09) und
+  Standort/Dating (bis 2027-01-12).
+- Hinweis für die Review: Prüfer brauchen eigene Audiodateien (über die
+  Dateien-App öffnen).
+- Länderauswahl. Für EU-Storefronts den Händlerstatus nach DSA angeben;
+  einzelne Länder (z. B. Texas, Brasilien, Australien) haben eigene
+  Alters-Regeln. Am einfachsten zuerst nur die Schweiz.
+- Discogs-API-Bedingungen im Browser lesen (die Seite blockt automatische
+  Abrufe): Namensnennung und erlaubte Cache-Dauer – SetCraft hält
+  Discogs-Antworten bis zu 30 Tage.
+- Die App ist iPhone-only, läuft aber im Kompatibilitätsmodus auch auf dem
+  iPad, und Prüfer testen manchmal dort: einmal im iPad-Simulator prüfen.
 
 ---
 
