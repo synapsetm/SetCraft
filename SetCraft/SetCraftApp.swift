@@ -120,8 +120,17 @@ struct SetCraftApp: App {
                     library.choosePlaylist()
                 }
             }
+            // Ersetzt „SetCraft Help": ohne Hilfe-Buch zeigte der nur eine
+            // Fehlermeldung. Datenschutzerklärung gut auffindbar (Richtlinie 5.1.1).
+            CommandGroup(replacing: .help) {
+                Button("Privacy Policy") {
+                    NSWorkspace.shared.open(Self.privacyPolicyURL)
+                }
+            }
         }
     }
+
+    static let privacyPolicyURL = URL(string: "https://synapsetm.github.io/SetCraft/privacy.html")!
 
     /// Eigenes About-Fenster mit Lizenz- und Quell-Hinweisen für die genutzten
     /// Open-Source-Bibliotheken. LGPL/MPL (TagLib), MIT und BSL verlangen
@@ -170,6 +179,12 @@ struct SetCraftApp: App {
             "TagLib binary — is available at:\nhttps://github.com/synapsetm/SetCraft\n",
             bodyAttrs
         )
+
+        // App-Store-Richtlinie 5.1.1: Datenschutzerklärung in der App verlinkt.
+        add("\nPrivacy policy: ", bodyAttrs)
+        var linkAttrs = bodyAttrs
+        linkAttrs[.link] = Self.privacyPolicyURL
+        add(Self.privacyPolicyURL.absoluteString + "\n", linkAttrs)
 
         NSApplication.shared.orderFrontStandardAboutPanel(options: [
             NSApplication.AboutPanelOptionKey.credits: credits
