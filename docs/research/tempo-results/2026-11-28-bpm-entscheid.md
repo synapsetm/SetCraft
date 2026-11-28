@@ -68,9 +68,10 @@ Hinweis auf Überanpassung; getunt wurde ohnehin nur ein Parameter.
 
 ## Entscheid
 
-**Offen (Autor):** Umstellung der Apps auf den `OnsetTempoAnalyzer`.
+**Entschieden 2026-11-28 (Autor): macOS und iOS nutzen den `OnsetTempoAnalyzer`.** aubio und libKeyFinder
+werden danach aus den Apps entfernt und bleiben nur als Vergleich im Mess-Harness `KeyBench`.
 
-Zu bedenken:
+Bei der Umstellung bedacht:
 - Neu analysierte Tracks bekommen das richtige Tempo, rund 1.5 % tiefer als bisher mit aubio
   (z. B. 174.0 statt ~176.6).
 - Analyse-Ergebnisse stehen bereits in den Datei-Tags (`persistAfterAnalysis`). Von aubio berechnete

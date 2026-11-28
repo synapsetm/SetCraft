@@ -46,6 +46,7 @@ final class ChromaKeyPerformanceTests: XCTestCase {
     }
 
     /// BPM-spec §9: Tempo ≤ 2 s, Key + Tempo zusammen ≤ 3 s pro 7-min-Track.
+    /// Gemessen auf dem Weg der Apps (`AnalysisCoordinator`, ein Lese-Durchgang).
     func test_sevenMinuteTrack_tempoAndKeyWithinLimits() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SETCRAFT_PERF"] == "1",
                           "Performance-Test nur mit SETCRAFT_PERF=1")
@@ -55,20 +56,27 @@ final class ChromaKeyPerformanceTests: XCTestCase {
 
         let tempo = OnsetTempoAnalyzer()
         let key = ChromaKeyAnalyzer()
+        func analyze(needsKey: Bool) -> AnalysisCoordinator.Result? {
+            try? AnalysisCoordinator.analyzeSync(url: url, needsBPM: true, needsKey: needsKey,
+                                                 bpmRange: .universal, tempo: tempo, key: key)
+        }
         var worstTempo = 0.0, worstBoth = 0.0
         let options = XCTMeasureOptions()
         options.iterationCount = 3
         measure(metrics: [XCTClockMetric()], options: options) {
             let t0 = Date()
-            let bpm = try? tempo.analyzeTempoSync(url: url)
+            let tempoOnly = analyze(needsKey: false)
             let t1 = Date()
-            _ = try? key.analyzeKeySync(url: url)
+            let both = analyze(needsKey: true)
             worstTempo = max(worstTempo, t1.timeIntervalSince(t0))
-            worstBoth = max(worstBoth, Date().timeIntervalSince(t0))
-            XCTAssertEqual(bpm?.bpm ?? 0, 128, accuracy: 0.05)
+            worstBoth = max(worstBoth, Date().timeIntervalSince(t1))
+            XCTAssertEqual(tempoOnly?.bpm, 128)
+            XCTAssertEqual(both?.bpm, 128)
+            XCTAssertNotNil(both?.key)
         }
         XCTAssertLessThanOrEqual(worstTempo, 2.0, String(format: "Tempo: schlechtester Lauf %.2f s", worstTempo))
         XCTAssertLessThanOrEqual(worstBoth, 3.0, String(format: "Key + Tempo: schlechtester Lauf %.2f s", worstBoth))
+        print(String(format: "Laufzeit 7-min-Track: Tempo %.2f s, Tempo + Key %.2f s (schlechtester Lauf)", worstTempo, worstBoth))
     }
 
     /// Schreibt eine Akkordfolge (Am – Dm – E – Am, je 2 s; mit Kick durchgehend

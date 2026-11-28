@@ -44,6 +44,10 @@ Nativ, lizenzfrei, kein C++-Bridging.
 Standard für Beat-/Tempo-Tracking. **DnB-Warnung:** Oktavfehler (174 → 87). Korrektur einplanen
 (erwarteter Bereich z. B. 140–180 oder Verdopplungs-Heuristik).
 
+> **Abgelöst 2026-11-28** durch den eigenen `OnsetTempoAnalyzer` (nur Accelerate, umgesetzt nach
+> Tzanetakis & Percival 2013) auf macOS und iOS – siehe `docs/design/BPM-spec.md`. aubio lag
+> systematisch rund 1.5 % zu hoch.
+
 ### Key-Analyse — libKeyFinder (GPL, C++)
 Vom Mixxx-Team gepflegt, qualitativ das Beste im Open-Source-Bereich. Ergebnis auf Camelot mappen.
 

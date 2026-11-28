@@ -229,7 +229,12 @@ Tuning 1–2 Sitzungen. Eigene Zeit: ca. 1 h Beatgrid-Sichtprüfung.
 
 **Stand nach Test-Lauf 1 (2026-11-28): alle Kriterien erfüllt.** Testset, Genre-Preset: Acc2 v2 93.4 %
 (aubio 66.5), Acc1 v1 73.9 % (aubio 51.8), in jeder Metrik und jedem Genre vor aubio; Drift-Prüfung
-98.1 %; Tempo + Key 0.60 s pro 7-min-Track (Mac, Release). Entscheid zur Umstellung der Apps beim Autor.
+98.1 %; Tempo + Key 0.60 s pro 7-min-Track (Mac, Release).
+
+**Entschieden 2026-11-28 (Autor): macOS und iOS nutzen den `OnsetTempoAnalyzer`.** Der
+`AnalysisCoordinator` rechnet Tempo und Key in einem gemeinsamen Lese-Durchgang (0.39 s pro
+7-min-Track); aubio und libKeyFinder werden danach aus den Apps entfernt und bleiben nur als
+Vergleich in `KeyBench`.
 Protokoll und Zahlen: `docs/research/tempo-results/2026-11-28-bpm-entscheid.md`.
 
 ---

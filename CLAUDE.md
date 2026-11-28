@@ -39,7 +39,7 @@ oder durch permissiv lizenzierte ersetzt werden. Der macOS-Weg ist davon nicht b
 |---|---|
 | Audio laden/dekodieren | AVFoundation (`AVAudioFile`) |
 | Abspielen + Tempo/Key | AVAudioEngine + `AVAudioUnitVarispeed` (Tempo) + `AVAudioUnitTimePitch` (Master-Key) |
-| BPM-Analyse | aubio (GPL) |
+| BPM-Analyse | `OnsetTempoAnalyzer` (eigene Umsetzung nach Tzanetakis & Percival 2013, nur Accelerate), Tempo und Key in einem Lese-Durchgang über `AnalysisCoordinator`; aubio nur noch als Vergleich in `KeyBench` (siehe `docs/design/BPM-spec.md`) |
 | Key-Analyse | `ChromaKeyAnalyzer` (eigene Umsetzung nach Sha'ath 2011, nur Accelerate) → Camelot; libKeyFinder nur noch als Vergleich in `KeyBench` (siehe `docs/design/KEY-spec.md`) |
 | Waveform-DSP (3 Bänder) | Accelerate / vDSP |
 | Waveform-Rendering | Metal |
@@ -160,8 +160,10 @@ notarisiert oder zu App Store Connect hochgeladen wird. Bewusst übergehen:
 
 ## Praktische Stolpersteine (im Hinterkopf behalten)
 
-- **DnB-BPM-Oktavfehler**: aubio erkennt 174 BPM gern als 87. Erwarteten Bereich (z. B. 140–180) bzw.
-  Verdopplungs-Heuristik einbauen.
+- **BPM-Oktavfehler**: Der `OnsetTempoAnalyzer` nimmt bei einem 2:1-Kandidatenpaar bis 90 BPM das
+  doppelte Tempo (auf EDM getunt) – DnB kommt meist schon roh mit 174 statt 87. Die Kehrseite: Ein
+  echtes 85–90-BPM-Stück kann auf 175 landen; das holt der Genre-Preset (`BPMRangePreset`, z. B.
+  HipHop 75–110) zurück. Presets sind die zweite Stufe, keine zweite Oktav-Logik danebenbauen.
 - **Master-Key kann große Pitch-Shifts erzeugen** (Camelot-Nachbarn liegen 5–7 Halbtöne auseinander).
   Key-Anpassung nur sinnvoll mit aktivem **Key-Lock**. Siehe `SPEC.md`.
 - **Rekordbox lädt geänderte Tags nicht automatisch neu** — Nutzer muss „reload tags". Erwartetes Verhalten, kein Bug.

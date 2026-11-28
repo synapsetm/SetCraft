@@ -56,8 +56,8 @@ beat-matched chops.
   looks like a spelling fix (`IK N` → `Ikøn`), adds a mix version you lack, or
   resolves swapped artist/title sides. A disagreement never reaches "high"
   confidence and is never pre-selected.
-- **Automatic BPM and key analysis** (aubio for BPM, an in-house chroma key
-  detector for the key — see [Licenses](#licenses)) on track open or
+- **Automatic BPM and key analysis** (in-house tempo and chroma key
+  detectors, both in one decoding pass — see [Licenses](#licenses)) on track open or
   via the menu's "Analyze all" button. BPM octave correction by genre preset
   (Universal / DnB / Psy-Trance / House / HipHop / Disco), plus a ⅔ / 1½
   factor for triplet mis-detections. Re-analyze and manual ×2 / ÷2 / ×1.5 /
@@ -332,8 +332,7 @@ the GiantSteps MTG Key set; measurements and method in `docs/research/key-result
 for aubio, specified in `docs/design/BPM-spec.md`. Like the key detector it
 implements the method as *published* — written from the papers, not from
 aubio's, Marsyas', madmom's or librosa's code — and uses only Accelerate.
-As of 2026-11-28 it has passed the acceptance measurement but is not yet used
-by the apps; aubio still provides the BPM until the switch.
+Since 2026-11-28 both apps use it for BPM detection.
 
 | Source | Used for |
 |---|---|
