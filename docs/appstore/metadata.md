@@ -27,6 +27,21 @@ bleibt auch in der deutschen Fassung englisch.
 | App Privacy | Data Not Collected (die optionale Discogs-Suche bewusst einordnen) |
 | Third-party content | Ja, Discogs-Daten (CC0, Discogs-API-Bedingungen) – Rechte vorhanden |
 
+## Screenshots (iPhone 6.9", 1320×2868)
+
+In dieser Reihenfolge hochladen (die ersten drei zeigt der Store schon in den
+Suchergebnissen), aus `docs/appstore/screenshots/iphone-6.9/`:
+
+1. `1-player.png` – Waveform mit Aufbau, Drop und Breakdown
+2. `2-library.png` – Bibliothek mit Sternen, BPM und Keys
+3. `3-tempo-key.png` – Tempo +7.3 %, Key 9B → 4B
+4. `4-complete-tags.png` – Tags aus unordentlichen Dateinamen
+5. `5-edit-tags.png` – Tags bearbeiten
+
+Aufgenommen im Simulator iPhone 18 Pro Max (Statusleiste 9:41) mit den
+Demo-Tracks aus `scripts/appstore/make-demo-tracks.py` – keine fremden Titel
+oder Cover. Ohne deutsche Screenshots zeigt der deutsche Store diese.
+
 ## English (U.S.) – Hauptsprache
 
 **Subtitle** (30)
