@@ -58,6 +58,11 @@ struct Options: Sendable {
       --tightness <α>     Gewicht der Übergangskosten im Beat-Tracking (Default: 680)
       --outlier <f>       Ausreisser-Grenze als Anteil der Periode (Default: 0.1)
       --doubling <bpm>    Schwelle der Verdopplungs-Heuristik oder off (Default: 68)
+      --acf-k <k>         Exponent der verallgemeinerten Autokorrelation (Default: 0.5)
+      --gamma <γ>         Log-Kompression des Spektrums (Default: 1000)
+      --bass-weight <w>   Gewicht der Bins unter 200 Hz im Flux (Default: 1)
+      --cand-max <bpm>    Obergrenze der Tempo-Kandidaten (Default: 180)
+      --secondary <w>     Gewicht der Neben-Pulse mit 2P und 1.5P (Default: 0.5)
 
       Tuning (KEY-spec.md §8, Schritt 5) – nur auf train:
       --tune              Raster über Profile/Ähnlichkeit/Oktav-Gewichte, dann Koordinatensuche
@@ -146,6 +151,21 @@ struct Options: Sendable {
             case "--outlier":
                 guard let f = Double(try value(arg)), f > 0 else { throw UsageError(message: "--outlier braucht eine Zahl > 0") }
                 o.tempoConfig.beatOutlierFraction = f
+            case "--acf-k":
+                guard let k = Double(try value(arg)), k > 0 else { throw UsageError(message: "--acf-k braucht eine Zahl > 0") }
+                o.tempoConfig.acfExponent = k
+            case "--gamma":
+                guard let g = Double(try value(arg)), g > 0 else { throw UsageError(message: "--gamma braucht eine Zahl > 0") }
+                o.tempoConfig.logGamma = g
+            case "--bass-weight":
+                guard let w = Double(try value(arg)), w >= 0 else { throw UsageError(message: "--bass-weight braucht eine Zahl ≥ 0") }
+                o.tempoConfig.bassWeight = w
+            case "--cand-max":
+                guard let c = Double(try value(arg)), c > 60 else { throw UsageError(message: "--cand-max braucht eine Zahl > 60") }
+                o.tempoConfig.candidateMaxBPM = c
+            case "--secondary":
+                guard let w = Double(try value(arg)), w >= 0 else { throw UsageError(message: "--secondary braucht eine Zahl ≥ 0") }
+                o.tempoConfig.secondaryPulseWeight = w
             case "--doubling":
                 let v = try value(arg)
                 if v == "off" { o.tempoConfig.doublingThreshold = nil } else {
