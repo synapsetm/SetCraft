@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-28 (Mac v1.7-29; iOS 1.4-42 in TestFlight, App-Store-Einreichung vorbereitet).
+Letzte Aktualisierung: 2026-11-28 (Mac v1.7-29; iOS 1.4-42 in TestFlight und zur App-Store-Prüfung eingereicht).
 
 ---
 
@@ -94,7 +94,10 @@ Letzte Aktualisierung: 2026-11-28 (Mac v1.7-29; iOS 1.4-42 in TestFlight, App-St
 - **iOS-Release:** 1.4 (Build 42) in TestFlight (hochgeladen 2026-11-28 22:53,
   VALID; Build 41 abgelaufen). Inhalt siehe oben unter „Mac v1.7-29 und iOS 1.4-41",
   dazu der Fix für veraltete Wiedergabe-Kopien (`4404a81`; erkennt eine unter
-  gleichem Namen ersetzte Datei). Build 42 ist der Kandidat für den App Store.
+  gleichem Namen ersetzte Datei). **Am 2026-11-28 um 23:55 im App Store zur
+  Prüfung eingereicht** („SetCraft DJ", gratis, weltweit, automatische
+  Veröffentlichung nach der Freigabe; iPhone-App nicht auf Apple-Silicon-Macs
+  und Vision Pro).
   Davor 1.3 (Build 40, 2026-11-21, VALID). Gegenüber 39 neu: App-Icon mit dem Motiv des Mac-Icons (randlos,
   `docs/icon/ios/render_ios_icon.py`) und GRDB 7.12.0.
   39 (hochgeladen 2026-11-21 10:57, gleichentags abgelaufen) war das

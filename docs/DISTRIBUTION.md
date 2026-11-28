@@ -461,7 +461,7 @@ Der schreibende Zugriff laeuft ueber `asc_api_patch` in `scripts/asc-auth.sh`
 - `CURRENT_PROJECT_VERSION` muss pro Upload eindeutig sein — Apple zählt
   auch abgelehnte Builds mit.
 
-### 8.3) App Store (Stand 2026-11-28, noch nicht eingereicht)
+### 8.3) App Store (eingereicht 2026-11-28, 23:55: iOS 1.4 Build 42, „Waiting for Review")
 
 **Entschieden 2026-11-28 (Autor): gratis, alle Länder.** Vorbereitet ist im
 Projekt:
