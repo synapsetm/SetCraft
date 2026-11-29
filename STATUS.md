@@ -469,14 +469,21 @@ Serialisierung, Active-Track-Guard).
   nicht die Dauer.
 
 ### Distribution
-- macOS: `scripts/release.sh` — Build → Notarize → DMG → GitHub-Release →
-  Sparkle-Appcast (`docs/appcast.xml`, GitHub Pages) in einem Lauf.
+- macOS, seit 2026-11-29 nur noch beide Fassungen zusammen:
+  `scripts/bump-mac-build.sh` setzt Version und Build-Nummer in beiden
+  Mac-Targets, `scripts/release-mac.sh` veröffentlicht aus demselben Commit
+  erst die App-Store-Fassung (`release-mas.sh`: Archive → .pkg → Prüfung →
+  Validierung → Upload), dann das DMG (`release.sh`: Build → Notarize → DMG
+  → GitHub-Release → Sparkle-Appcast, `docs/appcast.xml` auf GitHub Pages).
+  Wiederholbar, `--check` zeigt den Stand je Kanal. Die beiden Einzelskripte
+  brechen direkt aufgerufen ab. Signatur für den Store:
+  `scripts/asc-setup-signing-mac.sh`.
 - iOS: `scripts/release-ios.sh` → TestFlight (ASC API Key), läuft ohne
   Organizer-Umweg durch. Einmalige Einrichtung der Signatur:
-  `scripts/asc-setup-signing.sh`. Build-Status ohne Browser:
-  `scripts/asc-status.sh`. Gemeinsame Auth in `scripts/asc-auth.sh`.
-- **Lokalisierungs-Gate**: beide Release-Skripte rufen zwischen Archive und
-  Export `scripts/check-localization.py --target macos|ios`. Ein fehlender
+  `scripts/asc-setup-signing.sh`. Build-Status beider Plattformen ohne
+  Browser: `scripts/asc-status.sh`. Gemeinsame Auth in `scripts/asc-auth.sh`.
+- **Lokalisierungs-Gate**: alle drei Release-Skripte rufen zwischen Archive
+  und Export `scripts/check-localization.py --target macos|ios|mas`. Ein fehlender
   deutscher String bricht den Release ab, bevor etwas notarisiert oder zu
   App Store Connect hochgeladen wird — beim iOS-Weg ist die Build-Nummer nach
   dem Upload verbrannt. Blockierend sind fehlende `de`-Einträge, schiefe
@@ -1051,11 +1058,13 @@ Serialisierung, Active-Track-Guard).
   „Lauf wiederholen": ohne das kommt die Rückfrage bei jedem Release wieder.
   Hochgeladen wird dabei nichts, die Build-Nummer bleibt frei.
 - **TestFlight-Builds ablaufen lassen**: `scripts/asc-expire-builds.sh` setzt
-  alles ausser dem neuesten VALID-Build auf `expired`. Apple räumt nicht
+  je Plattform alles ausser dem neuesten VALID-Build auf `expired` (seit
+  2026-11-29 je Plattform: vorher hätte es mit iOS und macOS im selben
+  Datensatz den Mac-Build in der Prüfung erwischt). Apple räumt nicht
   zuverlässig auf — am 2026-09-20 standen 21 und 19 gleichzeitig aktiv, während
-  20 und 18 abgelaufen waren. Sicherheitsregel: ist der neueste Build noch in
-  Verarbeitung, bricht das Skript ab, statt die älteren wegzuräumen; sonst
-  bliebe für die Dauer der Verarbeitung nichts Installierbares.
+  20 und 18 abgelaufen waren. Sicherheitsregeln: ist der neueste Build einer
+  Plattform noch in Verarbeitung, bleibt sie unangetastet; Builds an einer
+  App-Store-Version laufen nie ab.
 - Build-Status ohne Browser: `scripts/asc-status.sh` (App Store Connect API,
   ES256-JWT über `openssl`, weil PyJWT/`cryptography` nicht installiert sind).
   Zeigt Verarbeitungsstand, Ablauf und ob der Build ein Icon trägt.

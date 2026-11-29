@@ -165,5 +165,5 @@ cat <<NOTE
    gehoert NICHT ins Repo.
 
    scripts/ExportOptions-MAS.plist signiert manuell gegen „$PROFILE_NAME".
-   Naechster Schritt: ./scripts/release-mas.sh
+   Naechster Schritt: ./scripts/release-mac.sh (App Store und DMG zusammen)
 NOTE

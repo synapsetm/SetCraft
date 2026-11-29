@@ -205,7 +205,7 @@ script if you bump the TagLib version.
 
 ### 2) Build the apps
 
-**macOS:**
+**macOS** (the DMG app; the App Store build is the scheme `"SetCraft DJ"`):
 ```bash
 xcodebuild -project SetCraft.xcodeproj -scheme SetCraft \
   -destination 'platform=macOS' build
@@ -227,14 +227,19 @@ bookmarks; iOS uses `UIDocumentPickerViewController` for source folders.
 cd SetCraftCore && swift test
 ```
 
-374 tests, no network access — the Discogs layer is exercised through an
-HTTP stub built from real API responses.
+396 tests, no network access — the Discogs layer is exercised through an
+HTTP stub built from real API responses. The tag round-trips write real
+AIFF, FLAC, M4A and MP3 files (MP3 via `lame`, skipped if it is missing).
+If `xcode-select` points at the Command Line Tools, prefix the command with
+`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` — otherwise
+XCTest is not found.
 
 ### 4) Localisation check
 
 ```bash
-python3 scripts/check-localization.py                 # both targets
+python3 scripts/check-localization.py                 # macOS and iOS
 python3 scripts/check-localization.py --target ios    # one target only
+python3 scripts/check-localization.py --target mas    # the Mac App Store build
 ```
 
 Build the target(s) first — the script reads the `.stringsdata` the compiler

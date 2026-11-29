@@ -149,7 +149,8 @@ einen App-Store-Connect-API-Key. Variante mit App-spezifischem Passwort:
    und das DMG), Status `Accepted`.
 
 Der Profilname `AC_SETCRAFT` ist im Release-Skript der Default. Anderen Namen
-kannst du via `NOTARY_PROFILE=eigener_name ./scripts/release.sh` benutzen.
+kannst du via `NOTARY_PROFILE=eigener_name ./scripts/release-mac.sh` benutzen
+(die Variable reicht durch bis zum DMG-Teil).
 
 ---
 
