@@ -278,8 +278,11 @@ Vor jedem Release:
   Jeder Mac-Build, der hinausgeht – DMG-Release oder Store-Upload – bekommt
   eine neue Nummer, gesetzt in **beiden** Mac-Targets. Gleiche Nummer heisst
   damit gleicher Stand, auch wenn ein Kanal sie (noch) nicht ausgeliefert hat.
-  Stand 2026-11-29: DMG 1.7 (29) veröffentlicht; Store 1.7 (30), mit der
-  Spalte «Time» nach Artist – das DMG bekommt 30 mit dem nächsten Release.
+  Stand 2026-11-29: DMG 1.7 (29) veröffentlicht; Store 1.7 (31). Build 30
+  war nur ein Zwischenstand in TestFlight. 31 bringt die Spalte «Time» nach
+  Artist, den Player-Kopf beim Quellenwechsel, «Save» beim Beenden und das
+  Rating in POPM bzw. RATING/FMPS_RATING. Das DMG bekommt 31 mit dem
+  nächsten Release.
   Die Configs des Store-Targets erkennt man an
   `INFOPLIST_FILE = "SetCraft/Info-MAS.plist"`.
 - **Die Build-Nummern laufen seit 1.3-16 bewusst auseinander** (Stand
