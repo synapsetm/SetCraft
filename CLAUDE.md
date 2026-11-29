@@ -83,10 +83,15 @@ Beim Zurückschreiben in die Datei (siehe `SPEC.md` für Details):
 - **BPM** → `TBPM` (ID3) / `BPM` (Vorbis) / `tmpo` (MP4).
 - **Key** → `TKEY` + `INITIALKEY` (ID3) / `INITIALKEY` (Vorbis), Wert in **Camelot** (z. B. `8A`).
 - **Rating** → **zwei Felder gleichzeitig**:
-  1. `POPM` mit WMP-Mapping (5★=255, 4★=196, 3★=128, 2★=64, 1★=1).
+  1. Das Rating-Feld des Formats: `POPM` mit WMP-Mapping (5★=255, 4★=196, 3★=128, 2★=64, 1★=1)
+     bei ID3 (MP3, AIFF, WAV) — eigener Rahmen mit der Kennung „Windows Media Player 9 Series",
+     fremde POPM-Rahmen (etwa von Traktor) bleiben unberührt; bei FLAC/M4A `RATING` (0–100) und
+     `FMPS_RATING` (0.0–1.0). 0 Sterne entfernt die Felder.
   2. **Sterne-Präfix im Kommentarfeld** (`COMM`/`COMMENT`), z. B. `★★★★☆ | <bestehender Kommentar>`.
      Grund: Rekordbox liest `POPM` **nicht**, zeigt aber das Kommentarfeld an. Das Kommentarfeld ist der
      verlässliche gemeinsame Nenner für Serato **und** Rekordbox.
+  Beim Lesen gewinnt das Kommentar-Präfix, danach POPM, `FMPS_RATING`, `RATING` (`RatingTags`).
+  Umgesetzt erst seit 2026-11-29 — davor stand das Rating trotz dieser Regel nur im Kommentar.
 
 **Pflichtregeln beim Tag-Schreiben:**
 - **NIEMALS berechnete Wiedergabewerte persistieren.** In die Datei geht immer der **Original**-Key und

@@ -104,9 +104,11 @@ beat-matched chops.
   far: importing a Rekordbox export, and importing SetCraft's export into
   Serato.
 - **Tag round-trip that Serato DJ and Rekordbox both honour**: ratings get
-  written to both `POPM` (with Windows-Media-Player byte mapping) and a
-  star-prefix in the comment field — Rekordbox ignores `POPM` but does read
-  the comment.
+  written to both the format's rating field — `POPM` with the
+  Windows-Media-Player byte mapping for MP3/AIFF/WAV, `RATING` and
+  `FMPS_RATING` for FLAC/M4A — and a star-prefix in the comment field.
+  Rekordbox ignores `POPM` but does read the comment. Ratings set in other
+  players come in through those fields when the comment has no stars.
 - **Network sources that behave** (iOS: a NAS/SMB share mounted in the Files
   app; macOS: a mounted network volume). Playback never reads through the
   file provider: the track is copied into a nine-file cache first, so losing

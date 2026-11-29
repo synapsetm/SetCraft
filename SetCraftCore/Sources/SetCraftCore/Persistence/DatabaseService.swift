@@ -34,7 +34,9 @@ public actor DatabaseService {
 
     // MARK: - Migrationen
 
-    private static let migrator: DatabaseMigrator = {
+    /// Intern statt privat, damit Tests eine Datenbank auf einem älteren
+    /// Stand anlegen und einzelne Migrationen prüfen können.
+    static let migrator: DatabaseMigrator = {
         var m = DatabaseMigrator()
         m.registerMigration("v1") { db in
             try db.create(table: "tracks") { t in
@@ -116,6 +118,15 @@ public actor DatabaseService {
                 t.column("linked_at", .double).notNull()
                 t.primaryKey(["playlist_id", "original_line"])
             }
+        }
+        // v8: Das Rating kommt seit 2026-11-29 auch aus POPM bzw. RATING/
+        // FMPS_RATING, wenn der Kommentar keine Sterne trägt (`RatingTags`).
+        // Zeilen ohne Rating stammen aus der Zeit davor und wurden ohne diese
+        // Felder gelesen. Als veraltet markiert liest der nächste Scan ihre
+        // Tags neu — so erscheinen Bewertungen aus anderen Programmen. Bewusst
+        // kein DELETE wie in v3: das löschte die Plays.
+        m.registerMigration("v8_reread_unrated_for_rating_fields") { db in
+            try db.execute(sql: "UPDATE tracks SET modified_at = 0 WHERE rating = 0")
         }
         return m
     }()

@@ -145,7 +145,7 @@ Priorität: **Serato DJ** und **Rekordbox** (beide vom Nutzer verwendet).
 |---|---|---|---|
 | BPM | `TBPM` | `BPM` | `tmpo` |
 | Key (Camelot) | `TKEY` + `INITIALKEY` | `INITIALKEY` | Freeform-Atom |
-| Rating | `POPM` (WMP-Mapping) | `RATING` (+ `FMPS_RATING`) | Freeform-Atom |
+| Rating | `POPM` (WMP-Mapping, eigener Rahmen „Windows Media Player 9 Series") | `RATING` (0–100) + `FMPS_RATING` (0.0–1.0) | Freeform-Atome `RATING` + `FMPS_RATING` (wie Vorbis) |
 | Rating (sichtbar) | `COMM` (Sterne-Präfix) | `COMMENT` (Sterne-Präfix) | `©cmt` (Sterne-Präfix) |
 
 ### Warum Rating doppelt?
@@ -153,6 +153,12 @@ Priorität: **Serato DJ** und **Rekordbox** (beide vom Nutzer verwendet).
   Ratings in seiner DB) und von Serato nur uneinheitlich.
 - Das **Kommentarfeld** wird von Serato **und** Rekordbox angezeigt → dort ein Sterne-Präfix als
   garantiert sichtbarer gemeinsamer Nenner. (Gleiches Prinzip wie Mixed In Key.)
+
+Umgesetzt in `RatingTags` (Umrechnung, Lese-Vorrang) und der TagLib-Brücke
+(Felder schreiben), seit 2026-11-29. `RATING` ist ausserhalb von ID3 nicht
+einheitlich (1–5 bei foobar2000, 0–100 bei MediaMonkey/MusicBee); gelesen
+werden beide Skalen plus 0.0–1.0, geschrieben 0–100 und dazu das eindeutige
+`FMPS_RATING`. Lese-Vorrang: Kommentar-Präfix, POPM, `FMPS_RATING`, `RATING`.
 
 ### POPM-Mapping (WMP/Windows-Konvention)
 | Sterne | Schreibwert | Lese-Bereich |

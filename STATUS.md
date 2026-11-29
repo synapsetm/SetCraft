@@ -18,8 +18,19 @@ Letzte Aktualisierung: 2026-11-29 (Mac v1.7-29; iOS 1.4-42 zur App-Store-Prüfun
   Mac-Fassungen. Signatur eingerichtet, `scripts/release-mas.sh` baut, prüft
   und lädt das .pkg hoch. Klick-Test bestanden (auch M3U mit NAS-Tracks:
   Freigabe-Dialog, danach alle aufgelöst), **1.7 (30) hochgeladen**. Die
-  Spalte «Time» steht jetzt standardmässig nach Artist (DMG folgt mit Build
-  30). Offen: Mac-Screenshots und Einreichung (`docs/DISTRIBUTION.md` §10.4).
+  Spalte «Time» steht jetzt standardmässig nach Artist. Mac-Screenshots
+  liegen in `docs/appstore/screenshots/mac/`. Build 30 wird nicht
+  eingereicht: Offen sind Build 31 mit den Korrekturen unten, dessen
+  Klick-Test und die Einreichung (`docs/DISTRIBUTION.md` §10.4).
+- **Seit 2026-11-29 (Build 31, noch nicht ausgeliefert):**
+  - Rating jetzt auch im Feld des Formats: `POPM` (MP3, AIFF, WAV) bzw.
+    `RATING`/`FMPS_RATING` (FLAC, M4A). Vorher stand es trotz CLAUDE.md nur im
+    Kommentar. Gelesen wird mit Rückfall auf diese Felder, so kommen
+    Bewertungen aus anderen Programmen herein (`RatingTags`).
+  - Mac: Der Player-Kopf behält den geladenen Track beim Quellenwechsel.
+  - Mac: «Save» beim Beenden schreibt auch, was am Player hängt.
+  - iOS 1.4 (42) schreibt noch kein POPM; die Store-Beschreibung («Bewertungs-
+    Tag») gilt ab der nächsten iOS-Version.
 - **Mac v1.7-29 und iOS 1.4-41 (TestFlight), beide vom 2026-11-28:** eigene
   Key-Erkennung (`ChromaKeyAnalyzer`) und Tempo-Erkennung (`OnsetTempoAnalyzer`) auf
   beiden Plattformen, Tempo und Key in einem Lese-Durchgang (0.39 s pro 7-min-Track).

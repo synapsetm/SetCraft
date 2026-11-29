@@ -77,7 +77,11 @@ let package = Package(
         ),
         .testTarget(
             name: "SetCraftCoreTests",
-            dependencies: ["SetCraftCore", "GPLBaselines"],
+            dependencies: [
+                "SetCraftCore", "GPLBaselines",
+                // Für Migrationstests direkt auf der Datenbank.
+                .product(name: "GRDB", package: "GRDB.swift")
+            ],
             path: "Tests/SetCraftCoreTests"
         )
     ],

@@ -8,8 +8,8 @@ import SetCraftCoreObjC
 ///   Dateinamen abgeleitet — hier wird der Rohwert `""` belassen.
 /// - BPM wird aus dem String der Datei geparst (Komma oder Punkt).
 /// - Key wird als Camelot interpretiert, falls möglich.
-/// - Rating wird aus dem Sterne-Präfix des Kommentars gelesen
-///   (`POPM` als Sekundärquelle kommt später, sobald die Bridge das liefert).
+/// - Rating kommt aus dem Sterne-Präfix des Kommentars; fehlt es, aus `POPM`
+///   (ID3) bzw. `FMPS_RATING`/`RATING` (FLAC, M4A) — siehe `RatingTags`.
 /// - Der bereinigte Kommentar steht im `Track`-Modell nicht — er wird im
 ///   Library-ViewModel separat geführt, damit das Sterne-Präfix beim
 ///   Schreiben rekonstruiert werden kann.
@@ -30,7 +30,10 @@ public enum TagReader {
             durationSeconds: raw.durationSeconds,
             bpm: parseBPM(raw.bpm),
             key: raw.initialKey.flatMap(CamelotKey.init),
-            rating: ratingFromComment,
+            rating: RatingTags.resolve(comment: ratingFromComment,
+                                       popm: raw.popmRating,
+                                       fmpsText: raw.fmpsRatingText,
+                                       ratingText: raw.ratingText),
             year: raw.year > 0 ? Int(raw.year) : nil,
             bitrate: raw.bitrate > 0 ? Int(raw.bitrate) : nil,
             label: raw.label ?? "",

@@ -113,6 +113,9 @@ public actor TagLibTrackStore: TrackStore {
         let comment = RatingPrefix.format(track.rating, rest: track.comment)
         let bpmString = track.bpm.map(Self.formatBPM) ?? ""
         let keyString = track.key?.description ?? ""
+        // Rating zusätzlich im Feld des Formats (POPM bzw. RATING/FMPS_RATING),
+        // nicht nur im Kommentar — siehe `RatingTags`.
+        let ratingFields = RatingFields(track.rating)
 
         // Sibling-Temp im selben Ordner wie das Original. Bewusst KEIN
         // `.itemReplacementDirectory` mehr: dessen `(A Document Being Saved …)`-
@@ -148,6 +151,7 @@ public actor TagLibTrackStore: TrackStore {
                 bpm: bpmString,
                 initialKey: keyString,
                 label: track.label,
+                rating: ratingFields,
                 copyError: error
             )
             Self.restampPlaybackCopy(original)
@@ -164,7 +168,10 @@ public actor TagLibTrackStore: TrackStore {
                 comment: comment,
                 bpm: bpmString,
                 initialKey: keyString,
-                label: track.label
+                label: track.label,
+                popm: ratingFields.popm,
+                ratingText: ratingFields.ratingText,
+                fmpsRatingText: ratingFields.fmpsText
             )
         } catch {
             throw StoreError.bridgeFailed(original, underlying: error)
@@ -202,6 +209,7 @@ public actor TagLibTrackStore: TrackStore {
         bpm: String,
         initialKey: String,
         label: String,
+        rating: RatingFields,
         copyError: Error
     ) throws {
         do {
@@ -214,7 +222,10 @@ public actor TagLibTrackStore: TrackStore {
                 comment: comment,
                 bpm: bpm,
                 initialKey: initialKey,
-                label: label
+                label: label,
+                popm: rating.popm,
+                ratingText: rating.ratingText,
+                fmpsRatingText: rating.fmpsText
             )
             log.notice("In-place write succeeded for \(original.path, privacy: .public)")
         } catch let bridgeError {
@@ -265,5 +276,19 @@ public actor TagLibTrackStore: TrackStore {
 
     private static func formatBPM(_ bpm: Double) -> String {
         bpm.rounded() == bpm ? String(Int(bpm)) : String(format: "%.1f", bpm)
+    }
+}
+
+/// Die Rating-Werte für die Felder neben dem Kommentar-Präfix, einmal pro
+/// Write berechnet und an beide Schreibwege der Brücke gereicht.
+struct RatingFields {
+    let popm: Int
+    let ratingText: String
+    let fmpsText: String
+
+    init(_ rating: Rating) {
+        popm = RatingTags.popm(for: rating)
+        ratingText = RatingTags.ratingText(for: rating)
+        fmpsText = RatingTags.fmpsText(for: rating)
     }
 }
