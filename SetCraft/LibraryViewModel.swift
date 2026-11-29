@@ -123,7 +123,11 @@ final class LibraryViewModel {
     /// Erst nach erfolgreichem `save` wird die ID hier wieder entfernt.
     var unsavedTrackIDs: Set<Track.ID> = []
 
-    var hasUnsavedChanges: Bool { !unsavedTrackIDs.isEmpty }
+    /// Fragt der Beenden-Dialog ab. Geparkte Writes zählen mit: Analyse-
+    /// Ergebnisse für den spielenden Track stehen nur dort, nicht in
+    /// `unsavedTrackIDs` — ohne sie kam beim Beenden gar kein Dialog, und die
+    /// Werte waren still verloren.
+    var hasUnsavedChanges: Bool { !unsavedTrackIDs.isEmpty || !orphanedSaves.isEmpty }
 
     /// URLs, deren Analyse gerade läuft oder eingeplant ist.
     ///
@@ -1629,6 +1633,30 @@ final class LibraryViewModel {
             guard let track = tracks.first(where: { $0.id == id }) else { continue }
             let token = scopes.token(for: track.url)
             await performSave(track)
+            token?.release()
+        }
+    }
+
+    /// Beim Beenden mit «Save»: alles schreiben, auch was am Player hängt.
+    ///
+    /// Edits am geladenen Track und geparkte Analyse-Ergebnisse warten sonst
+    /// darauf, dass der Player die Datei freigibt — beim Beenden passiert das
+    /// nie, und sie gingen verloren (2026-11-29). Der Aufrufer hält den Player
+    /// vorher an (`AppDelegate.saveAll`), dann fällt hier die Sperre für den
+    /// geladenen Track. Das atomare Ersetzen wäre auch bei laufendem Player
+    /// sicher (`TagLibTrackStore.save(_:force:)`), angehalten liest er aber
+    /// auch beim nicht-atomaren Ausweichweg auf Netz-Volumes nichts mehr.
+    func saveAllBeforeQuit() async {
+        await repository.setActiveTrack(nil)
+        await saveAllNowAndWait()
+        // Was danach noch geparkt ist, steht nicht (mehr) in der Liste:
+        // Rating aus dem Player-Kopf nach einem Quellenwechsel, Analyse-
+        // Ergebnisse. Jeder Eintrag hält seinen Scope über das eigene Token.
+        let parked = orphanedSaves
+        orphanedSaves.removeAll()
+        for (url, entry) in parked {
+            let token = entry.token ?? scopes.token(for: url)
+            await performSave(entry.track)
             token?.release()
         }
     }

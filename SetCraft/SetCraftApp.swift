@@ -58,7 +58,12 @@ struct SetCraftApp: App {
         _transport = State(initialValue: TransportViewModel(player: p))
         _waveform = State(initialValue: WaveformViewModel(cache: waveformCache))
         AppDelegate.unsavedQuery = { [weak lib] in lib?.hasUnsavedChanges ?? false }
-        AppDelegate.saveAll = { [weak lib] in await lib?.saveAllNowAndWait() }
+        // Beim Beenden auch den geladenen Track schreiben: Player anhalten,
+        // damit er nichts mehr liest, dann alles, inklusive Geparktem.
+        AppDelegate.saveAll = { [weak lib, weak p] in
+            p?.player.pause()
+            await lib?.saveAllBeforeQuit()
+        }
         AppDelegate.runningAnalysesQuery = { [weak lib] in lib?.pendingAnalysisCount ?? 0 }
     }
 
