@@ -175,7 +175,7 @@ Naechste Schritte:
   1. Processing dauert ~5–15 Minuten. Status: scripts/asc-status.sh
   2. TestFlight → macOS: Build intern testen (TestFlight-App auf dem Mac)
   3. App Store → macOS-Version 1.x: Build waehlen, Texte und Screenshots
-     (docs/appstore/metadata.md), zur Pruefung einreichen
+     (docs/appstore/metadata-mac.md), zur Pruefung einreichen
 
 Build: $MARKETING_VERSION ($BUILD_NUMBER)
 EOF

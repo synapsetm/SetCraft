@@ -39,7 +39,8 @@ bekommt, bleibt eine Lizenzentscheidung des Autors; bis dahin gilt die Regel obe
 
 **Entschieden 2026-11-28 (Autor):** Die iOS-App wird **gratis und weltweit im App Store**
 veröffentlicht; die Beschränkung auf eigene Geräte ist damit aufgehoben. Vorbereitung und offene
-Schritte: `docs/DISTRIBUTION.md` §8.3, Store-Texte: `docs/appstore/metadata.md`.
+Schritte: `docs/DISTRIBUTION.md` §8.3, Store-Texte: `docs/appstore/metadata.md`
+(iOS) und `docs/appstore/metadata-mac.md` (macOS, §10).
 
 ---
 

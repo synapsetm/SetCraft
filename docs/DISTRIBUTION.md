@@ -656,7 +656,7 @@ Archive → Lokalisierung (`--target mas`) → .pkg-Export → lokale Prüfung
 temporäre Ausnahmen und ohne `get-task-allow`, kein Sparkle, Bundle-ID,
 Build-Nummer, Privacy-Manifest) → `altool --validate-app` → Upload. Danach in
 TestFlight auf dem Mac testen und in App Store Connect einreichen. Store-Texte
-und Prüfer-Hinweise: `docs/appstore/metadata.md`, Abschnitt «macOS».
+und Prüfer-Hinweise: `docs/appstore/metadata-mac.md`.
 `scripts/asc-status.sh` zeigt iOS- und Mac-Builds mit Plattform.
 
 - altool meldet beim Upload `ERROR: Failed to create URL for
@@ -685,5 +685,5 @@ Offen:
 - Mac-Screenshots mit den Demo-Tracks (16:10: 1280×800, 1440×900, 2560×1600
   oder 2880×1800), aus einer Bibliothek ohne echte Quellen.
 - In App Store Connect: Build 30 an die macOS-Version hängen, Texte und
-  Prüfer-Hinweise aus `docs/appstore/metadata.md` (Abschnitt «macOS»),
+  Prüfer-Hinweise aus `docs/appstore/metadata-mac.md`,
   Screenshots, einreichen.
