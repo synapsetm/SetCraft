@@ -701,6 +701,17 @@ struct LibraryView: View {
         }
         .customizationID("artist")
 
+        // Direkt nach Artist (Wunsch 2026-11-29). Die Reihenfolge hier gilt
+        // nur für Installationen ohne gespeicherte Anpassung — wer Spalten
+        // schon verschoben hat, behält seine Ordnung (`librarytable.columns`).
+        TableColumn(header("Time"), value: \.durationSeconds) { track in
+            Text(formatTime(track.durationSeconds))
+                .monospacedDigit()
+                .foregroundStyle(ink(track, Theme.Palette.textSecondary))
+        }
+        .width(min: 50, ideal: 50, max: 70)
+        .customizationID("time")
+
         TableColumn(header("BPM"), value: \.bpmSortable) { track in
             HStack(spacing: 4) {
                 TextField("BPM", text: bpmBinding(for: track))
@@ -836,14 +847,6 @@ struct LibraryView: View {
         }
         .width(min: 100, ideal: 180)
         .customizationID("comment")
-
-        TableColumn(header("Time"), value: \.durationSeconds) { track in
-            Text(formatTime(track.durationSeconds))
-                .monospacedDigit()
-                .foregroundStyle(ink(track, Theme.Palette.textSecondary))
-        }
-        .width(min: 50, ideal: 50, max: 70)
-        .customizationID("time")
     }
 
     // MARK: - Bindings
