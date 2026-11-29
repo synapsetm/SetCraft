@@ -41,6 +41,12 @@ struct ContentView: View {
             openExternalFile(url)
             return true
         }
+        // Stand des geladenen Tracks festhalten, solange er in der Liste
+        // steht: Nach einem Quellenwechsel zeigt der Player-Kopf ihn weiter
+        // an, statt auf Dateiname und «Unknown artist» zurückzufallen.
+        .onChange(of: library.trackInList(for: player.player.loadedURL), initial: true) { _, live in
+            if let live { library.rememberLoadedTrack(live) }
+        }
         .onChange(of: player.player.loadedURL, initial: true) { _, newURL in
             // Track-Datei nicht beschreiben, solange AVAudioEngine sie hält.
             library.setActiveTrack(newURL)
@@ -348,11 +354,11 @@ struct ContentView: View {
         .help(editable ? "Rating" : "Track is not in the library — rating can't be saved")
     }
 
-    /// Track gerade im Player — falls in der Library bekannt, holen wir
-    /// Titel und Artist daraus. Sonst Fallback auf den Dateinamen.
+    /// Track gerade im Player: die Zeile aus der Library, nach einem
+    /// Quellenwechsel ihr zuletzt bekannter Stand. Ohne beides Fallback auf
+    /// den Dateinamen.
     private var loadedTrack: Track? {
-        guard let url = player.player.loadedURL else { return nil }
-        return library.tracks.first(where: { $0.url == url })
+        library.loadedTrack(for: player.player.loadedURL)
     }
 
     private var titleLine: String {

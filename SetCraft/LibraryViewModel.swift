@@ -217,6 +217,18 @@ final class LibraryViewModel {
     private var blockedByActivePlayer: Set<Track.ID> = []
     private var previousActiveURL: URL?
 
+    /// Hält den Scope der Quelle des geladenen Tracks offen, solange er im
+    /// Player ist. Ohne das schliesst ein Quellenwechsel den Zugriff, und ein
+    /// Rating aus dem Player-Kopf liesse sich nach dem Entladen nicht mehr
+    /// schreiben.
+    private var activeTrackToken: SecurityScope.Token?
+
+    /// Letzter Stand des geladenen Tracks aus der Liste. Der Player-Kopf
+    /// braucht Titel, Artist und Rating auch dann, wenn gerade eine andere
+    /// Quelle angezeigt wird — sonst zeigte er nach jedem Quellenwechsel den
+    /// Dateinamen, «Unknown artist» und gesperrte Sterne (2026-11-29).
+    private(set) var loadedTrackSnapshot: Track?
+
     /// Geparkte Schreibvorgänge für Dateien, die gerade im Player laufen —
     /// über die URL gehalten, weil die Scan-ID nach einem Quellenwechsel
     /// nicht mehr in `tracks` steht. Zwei Herkünfte:
@@ -1524,10 +1536,54 @@ final class LibraryViewModel {
     /// damit dieselbe Persistenz-Pipeline läuft wie bei einer Inline-Edit
     /// in der Library-Tabelle.
     func setRating(forURL url: URL, _ rating: Rating) {
-        guard let idx = tracks.firstIndex(where: { $0.url == url && !isUnavailable($0) }) else { return }
-        guard tracks[idx].rating != rating else { return }
-        tracks[idx].rating = rating
-        scheduleSave(tracks[idx])
+        if let idx = tracks.firstIndex(where: { $0.url == url && !isUnavailable($0) }) {
+            guard tracks[idx].rating != rating else { return }
+            tracks[idx].rating = rating
+            scheduleSave(tracks[idx])
+            return
+        }
+        // Geladener Track, dessen Quelle gerade nicht angezeigt wird. Wie jeder
+        // Edit am spielenden Track erst schreiben, wenn der Player die Datei
+        // freigibt — bis dahin geparkt; den Scope hält `activeTrackToken`.
+        // Eine schon geparkte Fassung (Edit vor dem Wechsel, Analyse) ist die
+        // Basis, damit am Ende ein einziger Write alles enthält.
+        guard let snapshot = loadedTrackSnapshot, snapshot.url == url,
+              !isUnavailable(snapshot) else { return }
+        var updated = orphanedSaves[url]?.track ?? snapshot
+        guard updated.rating != rating else { return }
+        updated.rating = rating
+        loadedTrackSnapshot = updated
+        unsavedTrackIDs.insert(updated.id)
+        blockedByActivePlayer.insert(updated.id)
+        park(updated)
+    }
+
+    /// Die Zeile des Tracks an `url` in der aktuellen Liste, falls vorhanden.
+    func trackInList(for url: URL?) -> Track? {
+        guard let url else { return nil }
+        return tracks.first(where: { $0.url == url })
+    }
+
+    /// Der geladene Track für den Player-Kopf: die Zeile aus der Liste, sonst
+    /// ihr zuletzt bekannter Stand. `nil` für Dateien ausserhalb der
+    /// Bibliothek — die zeigt der Kopf weiter mit Dateinamen und ohne Rating.
+    func loadedTrack(for url: URL?) -> Track? {
+        guard let url else { return nil }
+        if let live = trackInList(for: url) { return live }
+        if let snapshot = loadedTrackSnapshot, snapshot.url == url { return snapshot }
+        return nil
+    }
+
+    /// Merkt sich den aktuellen Stand des geladenen Tracks, solange er in der
+    /// Liste steht. Holt dabei den Scope seiner Quelle nach, falls das beim
+    /// Laden noch nicht ging (Datei aus dem Finder, Quelle erst danach
+    /// angezeigt).
+    func rememberLoadedTrack(_ track: Track) {
+        guard track.url == previousActiveURL else { return }
+        loadedTrackSnapshot = track
+        if activeTrackToken == nil {
+            activeTrackToken = scopes.token(for: track.url)
+        }
     }
 
     // MARK: - Persistence
@@ -1609,6 +1665,11 @@ final class LibraryViewModel {
     func setActiveTrack(_ url: URL?) {
         let previous = previousActiveURL
         previousActiveURL = url
+        if url != previous {
+            activeTrackToken?.release()
+            activeTrackToken = url.flatMap { scopes.token(for: $0) }
+            loadedTrackSnapshot = trackInList(for: url)
+        }
         Task { [weak self, repository, previous, url] in
             await repository.setActiveTrack(url)
             await MainActor.run {
