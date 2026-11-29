@@ -22,6 +22,12 @@
 
 set -euo pipefail
 
+# Wie in release-ios.sh und release-mas.sh: xcode-select zeigt auf diesem Mac
+# auf die Command Line Tools, die kein xcodebuild haben. Ohne diese Zeile
+# scheiterte das Archive (2026-11-29), und die Versionsabfrage unten lieferte
+# vorher still leere Werte.
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+
 # ---------- Konfiguration -----------------------------------------------------
 
 readonly PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -77,6 +83,10 @@ readonly APPCAST_PUBLISHED_PATH="$PROJECT_ROOT/docs/appcast.xml"
 
 log() { printf '\n\033[1;34m▶ %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
+
+# Leere Werte hiessen: Release „v-" mit einem DMG „SetCraft--.dmg".
+[ -n "$MARKETING_VERSION" ] && [ -n "$BUILD_NUMBER" ] \
+    || die "Version oder Build-Nummer nicht lesbar – xcodebuild -showBuildSettings lieferte nichts (DEVELOPER_DIR?)."
 
 require_cmd() {
     command -v "$1" >/dev/null 2>&1 || die "Benötigter Befehl nicht gefunden: $1"
