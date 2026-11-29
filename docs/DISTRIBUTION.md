@@ -273,11 +273,15 @@ Vor jedem Release:
   monoton steigend) in der Xcode-Projektkonfiguration anheben. Im pbxproj steht
   jeder Wert **sechsmal** — Mac (DMG), Mac App Store («SetCraft DJ») und iOS,
   je Debug und Release.
-- **Mac-DMG und Mac App Store im Gleichschritt:** beide Fassungen bauen
-  dieselben Quellen, also tragen sie dieselbe Version (1.7 (29) ist im Store
-  und als DMG derselbe Stand). Die Configs des Store-Targets erkennt man an
-  `INFOPLIST_FILE = "SetCraft/Info-MAS.plist"`. Für einen Upload nur in den
-  Store (etwa nach einer Ablehnung) `BUILD_NUMBER=<n> ./scripts/release-mas.sh`.
+- **Mac-DMG und Mac App Store zählen gemeinsam:** beide Fassungen bauen
+  dieselben Quellen und teilen `MARKETING_VERSION` und die Build-Nummer.
+  Jeder Mac-Build, der hinausgeht – DMG-Release oder Store-Upload – bekommt
+  eine neue Nummer, gesetzt in **beiden** Mac-Targets. Gleiche Nummer heisst
+  damit gleicher Stand, auch wenn ein Kanal sie (noch) nicht ausgeliefert hat.
+  Stand 2026-11-29: DMG 1.7 (29) veröffentlicht; Store 1.7 (30), mit der
+  Spalte «Time» nach Artist – das DMG bekommt 30 mit dem nächsten Release.
+  Die Configs des Store-Targets erkennt man an
+  `INFOPLIST_FILE = "SetCraft/Info-MAS.plist"`.
 - **Die Build-Nummern laufen seit 1.3-16 bewusst auseinander** (Stand
   2026-10-02: Mac 19, iOS 37), weil iOS-only-Fixes eigene TestFlight-Builds
   bekommen, während für den Mac kein Release ansteht. Anzuheben ist also nur
