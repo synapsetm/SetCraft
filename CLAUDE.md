@@ -180,7 +180,7 @@ statt einen veralteten Stand als sauber zu melden.
 **Alle drei Release-Skripte prüfen das automatisch** (`release.sh`,
 `release-ios.sh`, `release-mas.sh`) — nach dem Archive, vor dem Export. Ein fehlender deutscher String bricht den Release ab, bevor etwas
 notarisiert oder zu App Store Connect hochgeladen wird. Bewusst übergehen:
-`SKIP_L10N_CHECK=1 ./scripts/release.sh`.
+`SKIP_L10N_CHECK=1 ./scripts/release-mac.sh`.
 
 ---
 
@@ -215,6 +215,10 @@ notarisiert oder zu App Store Connect hochgeladen wird. Bewusst übergehen:
   hinter `#if !MAC_APP_STORE` bzw. braucht in der Store-Fassung einen
   Freigabe-Dialog. Beide Fassungen bauen, bevor ein Mac-Schritt als fertig
   gilt. Details: `docs/DISTRIBUTION.md` §10.
+  **Releases immer zusammen:** Build-Nummer mit `scripts/bump-mac-build.sh`
+  (beide Targets), veröffentlichen nur mit `scripts/release-mac.sh` (App Store,
+  dann DMG, gleiche Nummer, gleicher Commit). `release.sh` und
+  `release-mas.sh` direkt aufgerufen brechen ab.
 - **Swift 6: ein nicht-`@Sendable`-Callback erbt die Isolation seines
   Entstehungsorts.** Ruft das Framework ihn auf einer eigenen Queue auf, prüft
   die Runtime das und der Prozess stirbt mit `EXC_BREAKPOINT` — genau so beim

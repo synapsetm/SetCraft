@@ -4,9 +4,10 @@ Anleitung, um SetCraft auszuliefern: als notarisiertes,
 automatisch-updatebares macOS-DMG **ausserhalb des App Stores** (Abschnitte
 1–7), als iOS-App über TestFlight und den App Store (Abschnitt 8) und als
 Mac-App im Mac App Store (Abschnitt 10). Das Repo enthält die fertigen
-Build-Pfade in `scripts/release.sh`, `scripts/release-ios.sh` und
-`scripts/release-mas.sh`; diese Doku erklärt, was du **einmalig** einrichten
-musst, bevor die Skripte durchlaufen.
+Build-Pfade: `scripts/release-mac.sh` veröffentlicht **beide Mac-Fassungen
+zusammen** (ruft `release-mas.sh` und `release.sh`), `scripts/release-ios.sh`
+die iPhone-App. Diese Doku erklärt, was du **einmalig** einrichten musst,
+bevor die Skripte durchlaufen.
 
 > Voraussetzung: Apple Developer Program-Mitgliedschaft (kostenpflichtig), weil
 > nur damit Zertifikate, Notarisierung und TestFlight möglich sind.
@@ -253,11 +254,14 @@ gh auth login          # GitHub-Account, Scope 'repo' aktivieren
 
 ### 3.6) Spätere Updates
 
-Pro Release brauchst du nur `MARKETING_VERSION` + `CURRENT_PROJECT_VERSION`
-anheben, committen, pushen — und dann:
+Pro Release brauchst du nur Version und Build-Nummer in beiden Mac-Targets
+anheben, committen, pushen — und dann beide Fassungen zusammen
+veröffentlichen:
 
 ```sh
-./scripts/release.sh
+./scripts/bump-mac-build.sh        # nächste Build-Nummer, beide Mac-Targets
+git commit -am "chore(mac): build …" && git push
+./scripts/release-mac.sh
 ```
 
 Das Skript erledigt von da an alles automatisch (Build → Notarize → DMG →
@@ -285,10 +289,19 @@ Vor jedem Release:
   POPM bzw. RATING/FMPS_RATING.
   Die Configs des Store-Targets erkennt man an
   `INFOPLIST_FILE = "SetCraft/Info-MAS.plist"`.
-- **Die Build-Nummern laufen seit 1.3-16 bewusst auseinander** (Stand
-  2026-10-02: Mac 19, iOS 37), weil iOS-only-Fixes eigene TestFlight-Builds
-  bekommen, während für den Mac kein Release ansteht. Anzuheben ist also nur
-  das Target, das released wird. Die iOS-Configs sind die mit
+- **Durchgesetzt von den Skripten (seit 2026-11-29):**
+  - `scripts/bump-mac-build.sh [<build> [<version>]]` setzt Build-Nummer und
+    Version in allen vier Mac-Konfigurationen zugleich (DMG und Store, je
+    Debug und Release). iOS bleibt unberührt; kleinere Nummern lehnt es ab.
+  - `scripts/release-mac.sh` ist der einzige Weg für Mac-Releases.
+    `release.sh` und `release-mas.sh` brechen ab, wenn man sie direkt
+    aufruft.
+  - Alle drei prüfen, dass beide Mac-Targets dieselbe Version und
+    Build-Nummer tragen (`scripts/mac-release-lib.sh`), und brechen sonst ab.
+- **Mac und iOS zählen seit 1.3-16 bewusst getrennt** (Stand 2026-10-02:
+  Mac 19, iOS 37), weil iOS-only-Fixes eigene TestFlight-Builds bekommen,
+  während für den Mac kein Release ansteht. Anzuheben ist also nur die
+  Plattform, die released wird — beim Mac immer beide Targets zusammen. Die iOS-Configs sind die mit
   `PRODUCT_BUNDLE_IDENTIFIER = ch.buehler.beat.SetCraft.iOS`; alternativ
   `BUILD_NUMBER=<n> ./scripts/release-ios.sh`, das überschreibt den Wert.
   `MARKETING_VERSION` bleibt gemeinsam.
@@ -306,10 +319,30 @@ Vor jedem Release:
 ## 5) Release ausführen
 
 ```sh
-./scripts/release.sh
+./scripts/release-mac.sh --check   # Stand je Kanal, ändert nichts
+./scripts/release-mac.sh           # was für diese Build-Nummer noch fehlt
 ```
 
-Das Skript ruft in dieser Reihenfolge:
+`release-mac.sh` veröffentlicht beide Mac-Fassungen aus demselben, gepushten
+Commit:
+
+1. **Prüfungen:** beide Targets mit derselben Version; die Nummer ist nicht
+   kleiner als im Sparkle-Feed oder bei App Store Connect; Arbeitsbaum
+   sauber und gepusht; Vorflug des DMG-Teils (`PREFLIGHT_ONLY=1
+   release.sh`: Zertifikat, Notarisierung, GitHub, Sparkle-CLI).
+2. **App Store** (`release-mas.sh`, §10.3). Zuerst, weil Apples Validierung
+   die strengere Hürde ist: Scheitert sie, ist noch nichts veröffentlicht.
+3. **DMG** (`release.sh`, unten). Ab hier haben DMG-Nutzer das Update.
+
+Wiederholbar: Was für diese Nummer schon erledigt ist, wird übersprungen.
+Der Store gilt als erledigt, wenn App Store Connect den Build kennt oder die
+Upload-Marke `build/mas/uploaded-<version>-<build>` vorliegt; das DMG, wenn
+GitHub-Release und Feed-Eintrag da sind. Scheitert ein Teil, holt ein zweiter
+Lauf nur ihn nach. Ein halbes DMG-Release (Release ohne Feed-Eintrag)
+benennt das Skript, statt es zu überfahren. Einreichen bleibt Handarbeit in
+App Store Connect.
+
+Der DMG-Teil `release.sh` ruft in dieser Reihenfolge:
 
 1. `xcodebuild archive`
 2. `xcodebuild -exportArchive` (Developer-ID, Hardened Runtime)
@@ -559,6 +592,15 @@ Offen, nur in App Store Connect bzw. beim Autor (im Developer-Portal unter
 
 ## 9) Troubleshooting-Häppchen
 
+- **„… veröffentlicht nur eine der beiden Mac-Fassungen"**: `release.sh` oder
+  `release-mas.sh` wurde direkt aufgerufen. Mac-Releases laufen über
+  `./scripts/release-mac.sh`. Nur im echten Notfall einzeln:
+  `ALLOW_SINGLE_MAC_RELEASE=1 ./scripts/release.sh` — dann muss der andere
+  Kanal mit derselben Nummer nachziehen.
+- **„Die beiden Mac-Fassungen laufen auseinander"**: Version oder
+  Build-Nummer der Targets `SetCraft` und `SetCraft DJ` unterscheiden sich.
+  `./scripts/bump-mac-build.sh <build>` gleicht alle vier Konfigurationen an.
+
 - **„xcode-select: error: tool 'xcodebuild' requires Xcode, but active
   developer directory '/Library/Developer/CommandLineTools'"**: Auf diesem Mac
   zeigt `xcode-select` auf die Command Line Tools. Alle drei Release-Skripte
@@ -674,8 +716,10 @@ Gleiche Quellen wie `SetCraft` (synchronisierte Ordner `SetCraft/` und
 
 ```sh
 UPLOAD=0 ./scripts/release-mas.sh   # nur bauen und lokal prüfen
-./scripts/release-mas.sh            # dazu validieren und hochladen
+./scripts/release-mac.sh            # veröffentlichen: Store und DMG zusammen (§5)
 ```
+
+Direkt aufgerufen lädt `release-mas.sh` nicht hoch (Sperre, siehe §4).
 
 Archive → Lokalisierung (`--target mas`) → .pkg-Export → lokale Prüfung
 (Installer-Signatur, „Apple Distribution", eingebettetes Profil, Sandbox ohne

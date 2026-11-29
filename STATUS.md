@@ -23,7 +23,10 @@ Letzte Aktualisierung: 2026-11-29 (Mac v1.7-31 als DMG veröffentlicht und als �
 - **Mac v1.7-31 als DMG veröffentlicht (2026-11-29)**, notarisiert, Sparkle-
   Feed live; derselbe Stand wie die Store-Fassung. Spalte «Time»
   standardmässig nach Artist. `release.sh` setzt `DEVELOPER_DIR` jetzt selbst,
-  `asc-expire-builds.sh` entscheidet je Plattform.
+  `asc-expire-builds.sh` entscheidet je Plattform. **Mac-Releases künftig
+  nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
+  `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
+  Nummer; die Einzelskripte brechen direkt aufgerufen ab.
 - **Neu in 1.7 (31) (Mac, und Core für den nächsten iOS-Build):**
   - Rating jetzt auch im Feld des Formats: `POPM` (MP3, AIFF, WAV) bzw.
     `RATING`/`FMPS_RATING` (FLAC, M4A). Vorher stand es trotz CLAUDE.md nur im

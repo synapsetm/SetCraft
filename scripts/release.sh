@@ -19,6 +19,10 @@
 #
 # Vor dem ersten Lauf siehe docs/DISTRIBUTION.md (Zertifikat, Notarytool-
 # Profil, Sparkle-Keys, GitHub-Pages aktivieren, gh auth login).
+#
+# Läuft nur aus scripts/release-mac.sh, das DMG und App-Store-Fassung
+# zusammen veröffentlicht. Direkt aufgerufen bricht es ab (Notfall:
+# ALLOW_SINGLE_MAC_RELEASE=1). PREFLIGHT_ONLY=1 prüft nur die Voraussetzungen.
 
 set -euo pipefail
 
@@ -87,6 +91,15 @@ die() { printf '\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
 # Leere Werte hiessen: Release „v-" mit einem DMG „SetCraft--.dmg".
 [ -n "$MARKETING_VERSION" ] && [ -n "$BUILD_NUMBER" ] \
     || die "Version oder Build-Nummer nicht lesbar – xcodebuild -showBuildSettings lieferte nichts (DEVELOPER_DIR?)."
+
+# Mac-Releases laufen nur zusammen mit der App-Store-Fassung, über
+# scripts/release-mac.sh, und beide Targets tragen dieselbe Version.
+# shellcheck source=scripts/mac-release-lib.sh
+source "$PROJECT_ROOT/scripts/mac-release-lib.sh"
+mac_require_combined "./scripts/release.sh" || exit 1
+mac_versions || exit 1
+[ "$MAC_VERSION" = "$MARKETING_VERSION" ] && [ "$MAC_BUILD" = "$BUILD_NUMBER" ] \
+    || die "Versionsabfrage uneinheitlich: $MARKETING_VERSION ($BUILD_NUMBER) gegen $MAC_VERSION ($MAC_BUILD)."
 
 require_cmd() {
     command -v "$1" >/dev/null 2>&1 || die "Benötigter Befehl nicht gefunden: $1"
@@ -262,6 +275,14 @@ fi
 # einen alten Commit). Idempotenz via 'gh release upload --clobber' weiter unten.
 if git rev-parse "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
     die "Git-Tag $RELEASE_TAG existiert bereits lokal. Version anheben oder Tag entfernen."
+fi
+
+# Nur die Vorflug-Checks: release-mac.sh prüft so die DMG-Voraussetzungen
+# (Zertifikat, Notarisierung, GitHub, Sparkle-CLI), bevor es etwas zu Apple
+# hochlädt — sonst stünde ein Store-Upload ohne passendes DMG da.
+if [ "${PREFLIGHT_ONLY:-0}" = "1" ]; then
+    log "Vorflug ok (PREFLIGHT_ONLY=1) – nichts gebaut."
+    exit 0
 fi
 
 # ---------- 0) Workspace säubern ---------------------------------------------

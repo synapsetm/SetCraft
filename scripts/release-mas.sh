@@ -5,7 +5,10 @@
 # signiertes .pkg, prueft es und laedt es an App Store Connect (TestFlight
 # fuer Mac). Eingereicht wird danach von Hand in App Store Connect.
 #
-# Die DMG-Fassung mit Sparkle bleibt davon unberuehrt: scripts/release.sh.
+# Laeuft nur aus scripts/release-mac.sh, das DMG und App-Store-Fassung mit
+# derselben Version zusammen veroeffentlicht. Direkt aufgerufen bricht der
+# Upload ab (Notfall: ALLOW_SINGLE_MAC_RELEASE=1); UPLOAD=0 geht immer, das
+# baut und prueft nur lokal.
 #
 # Vor dem ersten Lauf:
 #   - App «SetCraft DJ» in App Store Connect hat die Plattform macOS
@@ -13,9 +16,11 @@
 #   - API-Key wie bei release-ios.sh (~/.appstoreconnect/setcraft.env)
 #
 # Usage:
-#   ./scripts/release-mas.sh                  # Archive, Pruefung, Export, Upload
+#   ./scripts/release-mac.sh                  # so wird veroeffentlicht
 #   UPLOAD=0 ./scripts/release-mas.sh         # nur .pkg bauen und lokal pruefen
-#   BUILD_NUMBER=30 ./scripts/release-mas.sh  # sonst: Wert aus dem pbxproj
+#
+# Version und Build-Nummer kommen immer aus dem Projekt und muessen in beiden
+# Mac-Targets gleich sein (scripts/bump-mac-build.sh setzt sie zusammen).
 
 set -euo pipefail
 
@@ -54,11 +59,16 @@ readonly KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}
 
 # ---------- Versionen ------------------------------------------------------
 
-settings="$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" \
-    -configuration "$CONFIGURATION" -showBuildSettings 2>/dev/null)"
-MARKETING_VERSION="$(awk -F'= ' '/^ *MARKETING_VERSION/ {print $2; exit}' <<<"$settings" | tr -d ' ')"
-CURRENT_BUILD="$(awk -F'= ' '/^ *CURRENT_PROJECT_VERSION/ {print $2; exit}' <<<"$settings" | tr -d ' ')"
-BUILD_NUMBER="${BUILD_NUMBER:-$CURRENT_BUILD}"
+# Beide Mac-Targets muessen dieselbe Version tragen, und hochgeladen wird nur
+# im Verbund mit dem DMG (scripts/mac-release-lib.sh).
+# shellcheck source=scripts/mac-release-lib.sh
+source "$PROJECT_ROOT/scripts/mac-release-lib.sh"
+if [ "$UPLOAD" = "1" ]; then
+    mac_require_combined "./scripts/release-mas.sh" || exit 1
+fi
+mac_versions || exit 1
+readonly MARKETING_VERSION="$MAC_VERSION"
+readonly BUILD_NUMBER="$MAC_BUILD"
 
 log "Version: $MARKETING_VERSION (build $BUILD_NUMBER)"
 log "Bundle:  $BUNDLE_ID"
@@ -167,6 +177,11 @@ log "Upload an App Store Connect …"
 xcrun altool --upload-app -f "$PKG_PATH" -t macos \
     --apiKey "$ASC_API_KEY_ID" --apiIssuer "$ASC_API_ISSUER_ID"
 
+# Marke fuer release-mac.sh: Apple listet den Build erst nach ein paar
+# Minuten. Ohne Marke hielte ein zweiter Lauf in dieser Zeit den Upload fuer
+# offen und versuchte ihn erneut.
+date '+%Y-%m-%d %H:%M:%S' > "$BUILD_DIR/uploaded-$MARKETING_VERSION-$BUILD_NUMBER"
+
 cat <<EOF
 
 ✔ Upload abgeschlossen.
@@ -174,7 +189,7 @@ cat <<EOF
 Naechste Schritte:
   1. Processing dauert ~5–15 Minuten. Status: scripts/asc-status.sh
   2. TestFlight → macOS: Build intern testen (TestFlight-App auf dem Mac)
-  3. App Store → macOS-Version 1.x: Build waehlen, Texte und Screenshots
+  3. App Store → macOS-Version: Build waehlen, Texte und Screenshots
      (docs/appstore/metadata-mac.md), zur Pruefung einreichen
 
 Build: $MARKETING_VERSION ($BUILD_NUMBER)

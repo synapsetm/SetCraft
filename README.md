@@ -136,16 +136,23 @@ All screenshots use synthetic demo tracks (`scripts/appstore/make-demo-tracks.py
 - **Auto-updates** (macOS) via Sparkle 2.x, EdDSA-signed. The appcast itself
   is signed too, and an update is verified before it is unpacked. "Check for
   Updates…" menu plus a daily background poll.
-- **Distribution outside the App Store** (macOS):
-  `scripts/release.sh` produces a Developer-ID-signed, notarized, stapled
-  DMG and pushes the Sparkle appcast in one go. See `docs/DISTRIBUTION.md`.
+- **Both macOS builds ship together**: `scripts/release-mac.sh` is the only
+  way to release on the Mac. It checks that the two targets carry the same
+  version and build number (`scripts/bump-mac-build.sh` sets both), uploads
+  the App Store build first and then publishes the DMG — from the same
+  pushed commit, and re-runnable if one half fails. See
+  `docs/DISTRIBUTION.md`.
+- **Distribution outside the App Store** (macOS): the DMG half,
+  `scripts/release.sh`, produces a Developer-ID-signed, notarized, stapled
+  DMG and pushes the Sparkle appcast in one go.
 - **Mac App Store build** ("SetCraft DJ"): a second macOS target built from
   the same sources, without Sparkle and without sandbox exceptions — shipped
   as the macOS platform of the same App Store record as the iPhone app.
   `scripts/release-mas.sh` archives, checks the signed `.pkg` (installer
   signature, embedded profile, entitlements, no Sparkle) and uploads it.
 - **App Store pipelines** (iOS and macOS): `scripts/release-ios.sh` and
-  `scripts/release-mas.sh` upload to App Store Connect using an ASC API Key.
+  the App Store half of `release-mac.sh` upload to App Store Connect using an
+  ASC API Key.
   `scripts/asc-status.sh` answers "did my build make it?" from the terminal —
   platform, processing state, expiry and whether the build carries an app
   icon, straight from the App Store Connect API.
