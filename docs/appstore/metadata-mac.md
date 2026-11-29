@@ -57,16 +57,31 @@ in `docs/appstore/screenshots/mac/`. Wie bei iOS nur mit den Demo-Tracks aus
 `scripts/appstore/make-demo-tracks.py`, ohne fremde Titel, Cover oder echte
 Quellen in der Seitenleiste.
 
-Geplante Motive:
+In dieser Reihenfolge hochladen (Fach „Mac", 2880×1800):
 
-1. `1-player.png` – Track geladen und beim Drop pausiert, Bibliothek mit BPM,
-   Keys und Sternen («Friday Set»)
+1. `1-player.png` – «Rush Hour Theory» geladen und beim Drop pausiert,
+   Bibliothek mit BPM, Keys und Sternen («Friday Set»)
 2. `2-master-tempo.png` – Master-Tempo aktiv, Keys verschoben, sortiert nach
    klingendem Key
 3. `3-complete-tags.png` – Tags aus unordentlichen Dateinamen («Incoming»,
    Discogs aus)
-4. `4-context-menu.png` – Kontextmenü mit Tempo-Korrektur und Verschieben
-   (optional)
+4. `4-context-menu.png` – Kontextmenü mit Tempo-Korrektur, Verschieben und
+   Kopieren
+
+Aufgenommen am 2026-11-29 mit dem TestFlight-Build 1.7 (30) als
+Fensteraufnahme ohne Schatten (⌘⇧4, Leertaste, ⌥-Klick). Gerahmt mit
+`python3 scripts/appstore/frame-mac-screenshots.py <aufnahme> <ziel> …`:
+Fenster mittig auf dunklem Hintergrund, RGB ohne Alpha-Kanal.
+
+Für neue Aufnahmen beachten:
+
+- **Nur Demo-Quellen in der Seitenleiste.** Die Fusszeile des Tags-Blatts
+  («Library: … tagged tracks») zählt alle Tracks, die diese Installation je
+  gescannt hat, auch aus inzwischen entfernten Quellen. Bei Bild 3 stammen
+  die 247 aus dem Klick-Test; das sind nur Zahlen, keine Namen.
+- Vor «Complete tags» in «Incoming» den Player leeren (•••, «Unload»).
+- Die Spalte «Label» ausblenden: Die Demo-Tracks haben keins, sonst steht
+  überall der graue Platzhalter.
 
 ## English (U.S.)
 
