@@ -24,7 +24,7 @@ Das Projekt ist **privat / nicht-kommerziell**, und **SetCraft selbst steht unte
 (`LICENSE`) — ursprünglich, weil die GPL-Libraries aubio und libKeyFinder eingebunden waren. Seit
 2026-11-28 sind sie in keiner App mehr (eigene Tempo- und Key-Erkennung), nur noch im Mess-Harness
 `KeyBench`. Nicht-kommerziell heißt *nicht* „GPL egal": die Pflichten hängen am Verteilen, nicht am
-Geldverdienen, und verteilt wird (DMG in GitHub Releases, iOS über TestFlight). Details pro
+Geldverdienen, und verteilt wird (DMG in GitHub Releases, iOS und macOS über den App Store). Details pro
 Abhängigkeit in der Lizenztabelle im `README.md`.
 
 **iOS-Verteilung ist dadurch begrenzt** (entschieden 2026-10-02): die Builds bleiben auf den
@@ -41,6 +41,11 @@ bekommt, bleibt eine Lizenzentscheidung des Autors; bis dahin gilt die Regel obe
 veröffentlicht; die Beschränkung auf eigene Geräte ist damit aufgehoben. Vorbereitung und offene
 Schritte: `docs/DISTRIBUTION.md` §8.3, Store-Texte: `docs/appstore/metadata.md`
 (iOS) und `docs/appstore/metadata-mac.md` (macOS, §10).
+
+**Entschieden 2026-11-29 (Autor):** Die Mac-App kommt zusätzlich in den **Mac App Store**, als zweite
+Plattform von «SetCraft DJ» (Target `SetCraft DJ`, ohne Sparkle); das notarisierte DMG mit Sparkle
+bleibt. Eingereicht 2026-11-29: macOS 1.7 (31); iOS 1.4 (42) ist seit 2026-11-28 in der Prüfung.
+Details: `docs/DISTRIBUTION.md` §10.
 
 ---
 

@@ -4,25 +4,27 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-29 (Mac v1.7-29; iOS 1.4-42 zur App-Store-Prüfung eingereicht; Mac-App-Store-Fassung «SetCraft DJ» 1.7 (30) hochgeladen).
+Letzte Aktualisierung: 2026-11-29 (Mac v1.7-31 als DMG veröffentlicht und als «SetCraft DJ» 1.7 (31) im Mac App Store eingereicht; iOS 1.4-42 seit 2026-11-28 in der Prüfung).
 
 ---
 
 ## Aktueller Stand
 
 - **Phasen 0–5a komplett**, **Phase 5b (iOS-Target) voll umgesetzt**.
-- **Mac App Store (seit 2026-11-29 in Arbeit):** Target «SetCraft DJ» neben der
-  DMG-App, gleiche Quellen, Bundle-ID der iPhone-App (ein App-Datensatz für
-  beide Plattformen), ohne Sparkle und ohne Sandbox-Ausnahmen
-  (`MAC_APP_STORE`). Privacy-Manifest und Datenschutz-Link für beide
-  Mac-Fassungen. Signatur eingerichtet, `scripts/release-mas.sh` baut, prüft
-  und lädt das .pkg hoch. Klick-Test bestanden (auch M3U mit NAS-Tracks:
-  Freigabe-Dialog, danach alle aufgelöst), **1.7 (30) hochgeladen**. Die
-  Spalte «Time» steht jetzt standardmässig nach Artist. Mac-Screenshots
-  liegen in `docs/appstore/screenshots/mac/`. Build 30 wird nicht
-  eingereicht: Offen sind Build 31 mit den Korrekturen unten, dessen
-  Klick-Test und die Einreichung (`docs/DISTRIBUTION.md` §10.4).
-- **Seit 2026-11-29 (Build 31, noch nicht ausgeliefert):**
+- **Mac App Store (eingereicht 2026-11-29, 10:33, macOS 1.7 (31), „Waiting
+  for Review"):** Target «SetCraft DJ» neben der DMG-App, gleiche Quellen,
+  Bundle-ID der iPhone-App (ein App-Datensatz für beide Plattformen), ohne
+  Sparkle und ohne Sandbox-Ausnahmen (`MAC_APP_STORE`). Privacy-Manifest und
+  Datenschutz-Link für beide Mac-Fassungen. `scripts/release-mas.sh` baut,
+  prüft und lädt das .pkg hoch. Klick-Tests bestanden (auch M3U mit
+  NAS-Tracks: Freigabe-Dialog, danach alle aufgelöst). Screenshots in
+  `docs/appstore/screenshots/mac/`, Texte in `docs/appstore/metadata-mac.md`.
+  Build 30 ging nur nach TestFlight (`docs/DISTRIBUTION.md` §10.4).
+- **Mac v1.7-31 als DMG veröffentlicht (2026-11-29)**, notarisiert, Sparkle-
+  Feed live; derselbe Stand wie die Store-Fassung. Spalte «Time»
+  standardmässig nach Artist. `release.sh` setzt `DEVELOPER_DIR` jetzt selbst,
+  `asc-expire-builds.sh` entscheidet je Plattform.
+- **Neu in 1.7 (31) (Mac, und Core für den nächsten iOS-Build):**
   - Rating jetzt auch im Feld des Formats: `POPM` (MP3, AIFF, WAV) bzw.
     `RATING`/`FMPS_RATING` (FLAC, M4A). Vorher stand es trotz CLAUDE.md nur im
     Kommentar. Gelesen wird mit Rückfall auf diese Felder, so kommen
@@ -31,7 +33,7 @@ Letzte Aktualisierung: 2026-11-29 (Mac v1.7-29; iOS 1.4-42 zur App-Store-Prüfun
   - Mac: «Save» beim Beenden schreibt auch, was am Player hängt.
   - iOS 1.4 (42) schreibt noch kein POPM; die Store-Beschreibung («Bewertungs-
     Tag») gilt ab der nächsten iOS-Version.
-- **Mac v1.7-29 und iOS 1.4-41 (TestFlight), beide vom 2026-11-28:** eigene
+- **Davor: Mac v1.7-29 und iOS 1.4-41 (TestFlight), beide vom 2026-11-28:** eigene
   Key-Erkennung (`ChromaKeyAnalyzer`) und Tempo-Erkennung (`OnsetTempoAnalyzer`) auf
   beiden Plattformen, Tempo und Key in einem Lese-Durchgang (0.39 s pro 7-min-Track).
   aubio und libKeyFinder sind aus beiden Apps entfernt (nur noch `KeyBench`), TagLib

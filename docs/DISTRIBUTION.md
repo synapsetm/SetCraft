@@ -278,11 +278,11 @@ Vor jedem Release:
   Jeder Mac-Build, der hinausgeht – DMG-Release oder Store-Upload – bekommt
   eine neue Nummer, gesetzt in **beiden** Mac-Targets. Gleiche Nummer heisst
   damit gleicher Stand, auch wenn ein Kanal sie (noch) nicht ausgeliefert hat.
-  Stand 2026-11-29: DMG 1.7 (29) veröffentlicht; Store 1.7 (31). Build 30
-  war nur ein Zwischenstand in TestFlight. 31 bringt die Spalte «Time» nach
-  Artist, den Player-Kopf beim Quellenwechsel, «Save» beim Beenden und das
-  Rating in POPM bzw. RATING/FMPS_RATING. Das DMG bekommt 31 mit dem
-  nächsten Release.
+  Stand 2026-11-29: beide Kanäle auf **1.7 (31)**, das DMG veröffentlicht
+  (`v1.7-31`), die Store-Fassung eingereicht. Build 30 war nur ein
+  Zwischenstand in TestFlight. 31 bringt die Spalte «Time» nach Artist, den
+  Player-Kopf beim Quellenwechsel, «Save» beim Beenden und das Rating in
+  POPM bzw. RATING/FMPS_RATING.
   Die Configs des Store-Targets erkennt man an
   `INFOPLIST_FILE = "SetCraft/Info-MAS.plist"`.
 - **Die Build-Nummern laufen seit 1.3-16 bewusst auseinander** (Stand
@@ -454,7 +454,7 @@ signiert mit `Apple Distribution: Beat Buehler (D75S77JA58)`.
 ### 8.1b) Alte Builds ablaufen lassen
 
 ```sh
-scripts/asc-expire-builds.sh              # alles ausser dem neuesten VALID
+scripts/asc-expire-builds.sh              # je Plattform alles ausser dem neuesten VALID
 scripts/asc-expire-builds.sh --dry-run    # nur zeigen
 ```
 
@@ -463,10 +463,20 @@ und Build 19 gleichzeitig aktiv, waehrend 20 und 18 abgelaufen waren. Wer dann
 in TestFlight auf „Installieren" tippt, testet womoeglich einen Stand, dessen
 Fehler laengst behoben sind.
 
-**Sicherheitsregel:** behalten wird immer der neueste Build mit
-`processingState == VALID`. Ist der neueste noch in Verarbeitung, bricht das
-Skript ab — sonst bliebe fuer die Dauer der Verarbeitung nichts Installierbares
-auf dem Geraet. Also: erst `asc-status.sh`, dann ablaufen lassen.
+**Sicherheitsregeln** (seit 2026-11-29 je Plattform, weil der Datensatz iOS
+und macOS mit getrennten Build-Nummern führt — vorher hätte das Skript nur
+einen einzigen Build für beide behalten und den Mac-Build in der Prüfung
+ablaufen lassen):
+
+- Behalten wird je Plattform der neueste Build mit `processingState ==
+  VALID`. Ist der neueste einer Plattform noch in Verarbeitung, bleibt diese
+  Plattform unangetastet — sonst gäbe es für die Dauer der Verarbeitung
+  nichts Installierbares.
+- Ein Build, der an einer App-Store-Version hängt (eingereicht, in Prüfung,
+  freigegeben), läuft nie ab.
+- Ein abgelaufener TestFlight-Build startet nicht mehr, auch nicht der schon
+  installierte. Also: erst `asc-status.sh`, dann `--dry-run`, dann ablaufen
+  lassen.
 
 Der schreibende Zugriff laeuft ueber `asc_api_patch` in `scripts/asc-auth.sh`
 (vorher konnte der Helfer nur GET).
@@ -484,6 +494,11 @@ Der schreibende Zugriff laeuft ueber `asc_api_patch` in `scripts/asc-auth.sh`
 
 **Entschieden 2026-11-28 (Autor): gratis, alle Länder.** Vorbereitet ist im
 Projekt:
+
+> **Nachtrag 2026-11-29:** iOS 1.4 (42) schreibt das Rating nur als Sterne in
+> den Kommentar. POPM bzw. RATING/FMPS_RATING kamen erst danach dazu, die
+> iPhone-App bekommt sie mit dem nächsten Build. Bis dahin greift der Satz
+> zum «Bewertungs-Tag» in der iOS-Beschreibung vor.
 
 - `SetCraft iOS/PrivacyInfo.xcprivacy`: UserDefaults (`CA92.1`), Datei-
   Zeitstempel freigegebener Musikdateien (`3B52.1`), Laufzeit seit
@@ -543,6 +558,14 @@ Offen, nur in App Store Connect bzw. beim Autor (im Developer-Portal unter
 ---
 
 ## 9) Troubleshooting-Häppchen
+
+- **„xcode-select: error: tool 'xcodebuild' requires Xcode, but active
+  developer directory '/Library/Developer/CommandLineTools'"**: Auf diesem Mac
+  zeigt `xcode-select` auf die Command Line Tools. Alle drei Release-Skripte
+  setzen `DEVELOPER_DIR` seit 2026-11-29 selbst (bei `release.sh` fehlte es,
+  der erste Anlauf von 1.7-31 brach daran ab). Einzelne `xcodebuild`-,
+  `xcrun`- und `swift test`-Aufrufe brauchen weiter
+  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` davor.
 
 - **„Keine signierfaehige Developer ID Application-Identity"**: Zertifikat
   nicht im Login-Keychain, nicht verifiziert — oder ohne privaten Schlüssel.
@@ -670,7 +693,7 @@ und Prüfer-Hinweise: `docs/appstore/metadata-mac.md`.
   erscheint er unter dem App-Namen). Wer nach `ch.buehler.beat.SetCraft.iOS`
   sucht, findet nichts und schliesst fälschlich, die App sei nie gelaufen.
 
-### 10.4) Stand (2026-11-29)
+### 10.4) Stand (eingereicht 2026-11-29, 10:33: macOS 1.7 Build 31, „Waiting for Review")
 
 Erledigt:
 
@@ -681,12 +704,18 @@ Erledigt:
   aufgelöst. Bei «Choose folder…» fragt macOS nichts zusätzlich – der
   Auswahldialog *ist* die Freigabe. Die einmalige Rückfrage der DMG-Fassung
   kommt von deren `/Volumes/`-Ausnahme.
-- **1.7 (30) hochgeladen** (Validierung und Upload ohne Fehler).
+- 1.7 (30) hochgeladen, aber nicht eingereicht: Ihm fehlen die Korrekturen
+  aus den Screenshots (Player-Kopf beim Quellenwechsel, «Save» beim Beenden)
+  und das Rating in POPM.
+- Mac-Screenshots (2880×1800) in `docs/appstore/screenshots/mac/`,
+  aufgenommen mit dem TestFlight-Build 30.
+- **1.7 (31) hochgeladen und eingereicht**, Texte aus
+  `docs/appstore/metadata-mac.md`. Dasselbe 1.7 (31) ist als DMG
+  veröffentlicht (`v1.7-31`).
 
 Offen:
 
-- Mac-Screenshots mit den Demo-Tracks (16:10: 1280×800, 1440×900, 2560×1600
-  oder 2880×1800), aus einer Bibliothek ohne echte Quellen.
-- In App Store Connect: Build 30 an die macOS-Version hängen, Texte und
-  Prüfer-Hinweise aus `docs/appstore/metadata-mac.md`,
-  Screenshots, einreichen.
+- Ergebnis der Prüfung abwarten. Bei Ablehnung: Text aus dem Resolution
+  Center, Korrektur, neuer Build (32) für **beide** Mac-Targets.
+- Build 30 in TestFlight kann mit `asc-expire-builds.sh` ablaufen, sobald
+  die TestFlight-Installation in `/Applications` auf 31 aktualisiert ist.

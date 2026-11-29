@@ -6,9 +6,13 @@ beat-matched chops.
 
 ### macOS
 
-| Player & Library | Complete missing tags |
+| Player & Library | Master tempo |
 |:---:|:---:|
-| ![macOS — Player & Library](docs/screenshots/mac/main.png) | ![macOS — Complete missing tags](docs/screenshots/mac/complete-tags.png) |
+| ![macOS — Player & Library](docs/screenshots/mac/main.png) | ![macOS — Master tempo, keys shifted](docs/screenshots/mac/master-tempo.png) |
+| **Complete missing tags** | **Track context menu** |
+| ![macOS — Complete missing tags](docs/screenshots/mac/complete-tags.png) | ![macOS — Track context menu](docs/screenshots/mac/context-menu.png) |
+
+All screenshots use synthetic demo tracks (`scripts/appstore/make-demo-tracks.py`).
 
 ### iOS
 
@@ -135,13 +139,19 @@ beat-matched chops.
 - **Distribution outside the App Store** (macOS):
   `scripts/release.sh` produces a Developer-ID-signed, notarized, stapled
   DMG and pushes the Sparkle appcast in one go. See `docs/DISTRIBUTION.md`.
-- **TestFlight pipeline** (iOS): `scripts/release-ios.sh` archives, exports
-  and uploads to App Store Connect using an ASC API Key.
+- **Mac App Store build** ("SetCraft DJ"): a second macOS target built from
+  the same sources, without Sparkle and without sandbox exceptions — shipped
+  as the macOS platform of the same App Store record as the iPhone app.
+  `scripts/release-mas.sh` archives, checks the signed `.pkg` (installer
+  signature, embedded profile, entitlements, no Sparkle) and uploads it.
+- **App Store pipelines** (iOS and macOS): `scripts/release-ios.sh` and
+  `scripts/release-mas.sh` upload to App Store Connect using an ASC API Key.
   `scripts/asc-status.sh` answers "did my build make it?" from the terminal —
-  processing state, expiry and whether the build carries an app icon, straight
-  from the App Store Connect API. `scripts/asc-expire-builds.sh` then expires
-  everything but the newest valid build, so testers cannot install a stale one
-  by accident.
+  platform, processing state, expiry and whether the build carries an app
+  icon, straight from the App Store Connect API.
+  `scripts/asc-expire-builds.sh` then expires everything but the newest valid
+  build of each platform — never one that is submitted or live — so testers
+  cannot install a stale one by accident.
 - **About panel** with full license and copyright listings for the bundled
   open-source libraries and a link back to the repo (GPL §6 compliant).
 
@@ -281,7 +291,9 @@ the MPL, MIT or Boost licences.
 > and Apple's distribution terms clash with GPLv3 §10 (the reason VLC was
 > pulled from the App Store in 2011). Since 2026-11-28 the apps contain none,
 > so that obstacle is gone. Decided the same day: the iOS app goes to the App
-> Store, free and worldwide — preparation in `docs/DISTRIBUTION.md` §8.3.
+> Store, free and worldwide — preparation in `docs/DISTRIBUTION.md` §8.3. The
+> Mac app followed on 2026-11-29 as the second platform of the same record
+> ("SetCraft DJ", §10); the notarized DMG with Sparkle stays available.
 
 ### Sources for the in-house key detection
 

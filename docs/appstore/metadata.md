@@ -5,6 +5,11 @@ für die Mac-App stehen in [`metadata-mac.md`](metadata-mac.md). Längen sind
 geprüft (Apple zählt Zeichen; Stichwörter: höchstens 100 Zeichen, Kommas ohne
 Leerzeichen).
 
+Hinweis (2026-11-29): Der Satz zum «Bewertungs-Tag» in der Beschreibung greift
+vor. 1.4 (42) schreibt das Rating nur in den Kommentar, POPM bzw.
+RATING/FMPS_RATING kommen mit dem nächsten iOS-Build (`docs/DISTRIBUTION.md`
+§8.3).
+
 Bewusst weggelassen: Namen anderer DJ-Software und der Begriff „Camelot" –
 Apple-Richtlinie 2.3.7 verbietet fremde Marken in Stichwörtern, und in den
 übrigen Texten bringen sie nur Risiko. Der Discogs-Satz am Ende der
