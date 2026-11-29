@@ -657,15 +657,33 @@ temporäre Ausnahmen und ohne `get-task-allow`, kein Sparkle, Bundle-ID,
 Build-Nummer, Privacy-Manifest) → `altool --validate-app` → Upload. Danach in
 TestFlight auf dem Mac testen und in App Store Connect einreichen. Store-Texte
 und Prüfer-Hinweise: `docs/appstore/metadata.md`, Abschnitt «macOS».
+`scripts/asc-status.sh` zeigt iOS- und Mac-Builds mit Plattform.
 
-### 10.4) Offen (Stand 2026-11-29)
+- altool meldet beim Upload `ERROR: Failed to create URL for
+  'CDUploaderStateInfoResumeFilePath'` – harmlos: Es gibt keinen
+  abgebrochenen Upload fortzusetzen. Entscheidend ist «UPLOAD SUCCEEDED».
+- Der Sandbox-Container der Store-Fassung heisst nicht nach der Bundle-ID,
+  sondern `~/Library/Containers/<UUID>/` (neues macOS-Verhalten; im Finder
+  erscheint er unter dem App-Namen). Wer nach `ch.buehler.beat.SetCraft.iOS`
+  sucht, findet nichts und schliesst fälschlich, die App sei nie gelaufen.
 
-- In App Store Connect der App «SetCraft DJ» die Plattform **macOS**
-  hinzufügen, Version **1.7**. Ohne sie lehnt App Store Connect Validierung
-  und Upload ab (geprüft 2026-11-29: der Datensatz hat nur iOS).
-- Klick-Test der Store-Fassung (Schema «SetCraft DJ» in Xcode): Ordner
-  freigeben, Analyse, Tags schreiben, M3U mit Tracks auf dem NAS (der
-  Freigabe-Dialog muss erscheinen), Öffnen aus dem Finder.
+### 10.4) Stand (2026-11-29)
+
+Erledigt:
+
+- Plattform **macOS** (1.7) in App Store Connect angelegt. Ohne sie lehnt
+  App Store Connect Validierung und Upload ab.
+- Klick-Test der Store-Fassung bestanden, auch M3U mit Tracks auf dem NAS:
+  16 Einträge als «kein Zugriff» erkannt, nach der Ordner-Freigabe alle
+  aufgelöst. Bei «Choose folder…» fragt macOS nichts zusätzlich – der
+  Auswahldialog *ist* die Freigabe. Die einmalige Rückfrage der DMG-Fassung
+  kommt von deren `/Volumes/`-Ausnahme.
+- **1.7 (30) hochgeladen** (Validierung und Upload ohne Fehler).
+
+Offen:
+
 - Mac-Screenshots mit den Demo-Tracks (16:10: 1280×800, 1440×900, 2560×1600
-  oder 2880×1800).
-- Erst dann Upload, TestFlight, Einreichung.
+  oder 2880×1800), aus einer Bibliothek ohne echte Quellen.
+- In App Store Connect: Build 30 an die macOS-Version hängen, Texte und
+  Prüfer-Hinweise aus `docs/appstore/metadata.md` (Abschnitt «macOS»),
+  Screenshots, einreichen.

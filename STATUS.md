@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-29 (Mac v1.7-29; iOS 1.4-42 zur App-Store-Prüfung eingereicht; Mac-App-Store-Fassung «SetCraft DJ» gebaut, noch nicht hochgeladen).
+Letzte Aktualisierung: 2026-11-29 (Mac v1.7-29; iOS 1.4-42 zur App-Store-Prüfung eingereicht; Mac-App-Store-Fassung «SetCraft DJ» 1.7 (30) hochgeladen).
 
 ---
 
@@ -15,9 +15,11 @@ Letzte Aktualisierung: 2026-11-29 (Mac v1.7-29; iOS 1.4-42 zur App-Store-Prüfun
   DMG-App, gleiche Quellen, Bundle-ID der iPhone-App (ein App-Datensatz für
   beide Plattformen), ohne Sparkle und ohne Sandbox-Ausnahmen
   (`MAC_APP_STORE`). Privacy-Manifest und Datenschutz-Link für beide
-  Mac-Fassungen. Signatur eingerichtet, `scripts/release-mas.sh` baut und
-  prüft das .pkg. Offen: Plattform macOS in App Store Connect, Klick-Test,
-  Mac-Screenshots, Upload und Einreichung (`docs/DISTRIBUTION.md` §10).
+  Mac-Fassungen. Signatur eingerichtet, `scripts/release-mas.sh` baut, prüft
+  und lädt das .pkg hoch. Klick-Test bestanden (auch M3U mit NAS-Tracks:
+  Freigabe-Dialog, danach alle aufgelöst), **1.7 (30) hochgeladen**. Die
+  Spalte «Time» steht jetzt standardmässig nach Artist (DMG folgt mit Build
+  30). Offen: Mac-Screenshots und Einreichung (`docs/DISTRIBUTION.md` §10.4).
 - **Mac v1.7-29 und iOS 1.4-41 (TestFlight), beide vom 2026-11-28:** eigene
   Key-Erkennung (`ChromaKeyAnalyzer`) und Tempo-Erkennung (`OnsetTempoAnalyzer`) auf
   beiden Plattformen, Tempo und Key in einem Lese-Durchgang (0.39 s pro 7-min-Track).
