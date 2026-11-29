@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # asc-status.sh — fragt App Store Connect nach dem Zustand der hochgeladenen
-# iOS-Builds, ohne Browser.
+# Builds (iOS und, seit 2026-11-29, macOS), ohne Browser.
 #
 # Beantwortet die zwei Fragen, die nach einem Upload anstehen:
 #   * Ist der Build fertig verarbeitet (PROCESSING -> VALID) und nicht abgelaufen?
@@ -69,26 +69,32 @@ to_local() {
         || printf '%s' "$1"
 }
 
+# Die Plattform steht nicht am Build, sondern an seiner Vorabversion
+# (preReleaseVersion) – darum mitladen und zuordnen. Sortiert nach Upload,
+# nicht nach Nummer: iOS und macOS zählen getrennt.
 log "Builds (neueste zuerst)"
-while IFS=$'\t' read -r version state uploaded expired has_icon; do
+while IFS=$'\t' read -r version platform state uploaded expired has_icon; do
     [ -n "$version" ] || continue
-    printf '   Build %-4s %-12s hochgeladen %s%s%s\n' \
-        "$version" "$state" "$(to_local "$uploaded")" \
+    printf '   Build %-4s %-7s %-12s hochgeladen %s%s%s\n' \
+        "$version" "$platform" "$state" "$(to_local "$uploaded")" \
         "$([ "$expired" = "true" ] && printf '  [abgelaufen]')" \
         "$([ "$has_icon" = "false" ] && printf '  [OHNE ICON]')"
-done < <(api "/v1/builds?filter%5Bapp%5D=$app_id&limit=$limit&sort=-version" | jq -r '
-    .data[] | .attributes
-    | [.version, .processingState, .uploadedDate,
-       (.expired | tostring), (.iconAssetToken != null | tostring)] | @tsv')
+done < <(api "/v1/builds?filter%5Bapp%5D=$app_id&limit=$limit&sort=-uploadedDate&include=preReleaseVersion" | jq -r '
+    (reduce (.included // [])[] as $i ({}; .[$i.id] = $i.attributes.platform)) as $platform
+    | .data[]
+    | [.attributes.version,
+       ($platform[.relationships.preReleaseVersion.data.id // ""] // "?"),
+       .attributes.processingState, .attributes.uploadedDate,
+       (.attributes.expired | tostring), (.attributes.iconAssetToken != null | tostring)] | @tsv')
 
 log "App-Store-Versionen"
 versions="$(api "/v1/apps/$app_id/appStoreVersions?limit=5")"
-while read -r version_id version_string state; do
+while read -r version_id platform version_string state; do
     [ -n "$version_id" ] || continue
     linked="$(api "/v1/appStoreVersions/$version_id/build" \
               | jq -r '.data.attributes.version // "keiner"')"
-    printf '   %-8s %-24s Build: %s\n' "$version_string" "$state" "$linked"
-done < <(jq -r '.data[] | "\(.id) \(.attributes.versionString) \(.attributes.appVersionState // .attributes.appStoreState)"' <<<"$versions")
+    printf '   %-7s %-8s %-24s Build: %s\n' "$platform" "$version_string" "$state" "$linked"
+done < <(jq -r '.data[] | "\(.id) \(.attributes.platform) \(.attributes.versionString) \(.attributes.appVersionState // .attributes.appStoreState)"' <<<"$versions")
 
 cat <<'NOTE'
 
