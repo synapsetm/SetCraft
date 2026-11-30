@@ -4,13 +4,20 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-29 (Mac v1.7-31 als DMG veröffentlicht und als «SetCraft DJ» 1.7 (31) im Mac App Store eingereicht; iOS 1.4-42 seit 2026-11-28 in der Prüfung).
+Letzte Aktualisierung: 2026-11-30 (iOS 1.4 (42) am 2026-11-30 freigegeben, im App Store: https://apps.apple.com/app/id6776962620; Mac v1.7-31 als DMG veröffentlicht, «SetCraft DJ» 1.7 (31) im Mac App Store in der Prüfung).
 
 ---
 
 ## Aktueller Stand
 
 - **Phasen 0–5a komplett**, **Phase 5b (iOS-Target) voll umgesetzt**.
+- **iOS 1.4 (42) im App Store (freigegeben 2026-11-30):** «SetCraft DJ»,
+  gratis, weltweit, automatische Veröffentlichung; bis die App in der Suche
+  auftaucht, kann es bis zu 24 Stunden dauern. Link: https://apps.apple.com/app/id6776962620
+  (dieselbe Apple-ID gilt später für die Mac-Fassung). Offen aus der Freigabe:
+  Die Beschreibung verspricht ein «Bewertungs-Tag», das erst die nächste
+  iOS-Version schreibt (s. u.) — Werbetext ohne Prüfung anpassbar, die
+  Beschreibung nur mit einer neuen Version.
 - **Mac App Store (eingereicht 2026-11-29, 10:33, macOS 1.7 (31), „Waiting
   for Review"):** Target «SetCraft DJ» neben der DMG-App, gleiche Quellen,
   Bundle-ID der iPhone-App (ein App-Datensatz für beide Plattformen), ohne
@@ -116,13 +123,14 @@ Letzte Aktualisierung: 2026-11-29 (Mac v1.7-31 als DMG veröffentlicht und als �
   mitwachsende Waveform.
   v1.0-11 hatte einen Kaltstart-Bug (Öffnen aus dem Finder erzeugte kein
   Fenster, s. u.) und sollte übersprungen werden.
-- **iOS-Release:** 1.4 (Build 42) in TestFlight (hochgeladen 2026-11-28 22:53,
-  VALID; Build 41 abgelaufen). Inhalt siehe oben unter „Mac v1.7-29 und iOS 1.4-41",
+- **iOS-Release:** 1.4 (Build 42) **im App Store, freigegeben 2026-11-30**
+  (https://apps.apple.com/app/id6776962620) — hochgeladen 2026-11-28 22:53,
+  VALID; Build 41 abgelaufen. Inhalt siehe oben unter „Mac v1.7-29 und iOS 1.4-41",
   dazu der Fix für veraltete Wiedergabe-Kopien (`4404a81`; erkennt eine unter
   gleichem Namen ersetzte Datei). **Am 2026-11-28 um 23:55 im App Store zur
   Prüfung eingereicht** („SetCraft DJ", gratis, weltweit, automatische
   Veröffentlichung nach der Freigabe; iPhone-App nicht auf Apple-Silicon-Macs
-  und Vision Pro).
+  und Vision Pro), **am 2026-11-30 freigegeben**.
   Davor 1.3 (Build 40, 2026-11-21, VALID). Gegenüber 39 neu: App-Icon mit dem Motiv des Mac-Icons (randlos,
   `docs/icon/ios/render_ios_icon.py`) und GRDB 7.12.0.
   39 (hochgeladen 2026-11-21 10:57, gleichentags abgelaufen) war das

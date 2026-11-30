@@ -4,6 +4,10 @@ A DJ-oriented music player for **macOS** and **iOS** (iPhone), written in
 Swift / SwiftUI. Native, no streaming — your files, your library, your
 beat-matched chops.
 
+**iPhone:** [SetCraft DJ on the App Store](https://apps.apple.com/app/id6776962620) (free).
+**Mac:** notarized DMG from [GitHub Releases](https://github.com/synapsetm/SetCraft/releases);
+the Mac App Store version is in review.
+
 ### macOS
 
 | Player & Library | Master tempo |
@@ -303,7 +307,8 @@ the MPL, MIT or Boost licences.
 > and Apple's distribution terms clash with GPLv3 §10 (the reason VLC was
 > pulled from the App Store in 2011). Since 2026-11-28 the apps contain none,
 > so that obstacle is gone. Decided the same day: the iOS app goes to the App
-> Store, free and worldwide — preparation in `docs/DISTRIBUTION.md` §8.3. The
+> Store, free and worldwide — preparation in `docs/DISTRIBUTION.md` §8.3;
+> version 1.4 (42) was approved on 2026-11-30 ([App Store](https://apps.apple.com/app/id6776962620)). The
 > Mac app followed on 2026-11-29 as the second platform of the same record
 > ("SetCraft DJ", §10); the notarized DMG with Sparkle stays available.
 
