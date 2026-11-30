@@ -101,9 +101,11 @@ struct Acknowledgement: Identifiable {
         Copyright © Scott Wheeler and the TagLib contributors.
 
         TagLib is used unmodified under the Mozilla Public License, version 1.1 \
-        (https://www.mozilla.org/MPL/1.1/). Its source code is available at \
+        (full text below). Its source code is available at \
         https://taglib.org and https://github.com/taglib/taglib.
-        """
+
+
+        """ + LicenseTexts.mpl11
     )
 
     static let utfcpp = Acknowledgement(

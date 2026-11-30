@@ -138,10 +138,11 @@ struct SetCraftApp: App {
     static let privacyPolicyURL = URL(string: "https://synapsetm.github.io/SetCraft/privacy.html")!
 
     /// Eigenes About-Fenster mit Lizenz- und Quell-Hinweisen für die genutzten
-    /// Open-Source-Bibliotheken. LGPL/MPL (TagLib), MIT und BSL verlangen
+    /// Open-Source-Bibliotheken. MPL 1.1 (TagLib), MIT und BSL verlangen
     /// Copyright + Lizenz-Nennung; der GitHub-Link am Ende liefert die Quelle
-    /// von SetCraft (GPLv3+) und das Build-Skript für TagLib (Relinken nach
-    /// LGPL). aubio, libKeyFinder und FFTW sind seit 2026-11-28 nicht mehr in
+    /// von SetCraft (GPLv3+) und das Build-Skript für TagLib. TagLib ist ohne
+    /// die LGPL-only-Tracker-Module gebaut und damit ganz MPL 1.1; deren
+    /// Volltext steht am Ende der Credits. aubio, libKeyFinder und FFTW sind seit 2026-11-28 nicht mehr in
     /// der App, nur noch im Mess-Harness KeyBench.
     private func showAboutPanel() {
         let credits = NSMutableAttributedString()
@@ -160,8 +161,10 @@ struct SetCraftApp: App {
 
         add("SetCraft uses the following open-source libraries:\n\n")
 
-        add("TagLib (LGPLv2.1 / MPL)\n", headAttrs)
-        add("© Scott Wheeler et al. — https://taglib.org\n\n")
+        add("TagLib (Mozilla Public License 1.1)\n", headAttrs)
+        add("© Scott Wheeler and the TagLib contributors. Used unmodified under " +
+            "the MPL 1.1 (full text below). Source: https://taglib.org and " +
+            "https://github.com/taglib/taglib\n\n")
 
         add("utfcpp (Boost Software License 1.0)\n", headAttrs)
         add("© Nemanja Trifunovic\n\n")
@@ -190,6 +193,9 @@ struct SetCraftApp: App {
         var linkAttrs = bodyAttrs
         linkAttrs[.link] = Self.privacyPolicyURL
         add(Self.privacyPolicyURL.absoluteString + "\n", linkAttrs)
+
+        add("\nMozilla Public License 1.1 (TagLib)\n\n", headAttrs)
+        add(LicenseTexts.mpl11, bodyAttrs)
 
         NSApplication.shared.orderFrontStandardAboutPanel(options: [
             NSApplication.AboutPanelOptionKey.credits: credits

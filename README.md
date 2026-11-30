@@ -296,7 +296,7 @@ the MPL, MIT or Boost licences.
 
 | Dependency | Version | License | Linkage | Distribution impact | Compliance artifact |
 |---|---|---|---|---|---|
-| TagLib | 2.3.2 | MPL 1.1 (alternatively LGPLv2.1) | static, built without the tracker modules (`WITH_MOD=OFF`) | MPL: notice and where TagLib's (unmodified) source is available; two tracker-module files are LGPL-only and are left out, so the whole build is usable under the MPL | `Vendor/TagLib/build-taglib.sh` |
+| TagLib | 2.3.2 | MPL 1.1 (alternatively LGPLv2.1) | static, built without the tracker modules (`WITH_MOD=OFF`) | MPL: notice and where TagLib's (unmodified) source is available; two tracker-module files are LGPL-only and are left out, so the whole build is usable under the MPL | `Vendor/TagLib/build-taglib.sh`; full MPL 1.1 text in the About panel (macOS) and About sheet (iOS) |
 | utfcpp | 4.1.1 | Boost SL 1.0 | header-only, inside TagLib | permissive, attribution only | About panel |
 | GRDB.swift | 7.x | MIT | SwiftPM | permissive, attribution only | About panel |
 | Sparkle | 2.10.x | MIT | SwiftPM (macOS only) | permissive, attribution only | About panel |
