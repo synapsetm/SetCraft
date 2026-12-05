@@ -9,14 +9,14 @@
 /* Begin PBXBuildFile section */
 		A001000000000000000000A3 /* SetCraftCore in Frameworks */ = {isa = PBXBuildFile; productRef = A001000000000000000000A2 /* SetCraftCore */; };
 		A001000000000000000000D3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A001000000000000000000D2 /* Sparkle */; };
-		C6EC61722FD0BD7900BE2CE0 /* SetCraftCore in Frameworks */ = {isa = PBXBuildFile; productRef = C6EC61712FD0BD7900BE2CE0 /* SetCraftCore */; };
 		A0020000000000000000000A /* SetCraftCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00200000000000000000009 /* SetCraftCore */; };
+		C6EC61722FD0BD7900BE2CE0 /* SetCraftCore in Frameworks */ = {isa = PBXBuildFile; productRef = C6EC61712FD0BD7900BE2CE0 /* SetCraftCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A00200000000000000000008 /* SetCraft DJ.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SetCraft DJ.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C63B1E272FCC6D8800CEB823 /* SetCraft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SetCraft.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C6EC61652FD0BD2C00BE2CE0 /* SetCraft iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SetCraft iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		A00200000000000000000008 /* SetCraft DJ.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SetCraft DJ.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -40,6 +40,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		A001000000000000000000E1 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		C63B1E292FCC6D8800CEB823 /* SetCraft */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -54,14 +59,17 @@
 			path = "SetCraft iOS";
 			sourceTree = "<group>";
 		};
-		A001000000000000000000E1 /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Shared;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A00200000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0020000000000000000000A /* SetCraftCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C63B1E242FCC6D8800CEB823 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -76,14 +84,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				C6EC61722FD0BD7900BE2CE0 /* SetCraftCore in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A00200000000000000000003 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A0020000000000000000000A /* SetCraftCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +129,30 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A00200000000000000000001 /* SetCraft DJ */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00200000000000000000005 /* Build configuration list for PBXNativeTarget "SetCraft DJ" */;
+			buildPhases = (
+				A00200000000000000000002 /* Sources */,
+				A00200000000000000000003 /* Frameworks */,
+				A00200000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A001000000000000000000E1 /* Shared */,
+				C63B1E292FCC6D8800CEB823 /* SetCraft */,
+			);
+			name = "SetCraft DJ";
+			packageProductDependencies = (
+				A00200000000000000000009 /* SetCraftCore */,
+			);
+			productName = "SetCraft DJ";
+			productReference = A00200000000000000000008 /* SetCraft DJ.app */;
+			productType = "com.apple.product-type.application";
+		};
 		C63B1E262FCC6D8800CEB823 /* SetCraft */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = C63B1E322FCC6D8A00CEB823 /* Build configuration list for PBXNativeTarget "SetCraft" */;
@@ -142,8 +166,8 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				C63B1E292FCC6D8800CEB823 /* SetCraft */,
 				A001000000000000000000E1 /* Shared */,
+				C63B1E292FCC6D8800CEB823 /* SetCraft */,
 			);
 			name = SetCraft;
 			packageProductDependencies = (
@@ -167,8 +191,8 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				C6EC61662FD0BD2C00BE2CE0 /* SetCraft iOS */,
 				A001000000000000000000E1 /* Shared */,
+				C6EC61662FD0BD2C00BE2CE0 /* SetCraft iOS */,
 			);
 			name = "SetCraft iOS";
 			packageProductDependencies = (
@@ -176,30 +200,6 @@
 			);
 			productName = "SetCraft iOS";
 			productReference = C6EC61652FD0BD2C00BE2CE0 /* SetCraft iOS.app */;
-			productType = "com.apple.product-type.application";
-		};
-		A00200000000000000000001 /* SetCraft DJ */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A00200000000000000000005 /* Build configuration list for PBXNativeTarget "SetCraft DJ" */;
-			buildPhases = (
-				A00200000000000000000002 /* Sources */,
-				A00200000000000000000003 /* Frameworks */,
-				A00200000000000000000004 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				C63B1E292FCC6D8800CEB823 /* SetCraft */,
-				A001000000000000000000E1 /* Shared */,
-			);
-			name = "SetCraft DJ";
-			packageProductDependencies = (
-				A00200000000000000000009 /* SetCraftCore */,
-			);
-			productName = "SetCraft DJ";
-			productReference = A00200000000000000000008 /* SetCraft DJ.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -212,14 +212,14 @@
 				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
+					A00200000000000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+					};
 					C63B1E262FCC6D8800CEB823 = {
 						CreatedOnToolsVersion = 26.5;
 					};
 					C6EC61642FD0BD2C00BE2CE0 = {
 						CreatedOnToolsVersion = 26.5;
-					};
-					A00200000000000000000001 = {
-						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -250,6 +250,13 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A00200000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C63B1E252FCC6D8800CEB823 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -264,16 +271,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00200000000000000000004 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00200000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXResourcesBuildPhase section */
-
-/* Begin PBXSourcesBuildPhase section */
 		C63B1E232FCC6D8800CEB823 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -288,16 +295,75 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00200000000000000000002 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		A00200000000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "SetCraft/SetCraft-MAS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 31;
+				DEVELOPMENT_TEAM = D75S77JA58;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SetCraft/Info-MAS.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "SetCraft DJ";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.7;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.buehler.beat.SetCraft.iOS;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "MAC_APP_STORE $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A00200000000000000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "SetCraft/SetCraft-MAS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 31;
+				DEVELOPMENT_TEAM = D75S77JA58;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SetCraft/Info-MAS.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "SetCraft DJ";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.7;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.buehler.beat.SetCraft.iOS;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "MAC_APP_STORE $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 		C63B1E302FCC6D8A00CEB823 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -579,75 +645,18 @@
 			};
 			name = Release;
 		};
-		A00200000000000000000006 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "SetCraft/SetCraft-MAS.entitlements";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 31;
-				DEVELOPMENT_TEAM = D75S77JA58;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "SetCraft/Info-MAS.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "SetCraft DJ";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 26.5;
-				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = ch.buehler.beat.SetCraft.iOS;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "MAC_APP_STORE $(inherited)";
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-			};
-			name = Debug;
-		};
-		A00200000000000000000007 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "SetCraft/SetCraft-MAS.entitlements";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 31;
-				DEVELOPMENT_TEAM = D75S77JA58;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "SetCraft/Info-MAS.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "SetCraft DJ";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 26.5;
-				MARKETING_VERSION = 1.7;
-				PRODUCT_BUNDLE_IDENTIFIER = ch.buehler.beat.SetCraft.iOS;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "MAC_APP_STORE $(inherited)";
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A00200000000000000000005 /* Build configuration list for PBXNativeTarget "SetCraft DJ" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00200000000000000000006 /* Debug */,
+				A00200000000000000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		C63B1E222FCC6D8800CEB823 /* Build configuration list for PBXProject "SetCraft" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -671,15 +680,6 @@
 			buildConfigurations = (
 				C6EC616D2FD0BD2D00BE2CE0 /* Debug */,
 				C6EC616E2FD0BD2D00BE2CE0 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		A00200000000000000000005 /* Build configuration list for PBXNativeTarget "SetCraft DJ" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A00200000000000000000006 /* Debug */,
-				A00200000000000000000007 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -714,12 +714,12 @@
 			package = A001000000000000000000D1 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
 		};
-		C6EC61712FD0BD7900BE2CE0 /* SetCraftCore */ = {
+		A00200000000000000000009 /* SetCraftCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A001000000000000000000A1 /* XCLocalSwiftPackageReference "SetCraftCore" */;
 			productName = SetCraftCore;
 		};
-		A00200000000000000000009 /* SetCraftCore */ = {
+		C6EC61712FD0BD7900BE2CE0 /* SetCraftCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A001000000000000000000A1 /* XCLocalSwiftPackageReference "SetCraftCore" */;
 			productName = SetCraftCore;
