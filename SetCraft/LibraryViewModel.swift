@@ -670,25 +670,15 @@ final class LibraryViewModel {
 
     // MARK: - Export als M3U8
 
-    /// Exportiert die angezeigte Liste in der aktuellen Sortierung als M3U8;
-    /// ist eine Auswahl aktiv, nur die Auswahl. Einträge ohne Datei werden
-    /// übersprungen und im Abschlussdialog gezählt. Geschrieben werden die
-    /// Werte aus dem Tag (Artist, Titel, Dauer) — nie Wiedergabewerte.
+    /// Exportiert die angezeigte Liste in der aktuellen Sortierung als M3U8,
+    /// oder nur die Auswahl — das entscheidet das Feld «Exportieren» im
+    /// Dialog (`ExportScope`). Einträge ohne Datei werden übersprungen und im
+    /// Abschlussdialog gezählt. Geschrieben werden die Werte aus dem Tag
+    /// (Artist, Titel, Dauer) — nie Wiedergabewerte.
     func exportPlaylist() {
-        let visible = visibleTracks
-        let chosen = selectedTrackIDs.isEmpty
-            ? visible
-            : visible.filter { selectedTrackIDs.contains($0.id) }
-        let items = chosen.map { track in
-            var item = M3UWriter.Item(track: track)
-            if isUnavailable(track) { item.url = nil }
-            return item
-        }
-        guard items.contains(where: { $0.url != nil }) else {
-            let alert = NSAlert()
-            alert.messageText = String(localized: "Nothing to export")
-            alert.informativeText = String(localized: "The list contains no tracks with a file.")
-            alert.runModal()
+        let scope = ExportScope(visible: visibleTracks, selectedIDs: selectedTrackIDs)
+        guard scope.all.contains(where: { !isUnavailable($0) }) else {
+            showNothingToExport()
             return
         }
 
@@ -705,11 +695,11 @@ final class LibraryViewModel {
             String(localized: "Relative to playlist")
         ])
         popup.selectItem(at: UserDefaults.standard.bool(forKey: relativeKey) ? 1 : 0)
-        let label = NSTextField(labelWithString: String(localized: "Paths:"))
-        let row = NSStackView(views: [label, popup])
-        row.orientation = .horizontal
-        row.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
-        panel.accessoryView = row
+        let scopePopup = scope.makePopup()
+        panel.accessoryView = Self.exportAccessory([
+            scopePopup.map { (String(localized: "Export:"), $0) },
+            (String(localized: "Paths:"), popup),
+        ].compactMap { $0 })
 
         guard panel.runModal() == .OK, var target = panel.url else { return }
         if !["m3u8", "m3u"].contains(target.pathExtension.lowercased()) {
@@ -718,11 +708,76 @@ final class LibraryViewModel {
         let relative = popup.indexOfSelectedItem == 1
         UserDefaults.standard.set(relative, forKey: relativeKey)
 
+        let items = scope.tracks(choosing: scopePopup).map { track in
+            var item = M3UWriter.Item(track: track)
+            if isUnavailable(track) { item.url = nil }
+            return item
+        }
+        guard items.contains(where: { $0.url != nil }) else {
+            showNothingToExport()
+            return
+        }
         let result = M3UWriter.write(items, pathStyle: relative ? .relative(toPlaylistAt: target) : .absolute)
         Task { [weak self, target, result] in
             let error = await Self.writeExport(result.data, to: target)
             self?.showExportSummary(result, target: target, error: error)
         }
+    }
+
+    private func showNothingToExport() {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Nothing to export")
+        alert.informativeText = String(localized: "The list contains no tracks with a file.")
+        alert.runModal()
+    }
+
+    /// Was ein Export umfasst: die ganze sichtbare Liste oder die Auswahl.
+    ///
+    /// Eine einzelne markierte Zeile ist meist nur der Cursor, nicht die
+    /// Absicht, genau diesen Track zu exportieren — exportiert wurde dann
+    /// aber nur er, und man musste erst alles markieren oder die Quelle
+    /// wechseln. Deshalb fragt der Dialog: bei einer Zeile mit «Alle Tracks»
+    /// vorbelegt, bei mehreren mit «Auswahl». Ohne Auswahl, oder wenn alles
+    /// markiert ist, gibt es nichts zu wählen und das Feld fehlt.
+    struct ExportScope {
+        let all: [Track]
+        let selection: [Track]
+
+        init(visible: [Track], selectedIDs: Set<Track.ID>) {
+            all = visible
+            selection = visible.filter { selectedIDs.contains($0.id) }
+        }
+
+        var offersChoice: Bool { !selection.isEmpty && selection.count < all.count }
+
+        func makePopup() -> NSPopUpButton? {
+            guard offersChoice else { return nil }
+            let popup = NSPopUpButton(frame: .zero, pullsDown: false)
+            popup.addItems(withTitles: [
+                String(localized: "All tracks in the list (\(all.count))"),
+                String(localized: "Selection (\(selection.count))"),
+            ])
+            popup.selectItem(at: selection.count > 1 ? 1 : 0)
+            return popup
+        }
+
+        func tracks(choosing popup: NSPopUpButton?) -> [Track] {
+            popup?.indexOfSelectedItem == 1 ? selection : all
+        }
+    }
+
+    /// Zeilen «Bezeichnung: Auswahlfeld» untereinander, für die Speichern-
+    /// Dialoge der Exporte. Bezeichnungen rechtsbündig in einer Spalte.
+    private static func exportAccessory(_ rows: [(label: String, control: NSView)]) -> NSView {
+        let grid = NSGridView(views: rows.map { row in
+            [NSTextField(labelWithString: row.label), row.control]
+        })
+        grid.column(at: 0).xPlacement = .trailing
+        grid.rowSpacing = 6
+        grid.columnSpacing = 8
+        let container = NSStackView(views: [grid])
+        container.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+        return container
     }
 
     /// Eigene Queue fürs Schreiben: das Ziel kann auf dem NAS liegen.
@@ -772,19 +827,16 @@ final class LibraryViewModel {
 
     // MARK: - Export als CSV
 
-    /// Exportiert die angezeigte Liste in der aktuellen Sortierung als CSV;
-    /// ist eine Auswahl aktiv, nur die Auswahl. Anders als beim M3U8 bleiben
-    /// Einträge ohne Datei drin — die Liste ist hier ein Dokument, keine
-    /// Abspielliste. Spalten und Formate: `TrackListCSV`.
+    /// Exportiert die angezeigte Liste in der aktuellen Sortierung als CSV,
+    /// oder nur die Auswahl (Feld «Exportieren», `ExportScope`). Anders als
+    /// beim M3U8 bleiben Einträge ohne Datei drin — die Liste ist hier ein
+    /// Dokument, keine Abspielliste. Spalten und Formate: `TrackListCSV`.
     ///
     /// Bei globalem Master-BPM kommt eine Spalte mit dem klingenden Key dazu.
     /// Massgeblich ist der Stand beim Export.
     func exportCSV() {
-        let visible = visibleTracks
-        let chosen = selectedTrackIDs.isEmpty
-            ? visible
-            : visible.filter { selectedTrackIDs.contains($0.id) }
-        guard !chosen.isEmpty else { return }
+        let scope = ExportScope(visible: visibleTracks, selectedIDs: selectedTrackIDs)
+        guard !scope.all.isEmpty else { return }
 
         let panel = NSSavePanel()
         panel.title = String(localized: "Export list as CSV")
@@ -805,11 +857,11 @@ final class LibraryViewModel {
         let saved = UserDefaults.standard.string(forKey: separatorKey)
             .flatMap(CSVWriter.Separator.init(rawValue:)) ?? .semicolon
         popup.selectItem(at: separators.firstIndex(of: saved) ?? 0)
-        let label = NSTextField(labelWithString: String(localized: "Separator:"))
-        let row = NSStackView(views: [label, popup])
-        row.orientation = .horizontal
-        row.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
-        panel.accessoryView = row
+        let scopePopup = scope.makePopup()
+        panel.accessoryView = Self.exportAccessory([
+            scopePopup.map { (String(localized: "Export:"), $0) },
+            (String(localized: "Separator:"), popup),
+        ].compactMap { $0 })
 
         guard panel.runModal() == .OK, var target = panel.url else { return }
         if target.pathExtension.lowercased() != "csv" {
@@ -818,6 +870,7 @@ final class LibraryViewModel {
         let separator = separators[max(0, popup.indexOfSelectedItem)]
         UserDefaults.standard.set(separator.rawValue, forKey: separatorKey)
 
+        let chosen = scope.tracks(choosing: scopePopup)
         let data = TrackListCSV(separator: separator, masterBPM: soundingContext.masterBPM)
             .data(for: chosen)
         let count = chosen.count

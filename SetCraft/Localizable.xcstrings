@@ -904,6 +904,26 @@
         }
       }
     },
+    "Export:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportieren:"
+          }
+        }
+      }
+    },
+    "All tracks in the list (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Tracks der Liste (%lld)"
+          }
+        }
+      }
+    },
     "Export playlist" : {
       "localizations" : {
         "de" : {
