@@ -4,15 +4,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>SetCraft</title>
         <item>
-            <title>1.7</title>
-            <pubDate>Sun, 29 Nov 2026 10:39:27 +0100</pubDate>
-            <sparkle:version>31</sparkle:version>
-            <sparkle:shortVersionString>1.7</sparkle:shortVersionString>
+            <title>1.7.1</title>
+            <pubDate>Sat, 05 Dec 2026 18:07:33 +0100</pubDate>
+            <sparkle:version>32</sparkle:version>
+            <sparkle:shortVersionString>1.7.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.5</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/synapsetm/SetCraft/releases/download/v1.7-31/SetCraft-1.7-31.dmg" length="6438903" type="application/octet-stream" sparkle:edSignature="u94ocqvwtDxNcqt8RX5YFlR/yw4S5L+9+PkppqzsJ5ru5OCl2q+AfNrh5xwz6advlms2v+yh5WggqvTkpnsXBw=="></enclosure>
+            <enclosure url="https://github.com/synapsetm/SetCraft/releases/download/v1.7.1-32/SetCraft-1.7.1-32.dmg" length="6526043" type="application/octet-stream" sparkle:edSignature="28UenMrPneIgrfGGqkozhQoTjlsZu1jBR+6PKVID3LSbPDHblaod4RpT982uqloNXp/wtsGJWUGjFAqQPkrGBA=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: hwn0Y9Iaw23luqa04FLGLham5CPFbVgavR3L6M2bpshrBoTq36PeVNVVmyAqyKb6kn7yG3mDd6fGDrcexm4IAw==
-length: 1041
+edSignature: dJT1G5xux4CsmyACB7EPYTmv/MgbdjVRthk2VzroDRQHIbPdBZ6DaZBt8/9ksxAT6OVji26hK7AL4WIbbFWACQ==
+length: 1049
 -->
