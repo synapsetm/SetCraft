@@ -57,7 +57,10 @@ public struct OnsetTempoAnalyzer: BPMAnalyzer {
     public func gridDrift(url: URL, bpm: Double) async throws -> GridDrift? {
         try await withCheckedThrowingContinuation { continuation in
             Self.queue.async {
-                continuation.resume(with: Result { try BeatTracker(config: self.config).drift(try self.onsetSignal(url: url), bpm: bpm) })
+                continuation.resume(with: Result {
+                    let signal = try self.onsetSignal(url: url)
+                    return BeatTracker(config: self.config).drift(signal, bpm: bpm)
+                })
             }
         }
     }

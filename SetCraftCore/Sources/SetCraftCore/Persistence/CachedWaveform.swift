@@ -25,7 +25,7 @@ public struct CachedWaveform: Codable, FetchableRecord, PersistableRecord, Senda
         var blob = Data()
         blob.reserveCapacity(data.bins.count * 4 * MemoryLayout<Float>.size)
         for b in data.bins {
-            var values: [Float] = [b.rms, b.bass, b.mid, b.high]
+            let values: [Float] = [b.rms, b.bass, b.mid, b.high]
             values.withUnsafeBufferPointer { ptr in
                 if let base = ptr.baseAddress {
                     blob.append(

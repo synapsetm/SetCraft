@@ -234,9 +234,11 @@ public final class PlaybackCache: @unchecked Sendable {
     static func readStamp(of target: URL) -> SourceStamp? {
         let length = getxattr(target.path, stampAttribute, nil, 0, 0, 0)
         guard length > 0 else { return nil }
-        var buffer = [CChar](repeating: 0, count: length + 1)
+        var buffer = [UInt8](repeating: 0, count: length)
         guard getxattr(target.path, stampAttribute, &buffer, length, 0, 0) == length else { return nil }
-        let parts = String(cString: buffer).split(separator: " ")
+        // Geschrieben ohne Null-Terminator (`strlen`), gelesen genau `length`
+        // Bytes — also direkt dekodieren.
+        let parts = String(decoding: buffer, as: UTF8.self).split(separator: " ")
         guard parts.count == 2, let size = Int64(parts[0]), let seconds = Double(parts[1]) else { return nil }
         return SourceStamp(size: size, modified: Date(timeIntervalSince1970: seconds))
     }
