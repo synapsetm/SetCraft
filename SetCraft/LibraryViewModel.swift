@@ -1381,13 +1381,28 @@ final class LibraryViewModel {
     /// gesammelt gemeldet; der ErrorChip macht die Liste voll lesbar. Bewusst
     /// kein automatisches Umbenennen („Track 2.mp3") — in einer DJ-Bibliothek
     /// ist eine stille Dublette schlimmer als eine klare Meldung.
+    ///
+    /// Noch nicht geschriebene Edits (Debounce läuft, oder der Write wartet
+    /// auf den Player, weil der Track gerade spielt) kämen mit einer reinen
+    /// Dateikopie nicht mit: `copyItem` kopiert den Stand auf der Platte, und
+    /// der spätere Write zielt auf das Original. Deshalb bekommt die Kopie
+    /// diesen Stand nach dem Kopieren selbst geschrieben. Das Original fasst
+    /// das bewusst nicht an — der gespielte Track wird erst beim
+    /// Track-Wechsel geschrieben, wie bisher (CLAUDE.md: nie in den gerade
+    /// abgespielten Track schreiben).
     @MainActor
     func copyTracks(_ tracks: [Track], to folder: URL) {
         let fm = FileManager.default
         // Quell-Dateien liegen in der aktiven Quelle — deren Scope muss über
         // den ganzen Lauf offen bleiben.
         let token = scopes.tokenForActiveSource()
-        Task { [weak self, tracks, folder, token] in
+        // Jetzt festhalten, nicht erst im Task: das ist der Stand, den der
+        // Nutzer beim Kopieren vor sich hat.
+        let unsaved = Dictionary(
+            tracks.compactMap { track in unsavedState(for: track.url).map { (track.url, $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        Task { [weak self, tracks, folder, token, unsaved] in
             defer { token?.release() }
             var failures: [String] = []
             var copiedCount = 0
@@ -1408,6 +1423,18 @@ final class LibraryViewModel {
                     copiedCount += 1
                 } catch {
                     failures.append("‘\(src.lastPathComponent)’: \(error.localizedDescription)")
+                    continue
+                }
+                guard let pending = unsaved[track.url], let self else { continue }
+                var copy = pending
+                copy.url = dst
+                copy.playCount = 0
+                do {
+                    try await self.repository.save(copy)
+                } catch {
+                    failures.append(String(
+                        localized: "‘\(src.lastPathComponent)’: copied, but unsaved changes could not be written to the copy: \(error.localizedDescription)"
+                    ))
                 }
             }
             await MainActor.run { [weak self] in
@@ -1560,6 +1587,18 @@ final class LibraryViewModel {
         unsavedTrackIDs.insert(updated.id)
         blockedByActivePlayer.insert(updated.id)
         park(updated)
+    }
+
+    /// Der noch nicht geschriebene Stand der Datei an `url`, oder `nil`, wenn
+    /// Datei und Bibliothek übereinstimmen. Eine Listenzeile mit offenem Edit
+    /// geht vor: sie ist während des Debounce neuer als eine geparkte Fassung.
+    /// Ohne Zeile zählt die geparkte (Edit am Player-Kopf nach einem
+    /// Quellenwechsel, Analyse-Ergebnis).
+    private func unsavedState(for url: URL) -> Track? {
+        if let row = trackInList(for: url), unsavedTrackIDs.contains(row.id) {
+            return row
+        }
+        return orphanedSaves[url]?.track
     }
 
     /// Die Zeile des Tracks an `url` in der aktuellen Liste, falls vorhanden.

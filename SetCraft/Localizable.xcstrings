@@ -100,6 +100,16 @@
         }
       }
     },
+    "‘%@’: copied, but unsaved changes could not be written to the copy: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“: kopiert, aber die ungespeicherten Änderungen liessen sich nicht in die Kopie schreiben: %2$@"
+          }
+        }
+      }
+    },
     "‘%@’ already exists in this folder — skipped." : {
       "localizations" : {
         "de" : {
