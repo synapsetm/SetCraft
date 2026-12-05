@@ -924,6 +924,16 @@
         }
       }
     },
+    "Show cover in large size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover gross anzeigen"
+          }
+        }
+      }
+    },
     "Export playlist" : {
       "localizations" : {
         "de" : {

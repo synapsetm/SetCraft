@@ -95,6 +95,7 @@ Für neue Aufnahmen beachten:
 - If a file with the same name already exists at the destination, SetCraft DJ now asks: keep both, replace or cancel. This applies to copying, moving and dropping files.
 - Unsaved edits such as a new rating now go along when you copy or move a track, including the one that is playing.
 - The Modified column updates right after SetCraft DJ writes tags.
+- Click the cover in the player to see it in large size.
 - About SetCraft shows the full licence text of TagLib.
 ```
 
@@ -152,6 +153,7 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 - Liegt am Ziel schon eine Datei mit gleichem Namen, fragt SetCraft DJ jetzt nach: beide behalten, ersetzen oder abbrechen. Das gilt beim Kopieren, Verschieben und Hineinziehen.
 - Ungespeicherte Änderungen wie eine neue Bewertung gehen beim Kopieren und Verschieben mit, auch beim laufenden Track.
 - Die Spalte «Geändert» zeigt das neue Datum gleich nach dem Schreiben der Tags.
+- Ein Klick aufs Cover im Player zeigt es gross.
 - «Über SetCraft» zeigt den vollständigen Lizenztext von TagLib.
 ```
 

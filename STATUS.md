@@ -50,6 +50,7 @@ Letzte Aktualisierung: 2026-12-05 (Mac 1.7.1 (32) vorbereitet, noch nicht veröf
   - Ungespeicherte Edits ziehen beim Kopieren und Verschieben mit, auch beim
     laufenden Track (Umleitung Player-Adresse → neuer Ort).
   - Spalte «Modified» nach eigenem Tag-Write sofort aktuell.
+  - Klick aufs Cover im Player-Kopf zeigt es gross (Popover, bis 512 pt).
   - TagLib-Lizenztext (MPL 1.1) im About-Fenster (`bb23665`, auch iOS-Code,
     dort erst mit dem nächsten iOS-Build).
   - Offen, bewusst so gelassen: Thread-Checker meldet Priority Inversion in
