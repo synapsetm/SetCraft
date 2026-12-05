@@ -1744,6 +1744,20 @@ final class LibraryViewModel {
         }
     }
 
+    /// Trägt das Änderungsdatum nach einem eigenen Write in die Liste ein.
+    /// Sonst zeigt die Spalte «Modified» bis zum nächsten Scan den alten Stand
+    /// — bei frisch heruntergeladenen Dateien oft ein Platzhalter wie
+    /// 30.11.1979, obwohl BPM und Key längst in der Datei stehen (2026-12-05).
+    /// Alle Zeilen derselben Datei, auch Duplikate in einer Playlist.
+    private func noteWritten(_ url: URL, modified: Date) {
+        for idx in tracks.indices where tracks[idx].url == url {
+            tracks[idx].modifiedDate = modified
+        }
+        if loadedTrackSnapshot?.url == url {
+            loadedTrackSnapshot?.modifiedDate = modified
+        }
+    }
+
     private func performSave(_ track: Track) async {
         guard !isUnavailable(track) else { return }
         // Safety-Net: hält den Scope mindestens für die Dauer des
@@ -1751,10 +1765,11 @@ final class LibraryViewModel {
         let token = scopes.token(for: track.url)
         defer { token?.release() }
         do {
-            try await repository.save(track)
+            let modified = try await repository.save(track, force: false)
             unsavedTrackIDs.remove(track.id)
             blockedByActivePlayer.remove(track.id)
             unpark(track)
+            noteWritten(track.url, modified: modified)
             lastWriteError = nil
         } catch let error as TagLibTrackStore.StoreError {
             if case .fileInUse = error {
@@ -2145,7 +2160,8 @@ final class LibraryViewModel {
         if let key = result.key { fresh.key = key }
 
         do {
-            try await repository.save(fresh)
+            let modified = try await repository.save(fresh, force: false)
+            noteWritten(fresh.url, modified: modified)
             lastWriteError = nil
         } catch let error as TagLibTrackStore.StoreError {
             if case .fileInUse = error {
