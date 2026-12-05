@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-11-30 (iOS 1.4 (42) am 2026-11-30 freigegeben, im App Store: https://apps.apple.com/app/id6776962620; Mac v1.7-31 als DMG veröffentlicht, «SetCraft DJ» 1.7 (31) im Mac App Store in der Prüfung).
+Letzte Aktualisierung: 2026-12-05 (Mac 1.7.1 (32) vorbereitet, noch nicht veröffentlicht; «SetCraft DJ» 1.7 (31) am 2026-12-05 „In Review"; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620).
 
 ---
 
@@ -18,8 +18,8 @@ Letzte Aktualisierung: 2026-11-30 (iOS 1.4 (42) am 2026-11-30 freigegeben, im Ap
   Die Beschreibung verspricht ein «Bewertungs-Tag», das erst die nächste
   iOS-Version schreibt (s. u.) — Werbetext ohne Prüfung anpassbar, die
   Beschreibung nur mit einer neuen Version.
-- **Mac App Store (eingereicht 2026-11-29, 10:33, macOS 1.7 (31), „Waiting
-  for Review"):** Target «SetCraft DJ» neben der DMG-App, gleiche Quellen,
+- **Mac App Store (eingereicht 2026-11-29, 10:33, macOS 1.7 (31); am
+  2026-12-05 „In Review"):** Target «SetCraft DJ» neben der DMG-App, gleiche Quellen,
   Bundle-ID der iPhone-App (ein App-Datensatz für beide Plattformen), ohne
   Sparkle und ohne Sandbox-Ausnahmen (`MAC_APP_STORE`). Privacy-Manifest und
   Datenschutz-Link für beide Mac-Fassungen. `scripts/release-mas.sh` baut,
@@ -34,6 +34,27 @@ Letzte Aktualisierung: 2026-11-30 (iOS 1.4 (42) am 2026-11-30 freigegeben, im Ap
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
+- **Mac 1.7.1 (32) vorbereitet (2026-12-05), noch nicht veröffentlicht.**
+  Version in beiden Mac-Targets angehoben; veröffentlicht wird mit
+  `scripts/release-mac.sh` (DMG sofort, Store-Build liegt bereit, bis 1.7 (31)
+  durch die Prüfung ist). „What's New" in `docs/appstore/metadata-mac.md`.
+  Neu gegenüber 1.7 (31), alle per Klick-Test bestätigt:
+  - Liste als CSV exportieren (`CSVWriter` im Core, `TrackListCSV`), mit
+    Spalte «Key @ <BPM> BPM» bei globalem Master-Tempo. Trennzeichen wählbar.
+  - M3U8- und CSV-Export fragen «Alle Tracks der Liste / Auswahl»; eine
+    einzelne markierte Zeile ist auf «Alle» vorbelegt.
+  - Namenskonflikt beim Kopieren, Verschieben, Hineinziehen: Rückfrage
+    «Beide behalten / Ersetzen / Abbrechen» mit «Für alle übernehmen».
+    Ersetzen legt die alte Datei in den Papierkorb (NAS: gelöscht), nie die
+    Datei im Player.
+  - Ungespeicherte Edits ziehen beim Kopieren und Verschieben mit, auch beim
+    laufenden Track (Umleitung Player-Adresse → neuer Ort).
+  - Spalte «Modified» nach eigenem Tag-Write sofort aktuell.
+  - TagLib-Lizenztext (MPL 1.1) im About-Fenster (`bb23665`, auch iOS-Code,
+    dort erst mit dem nächsten iOS-Build).
+  - Offen, bewusst so gelassen: Thread-Checker meldet Priority Inversion in
+    `AVAudioPlayerNode.stop()` (Pause/Seek/Load auf dem Main Thread), Warten
+    liegt in AVFoundation; drei Deprecations in `PCMLoader` (AVAsset-Sync-API).
 - **Neu in 1.7 (31) (Mac, und Core für den nächsten iOS-Build):**
   - Rating jetzt auch im Feld des Formats: `POPM` (MP3, AIFF, WAV) bzw.
     `RATING`/`FMPS_RATING` (FLAC, M4A). Vorher stand es trotz CLAUDE.md nur im

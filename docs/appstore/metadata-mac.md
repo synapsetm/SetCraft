@@ -1,7 +1,7 @@
 # App Store – Texte für SetCraft DJ (macOS)
 
 Zum Kopieren nach App Store Connect, Plattform **macOS** der App «SetCraft
-DJ». Stand 2026-11-29, Version 1.7 (Build 31), eingereicht am selben Tag. Die
+DJ». Stand 2026-12-05: 1.7 (31) in der Prüfung, 1.7.1 (32) vorbereitet. Die
 Texte für iOS stehen in
 [`metadata.md`](metadata.md). Längen sind geprüft: Apple zählt Zeichen,
 Stichwörter höchstens 100 Zeichen, Kommas ohne Leerzeichen.
@@ -19,14 +19,15 @@ Altersfreigabe, Preis und Länder.
 
 **Je Plattform** (hier eintragen): Werbetext, Beschreibung, Stichwörter,
 Support- und Marketing-URL, Copyright, Screenshots, Prüfer-Hinweise. „What's
-New" entfällt, 1.7 ist die erste Mac-Version.
+New" entfiel bei 1.7, der ersten Mac-Version; ab 1.7.1 steht es je Sprache
+unten.
 
 | Feld | Wert |
 |---|---|
 | Support-URL | https://github.com/synapsetm/SetCraft/issues |
 | Marketing-URL | https://github.com/synapsetm/SetCraft |
 | Copyright | 2026 Beat Bühler |
-| Build | 1.7 (31) – nicht 30, dem fehlen Korrekturen und POPM |
+| Build | 1.7 (31) – nicht 30, dem fehlen Korrekturen und POPM; danach 1.7.1 (32) |
 | Freigabe | automatisch nach der Prüfung (wie bei iOS) |
 
 ## Was in den Mac-Texten anders ist als bei iOS
@@ -86,6 +87,17 @@ Für neue Aufnahmen beachten:
 
 ## English (U.S.)
 
+**What's New in 1.7.1**
+
+```
+- Export the list as CSV, with every column and the file path. With a global master tempo, an extra column shows the key each track sounds in at that tempo.
+- When exporting, choose the whole list or just the selection. A single highlighted row no longer limits the export to that one track.
+- If a file with the same name already exists at the destination, SetCraft DJ now asks: keep both, replace or cancel. This applies to copying, moving and dropping files.
+- Unsaved edits such as a new rating now go along when you copy or move a track, including the one that is playing.
+- The Modified column updates right after SetCraft DJ writes tags.
+- About SetCraft shows the full licence text of TagLib.
+```
+
 **Promotional Text** (170)
 
 ```
@@ -131,6 +143,17 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.7.1** (What's New)
+
+```
+- Liste als CSV exportieren, mit allen Spalten und dem Dateipfad. Bei globalem Master-Tempo zeigt eine zusätzliche Spalte, in welchem Key jeder Track bei diesem Tempo klingt.
+- Beim Exportieren wählst du, ob die ganze Liste oder nur die Auswahl. Eine einzelne markierte Zeile beschränkt den Export nicht mehr auf diesen Track.
+- Liegt am Ziel schon eine Datei mit gleichem Namen, fragt SetCraft DJ jetzt nach: beide behalten, ersetzen oder abbrechen. Das gilt beim Kopieren, Verschieben und Hineinziehen.
+- Ungespeicherte Änderungen wie eine neue Bewertung gehen beim Kopieren und Verschieben mit, auch beim laufenden Track.
+- Die Spalte «Geändert» zeigt das neue Datum gleich nach dem Schreiben der Tags.
+- «Über SetCraft» zeigt den vollständigen Lizenztext von TagLib.
+```
 
 **Werbetext** (170)
 

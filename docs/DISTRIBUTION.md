@@ -740,7 +740,7 @@ und Prüfer-Hinweise: `docs/appstore/metadata-mac.md`.
   erscheint er unter dem App-Namen). Wer nach `ch.buehler.beat.SetCraft.iOS`
   sucht, findet nichts und schliesst fälschlich, die App sei nie gelaufen.
 
-### 10.4) Stand (eingereicht 2026-11-29, 10:33: macOS 1.7 Build 31, „Waiting for Review")
+### 10.4) Stand (eingereicht 2026-11-29, 10:33: macOS 1.7 Build 31; am 2026-12-05 „In Review", 1.7.1 (32) vorbereitet)
 
 Erledigt:
 
