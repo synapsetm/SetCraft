@@ -110,6 +110,16 @@
         }
       }
     },
+    "‘%@’: moved, but unsaved changes could not be written: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“: verschoben, aber die ungespeicherten Änderungen liessen sich nicht schreiben: %2$@"
+          }
+        }
+      }
+    },
     "‘%@’ already exists in this folder — skipped." : {
       "localizations" : {
         "de" : {

@@ -233,6 +233,20 @@ final class LibraryViewModel {
     /// Dateinamen, «Unknown artist» und gesperrte Sterne (2026-11-29).
     private(set) var loadedTrackSnapshot: Track?
 
+    /// Wo die Datei des geladenen Tracks jetzt liegt, falls sie während der
+    /// Wiedergabe verschoben wurde. Der Player hält sie offen und kennt nur die
+    /// Adresse von beim Laden (`previousActiveURL`) — Edits aus dem
+    /// Player-Kopf und geparkte Writes müssen aber an den neuen Ort. Gilt nur
+    /// für den geladenen Track und fällt beim nächsten Track-Wechsel weg.
+    private var loadedTrackRelocation: URL?
+
+    /// Die Adresse, unter der die Datei an `url` jetzt liegt. Nur für den
+    /// geladenen Track nach einem Verschieben verschieden von `url`.
+    private func currentLocation(of url: URL) -> URL {
+        if url == previousActiveURL, let moved = loadedTrackRelocation { return moved }
+        return url
+    }
+
     /// Geparkte Schreibvorgänge für Dateien, die gerade im Player laufen —
     /// über die URL gehalten, weil die Scan-ID nach einem Quellenwechsel
     /// nicht mehr in `tracks` steht. Zwei Herkünfte:
@@ -1309,6 +1323,11 @@ final class LibraryViewModel {
     /// = `copyItem` + anschliessendes `removeItem` auf der Quelle.
     /// Konflikte (`fileExists` am Ziel) werden geskippt mit Eintrag in den
     /// Sammel-Fehler — der ErrorChip macht ihn voll lesbar.
+    ///
+    /// Noch nicht geschriebene Edits ziehen mit um (`takeUnsavedState`):
+    /// sofort an den neuen Ort geschrieben, beim gerade gespielten Track dort
+    /// geparkt bis zum Track-Wechsel. Vorher zielten sie auf die alte Adresse
+    /// und gingen verloren.
     @MainActor
     func moveTracks(_ tracks: [Track], to folder: URL) {
         let fm = FileManager.default
@@ -1319,6 +1338,7 @@ final class LibraryViewModel {
             defer { token?.release() }
             var failures: [String] = []
             var movedURLs: [URL] = []
+            var pendingWrites: [Track] = []
             for track in tracks {
                 let src = track.url.standardizedFileURL
                 let dst = folder.appendingPathComponent(src.lastPathComponent)
@@ -1347,6 +1367,24 @@ final class LibraryViewModel {
                     movedURLs.append(src)
                 } catch {
                     failures.append("‘\(src.lastPathComponent)’: \(error.localizedDescription)")
+                    continue
+                }
+                // Noch nicht geschriebene Edits gehören jetzt an den neuen
+                // Ort — unter der alten Adresse liefe der Write ins Leere.
+                // Ohne `await` dazwischen: hier darf kein Debounce mehr an
+                // die alte Adresse schreiben.
+                if let pending = self?.takeUnsavedState(movedFrom: track.url, to: dst) {
+                    pendingWrites.append(pending)
+                }
+            }
+            for pending in pendingWrites {
+                guard let self else { break }
+                do {
+                    try await self.repository.save(pending)
+                } catch {
+                    failures.append(String(
+                        localized: "‘\(pending.url.lastPathComponent)’: moved, but unsaved changes could not be written: \(error.localizedDescription)"
+                    ))
                 }
             }
             await MainActor.run { [weak self] in
@@ -1567,6 +1605,9 @@ final class LibraryViewModel {
     /// damit dieselbe Persistenz-Pipeline läuft wie bei einer Inline-Edit
     /// in der Library-Tabelle.
     func setRating(forURL url: URL, _ rating: Rating) {
+        // Der Player-Kopf meldet die Adresse von beim Laden — liegt die Datei
+        // inzwischen woanders, gehört das Rating dorthin.
+        let url = currentLocation(of: url)
         if let idx = tracks.firstIndex(where: { $0.url == url && !isUnavailable($0) }) {
             guard tracks[idx].rating != rating else { return }
             tracks[idx].rating = rating
@@ -1604,7 +1645,8 @@ final class LibraryViewModel {
     /// Die Zeile des Tracks an `url` in der aktuellen Liste, falls vorhanden.
     func trackInList(for url: URL?) -> Track? {
         guard let url else { return nil }
-        return tracks.first(where: { $0.url == url })
+        let location = currentLocation(of: url)
+        return tracks.first(where: { $0.url == location })
     }
 
     /// Der geladene Track für den Player-Kopf: die Zeile aus der Liste, sonst
@@ -1613,7 +1655,9 @@ final class LibraryViewModel {
     func loadedTrack(for url: URL?) -> Track? {
         guard let url else { return nil }
         if let live = trackInList(for: url) { return live }
-        if let snapshot = loadedTrackSnapshot, snapshot.url == url { return snapshot }
+        if let snapshot = loadedTrackSnapshot, snapshot.url == currentLocation(of: url) {
+            return snapshot
+        }
         return nil
     }
 
@@ -1622,7 +1666,7 @@ final class LibraryViewModel {
     /// Laden noch nicht ging (Datei aus dem Finder, Quelle erst danach
     /// angezeigt).
     func rememberLoadedTrack(_ track: Track) {
-        guard track.url == previousActiveURL else { return }
+        guard let active = previousActiveURL, track.url == currentLocation(of: active) else { return }
         loadedTrackSnapshot = track
         if activeTrackToken == nil {
             activeTrackToken = scopes.token(for: track.url)
@@ -1731,22 +1775,69 @@ final class LibraryViewModel {
 
     func setActiveTrack(_ url: URL?) {
         let previous = previousActiveURL
+        // Vor dem Umsetzen: wo die bisher geladene Datei jetzt liegt.
+        let previousLocation = previous.map(currentLocation(of:))
         previousActiveURL = url
         if url != previous {
+            loadedTrackRelocation = nil
             activeTrackToken?.release()
             activeTrackToken = url.flatMap { scopes.token(for: $0) }
             loadedTrackSnapshot = trackInList(for: url)
         }
-        Task { [weak self, repository, previous, url] in
-            await repository.setActiveTrack(url)
+        // Der Store sperrt die Datei dort, wo sie liegt — nach einem
+        // Verschieben also am neuen Ort, nicht unter der Adresse des Players.
+        let location = url.map(currentLocation(of:))
+        Task { [weak self, repository, previous, previousLocation, url, location] in
+            await repository.setActiveTrack(location)
             await MainActor.run {
                 guard let self else { return }
-                if let previous, previous != url {
-                    self.flushBlockedSaves(previousActiveURL: previous)
+                if let previous, let previousLocation, previous != url {
+                    self.flushBlockedSaves(previousActiveURL: previousLocation)
                 }
-                self.flushOrphanedSaves(activeURL: url)
+                self.flushOrphanedSaves(activeURL: location)
             }
         }
+    }
+
+    /// Räumt beim Verschieben die offenen Saves der Datei an `url` ab und
+    /// liefert den noch nicht geschriebenen Stand, umadressiert auf `dst` —
+    /// der Aufrufer schreibt ihn dorthin. Synchron direkt nach dem `moveItem`
+    /// aufrufen, damit kein Debounce mehr an die alte Adresse schreibt.
+    ///
+    /// Für den geladenen Track kommt `nil` zurück: Er wird nicht jetzt
+    /// geschrieben (bei einem Move im selben Volume ist `dst` genau die Datei,
+    /// die der Player liest), sondern unter `dst` geparkt und beim
+    /// Track-Wechsel geschrieben. Ab hier zeigt `currentLocation` für die
+    /// Player-Adresse auf `dst`.
+    private func takeUnsavedState(movedFrom url: URL, to dst: URL) -> Track? {
+        let state = unsavedState(for: url)
+        for row in tracks where row.url == url {
+            pendingSaves[row.id]?.cancel()
+            pendingSaves.removeValue(forKey: row.id)
+            unsavedTrackIDs.remove(row.id)
+            blockedByActivePlayer.remove(row.id)
+        }
+        if let parked = orphanedSaves.removeValue(forKey: url) {
+            parked.token?.release()
+            unsavedTrackIDs.remove(parked.track.id)
+            blockedByActivePlayer.remove(parked.track.id)
+        }
+
+        var relocated = state
+        relocated?.url = dst
+
+        guard let active = previousActiveURL, currentLocation(of: active) == url else {
+            return relocated
+        }
+        // Zurück an den Ladeort verschoben: keine Umleitung mehr nötig.
+        loadedTrackRelocation = dst == active ? nil : dst
+        loadedTrackSnapshot?.url = dst
+        if let relocated {
+            loadedTrackSnapshot = relocated
+            park(relocated)
+        }
+        Task { [repository, dst] in await repository.setActiveTrack(dst) }
+        return nil
     }
 
     /// Spielt zurückgestellte Schreibvorgänge ab, sobald der Player die Datei
