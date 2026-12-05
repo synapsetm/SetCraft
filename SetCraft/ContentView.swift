@@ -61,43 +61,7 @@ struct ContentView: View {
             library.soundingContext = context
         }
         .onAppear {
-            // Wird die Library-Analyse für den aktuell geladenen Track
-            // fertig, holen wir die frischen Original-Werte ab und legen
-            // sie als Player-Baseline an (damit die Chips sie anzeigen).
-            library.onTrackAnalyzed = { [weak player, transport] track in
-                guard let player, player.player.loadedURL == track.url else { return }
-                player.originalBPM = track.bpm
-                player.originalKey = track.key
-                transport.applyMasterToLoadedTrack()
-            }
-            // Auto-Advance: läuft ein Track natürlich aus, den nächsten in der
-            // aktuell angezeigten Sortierung laden — wie auf iOS. Der Hook war
-            // bisher nur dort gesetzt, auf dem Mac blieb die Wiedergabe am
-            // Track-Ende einfach stehen.
-            //
-            // `nextTrack(after:)` liefert am Listenende `nil`; dann bleibt es
-            // stehen, statt von vorn zu beginnen. Die Selektion zieht nur mit,
-            // wenn genau der auslaufende Track ausgewählt war — sonst würde
-            // eine Mehrfachauswahl mitten in der Arbeit verschwinden.
-            player.player.onPlaybackEnded = { [weak player, library] in
-                guard let player,
-                      let finishedURL = player.player.loadedURL,
-                      let next = library.nextTrack(after: finishedURL)
-                else { return }
-                // „Verfolgt" heisst: nichts ausgewählt, oder genau der Track,
-                // der gerade ausgelaufen ist. Eine Auswahl auf einem anderen
-                // Track gehört einer anderen Absicht und bleibt unangetastet.
-                let selected = library.selectedTrackIDs
-                let finishedID = library.tracks.first(where: { $0.url == finishedURL })?.id
-                let wasFollowing = selected.isEmpty
-                    || (selected.count == 1 && selected.first == finishedID)
-                Self.loadIntoPlayer(
-                    next,
-                    player: player,
-                    library: library,
-                    moveSelection: wasFollowing
-                )
-            }
+            installPlayerHooks()
             library.restoreSavedFolders()
             // Dateien aus dem Finder laufen über den AppDelegate statt über
             // `.onOpenURL` — sonst öffnet SwiftUI pro Datei ein neues Fenster.
@@ -105,6 +69,54 @@ struct ContentView: View {
             AppDelegate.setOpenFileHandler { url in
                 openExternalFile(url)
             }
+        }
+    }
+
+    /// Hängt die Rückrufe von Library und Player an. Eigene Funktion statt
+    /// Inline-Code in `.onAppear`: dort fing die äussere Closure `player`
+    /// stark ein, und das `[weak player]` der inneren widersprach dem —
+    /// Swift warnt dafür. Hier sind die Werte lokale Konstanten, keine
+    /// Captures einer äusseren Closure.
+    private func installPlayerHooks() {
+        let player = player
+        let library = library
+        let transport = transport
+        // Wird die Library-Analyse für den aktuell geladenen Track
+        // fertig, holen wir die frischen Original-Werte ab und legen
+        // sie als Player-Baseline an (damit die Chips sie anzeigen).
+        library.onTrackAnalyzed = { [weak player, transport] track in
+            guard let player, player.player.loadedURL == track.url else { return }
+            player.originalBPM = track.bpm
+            player.originalKey = track.key
+            transport.applyMasterToLoadedTrack()
+        }
+        // Auto-Advance: läuft ein Track natürlich aus, den nächsten in der
+        // aktuell angezeigten Sortierung laden — wie auf iOS. Der Hook war
+        // bisher nur dort gesetzt, auf dem Mac blieb die Wiedergabe am
+        // Track-Ende einfach stehen.
+        //
+        // `nextTrack(after:)` liefert am Listenende `nil`; dann bleibt es
+        // stehen, statt von vorn zu beginnen. Die Selektion zieht nur mit,
+        // wenn genau der auslaufende Track ausgewählt war — sonst würde
+        // eine Mehrfachauswahl mitten in der Arbeit verschwinden.
+        player.player.onPlaybackEnded = { [weak player, library] in
+            guard let player,
+                  let finishedURL = player.player.loadedURL,
+                  let next = library.nextTrack(after: finishedURL)
+            else { return }
+            // „Verfolgt" heisst: nichts ausgewählt, oder genau der Track,
+            // der gerade ausgelaufen ist. Eine Auswahl auf einem anderen
+            // Track gehört einer anderen Absicht und bleibt unangetastet.
+            let selected = library.selectedTrackIDs
+            let finishedID = library.tracks.first(where: { $0.url == finishedURL })?.id
+            let wasFollowing = selected.isEmpty
+                || (selected.count == 1 && selected.first == finishedID)
+            Self.loadIntoPlayer(
+                next,
+                player: player,
+                library: library,
+                moveSelection: wasFollowing
+            )
         }
     }
 
