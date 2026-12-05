@@ -1255,33 +1255,35 @@ final class LibraryViewModel {
         let token = scopes.token(for: target)
         Task { [weak self, target, urls, token] in
             defer { token?.release() }
+            guard let self else { return }
             var anyImported = false
-            for src in urls {
+            var session = ConflictSession()
+            files: for (index, src) in urls.enumerated() {
                 let src = src.standardizedFileURL
-                let dst = target.appendingPathComponent(src.lastPathComponent)
-                if src == dst.standardizedFileURL { continue }
+                let proposed = target.appendingPathComponent(src.lastPathComponent)
+                if src == proposed.standardizedFileURL { continue }
                 if src.deletingLastPathComponent().standardizedFileURL == target.standardizedFileURL {
                     continue // schon im Ziel-Ordner
                 }
-                // Konflikt-Fall: gleicher Dateiname existiert bereits im
-                // Library-Ordner. Wir überschreiben bewusst nicht — das
-                // wäre datenzerstörend ohne Rückfrage. Stattdessen klare
-                // Meldung. Tritt seit dem Move-Drag-OUT seltener auf, kann
-                // aber bei Drop aus dem Finder von einer anderen Quelle
-                // weiterhin passieren.
-                if fm.fileExists(atPath: dst.path) {
-                    await MainActor.run {
-                        self?.lastWriteError = String(
-                            localized: "‘\(src.lastPathComponent)’ already exists in this folder — skipped."
-                        )
-                    }
-                    continue
+                // Gleicher Name schon im Ordner: Rückfrage (ersetzen, beide
+                // behalten, abbrechen) — nie ungefragt überschreiben.
+                let dst: URL
+                let replacing: Bool
+                switch self.placement(for: proposed, session: &session, filesLeft: urls.count - index) {
+                case .place(let url, let replace):
+                    dst = url
+                    replacing = replace
+                case .refuse(let message):
+                    self.lastWriteError = message
+                    continue files
+                case .stop:
+                    break files
                 }
                 let sameVolume = (try? src.resourceValues(forKeys: [.volumeURLKey]).volume)
                     == (try? target.resourceValues(forKeys: [.volumeURLKey]).volume)
                 do {
                     if sameVolume {
-                        try fm.moveItem(at: src, to: dst)
+                        try Self.transfer(src, to: dst, rename: true, replacing: replacing)
                     } else {
                         // Cross-Volume: Foundation kennt keinen atomaren
                         // Move über Volumes, also Copy + Delete der Quelle.
@@ -1289,12 +1291,12 @@ final class LibraryViewModel {
                         // Löschen verweigert (Source liegt ausserhalb der
                         // gedroppten/bookmarked Scopes), bleibt die Datei
                         // halt am alten Ort und wir surfacen das als Warnung.
-                        try fm.copyItem(at: src, to: dst)
+                        try Self.transfer(src, to: dst, rename: false, replacing: replacing)
                         do {
                             try fm.removeItem(at: src)
                         } catch {
                             await MainActor.run {
-                                self?.lastWriteError = String(
+                                self.lastWriteError = String(
                                     localized: "Imported, but could not remove source ‘\(src.lastPathComponent)’: \(error.localizedDescription)"
                                 )
                             }
@@ -1303,16 +1305,120 @@ final class LibraryViewModel {
                     anyImported = true
                 } catch {
                     await MainActor.run {
-                        self?.lastWriteError = String(
+                        self.lastWriteError = String(
                             localized: "Could not import \(src.lastPathComponent): \(error.localizedDescription)"
                         )
                     }
                 }
             }
             if anyImported {
-                await MainActor.run { self?.scheduleRefresh() }
+                await MainActor.run { self.scheduleRefresh() }
             }
         }
+    }
+
+    // MARK: - Namenskonflikte am Ziel
+
+    /// Rückfrage, wenn am Ziel schon eine Datei gleichen Namens liegt. Setzt
+    /// die View (`FileConflictAlert`); ohne sie wird nichts überschrieben,
+    /// sondern beide behalten.
+    var resolveFileConflict: (@MainActor (_ fileName: String, _ offerApplyToAll: Bool) -> FileConflictDecision)?
+
+    /// Ein Lauf über mehrere Dateien: merkt sich «Für alle übernehmen».
+    struct ConflictSession {
+        var remembered: FileConflictChoice?
+    }
+
+    enum Placement {
+        /// Ablegen unter dieser Adresse; `replacing` heisst, dort liegt eine
+        /// Datei, die vorher weg muss.
+        case place(URL, replacing: Bool)
+        /// Diese Datei nicht, mit Meldung.
+        case refuse(String)
+        /// Nutzer hat abgebrochen: den Rest des Laufs nicht mehr anfassen.
+        case stop
+    }
+
+    /// Wohin die Datei für `dst` kommt. Fragt bei einer Kollision nach, ausser
+    /// der Nutzer hat für den Lauf schon «Für alle übernehmen» gewählt.
+    ///
+    /// Ersetzen wird für die Datei verweigert, die gerade im Player liegt —
+    /// sie wegzuräumen, während die Engine daraus liest, ist dieselbe Klasse
+    /// Problem wie ein Tag-Write in den laufenden Track. Und offene Writes für
+    /// die ersetzte Datei werden verworfen: sie gehören zur alten Datei und
+    /// schrieben sonst deren Titel, Artist usw. in die neue.
+    func placement(for dst: URL, session: inout ConflictSession, filesLeft: Int) -> Placement {
+        guard FileManager.default.fileExists(atPath: dst.path) else { return .place(dst, replacing: false) }
+        let choice: FileConflictChoice
+        if let remembered = session.remembered {
+            choice = remembered
+        } else {
+            let decision = resolveFileConflict?(dst.lastPathComponent, filesLeft > 1)
+                ?? FileConflictDecision(choice: .keepBoth, applyToAll: false)
+            if decision.applyToAll { session.remembered = decision.choice }
+            choice = decision.choice
+        }
+        switch choice {
+        case .cancel:
+            return .stop
+        case .keepBoth:
+            return .place(Self.uniqueURL(near: dst), replacing: false)
+        case .replace:
+            if let active = previousActiveURL,
+               currentLocation(of: active).standardizedFileURL == dst.standardizedFileURL {
+                return .refuse(String(
+                    localized: "‘\(dst.lastPathComponent)’ is loaded in the player — not replaced."
+                ))
+            }
+            forgetPendingWrites(for: dst)
+            let cache = waveformCache
+            Task { await cache.invalidate(dst) }
+            return .place(dst, replacing: true)
+        }
+    }
+
+    /// Freier Name neben `url` nach Finder-Art: «Track 2.mp3», «Track 3.mp3» …
+    nonisolated static func uniqueURL(near url: URL) -> URL {
+        let folder = url.deletingLastPathComponent()
+        let base = url.deletingPathExtension().lastPathComponent
+        let ext = url.pathExtension
+        var number = 2
+        while true {
+            let name = ext.isEmpty ? "\(base) \(number)" : "\(base) \(number).\(ext)"
+            let candidate = folder.appendingPathComponent(name)
+            if !FileManager.default.fileExists(atPath: candidate.path) { return candidate }
+            number += 1
+        }
+    }
+
+    /// Legt `src` unter `dst` ab — umbenannt (`rename`, nur im selben Volume)
+    /// oder kopiert. Eine Quelle auf einem anderen Volume räumt der Aufrufer
+    /// danach selbst ab; die Fehlerbehandlung dafür ist je Weg verschieden.
+    ///
+    /// Beim Ersetzen kommt die neue Datei zuerst unter einem Dot-Namen neben
+    /// das Ziel, erst dann geht die alte in den Papierkorb (auf Volumes ohne
+    /// Papierkorb wird sie gelöscht — so steht es in der Rückfrage). Scheitert
+    /// das Wegräumen, wird zurückgerollt: Bis dahin ist nichts verloren.
+    nonisolated static func transfer(_ src: URL, to dst: URL, rename: Bool, replacing: Bool) throws {
+        let fm = FileManager.default
+        guard replacing else {
+            if rename { try fm.moveItem(at: src, to: dst) } else { try fm.copyItem(at: src, to: dst) }
+            return
+        }
+        let staging = dst.deletingLastPathComponent()
+            .appendingPathComponent(".setcraft-\(UUID().uuidString)-\(dst.lastPathComponent)")
+        if rename { try fm.moveItem(at: src, to: staging) } else { try fm.copyItem(at: src, to: staging) }
+        do {
+            do {
+                try fm.trashItem(at: dst, resultingItemURL: nil)
+            } catch {
+                try fm.removeItem(at: dst)
+            }
+        } catch {
+            if rename { try? fm.moveItem(at: staging, to: src) } else { try? fm.removeItem(at: staging) }
+            throw error
+        }
+        try fm.moveItem(at: staging, to: dst)
     }
 
     /// Bewegt eine Auswahl von Tracks in einen Zielordner. Wird vom
@@ -1321,8 +1427,8 @@ final class LibraryViewModel {
     /// `NSFilePromiseProvider`). Hier haben wir volle Kontrolle und können
     /// pro Datei entscheiden: same-volume = atomic `moveItem`, cross-volume
     /// = `copyItem` + anschliessendes `removeItem` auf der Quelle.
-    /// Konflikte (`fileExists` am Ziel) werden geskippt mit Eintrag in den
-    /// Sammel-Fehler — der ErrorChip macht ihn voll lesbar.
+    /// Liegt am Ziel schon eine Datei gleichen Namens, fragt `placement`
+    /// nach: ersetzen, beide behalten oder abbrechen.
     ///
     /// Noch nicht geschriebene Edits ziehen mit um (`takeUnsavedState`):
     /// sofort an den neuen Ort geschrieben, beim gerade gespielten Track dort
@@ -1339,26 +1445,36 @@ final class LibraryViewModel {
             var failures: [String] = []
             var movedURLs: [URL] = []
             var pendingWrites: [Track] = []
-            for track in tracks {
+            var session = ConflictSession()
+            files: for (index, track) in tracks.enumerated() {
                 let src = track.url.standardizedFileURL
-                let dst = folder.appendingPathComponent(src.lastPathComponent)
-                if src == dst.standardizedFileURL { continue }
+                let proposed = folder.appendingPathComponent(src.lastPathComponent)
+                if src == proposed.standardizedFileURL { continue }
                 if src.deletingLastPathComponent().standardizedFileURL == folder.standardizedFileURL {
                     continue // schon im Zielordner
                 }
-                if fm.fileExists(atPath: dst.path) {
-                    failures.append(String(
-                        localized: "‘\(src.lastPathComponent)’: already exists at destination — skipped."
-                    ))
-                    continue
+                guard let placement = self?.placement(
+                    for: proposed, session: &session, filesLeft: tracks.count - index
+                ) else { break }
+                let dst: URL
+                let replacing: Bool
+                switch placement {
+                case .place(let url, let replace):
+                    dst = url
+                    replacing = replace
+                case .refuse(let message):
+                    failures.append(message)
+                    continue files
+                case .stop:
+                    break files
                 }
                 let sameVolume = (try? src.resourceValues(forKeys: [.volumeURLKey]).volume)
                     == (try? folder.resourceValues(forKeys: [.volumeURLKey]).volume)
                 do {
                     if sameVolume {
-                        try fm.moveItem(at: src, to: dst)
+                        try Self.transfer(src, to: dst, rename: true, replacing: replacing)
                     } else {
-                        try fm.copyItem(at: src, to: dst)
+                        try Self.transfer(src, to: dst, rename: false, replacing: replacing)
                         // Cross-Volume-Move = Copy + Delete. Wenn Delete
                         // scheitert (z. B. Sandbox / read-only NAS-Mount),
                         // surfacen wir das, aber lassen die Kopie stehen.
@@ -1415,10 +1531,10 @@ final class LibraryViewModel {
     /// deutlich einfacher: `copyItem` kann Volume-Grenzen von sich aus, der
     /// Vergleich same-volume/cross-volume entfällt.
     ///
-    /// Konflikte (`fileExists` am Ziel) werden wie beim Move übersprungen und
-    /// gesammelt gemeldet; der ErrorChip macht die Liste voll lesbar. Bewusst
-    /// kein automatisches Umbenennen („Track 2.mp3") — in einer DJ-Bibliothek
-    /// ist eine stille Dublette schlimmer als eine klare Meldung.
+    /// Liegt am Ziel schon eine Datei gleichen Namens, fragt `placement`
+    /// nach: ersetzen, beide behalten («Track 2.mp3») oder abbrechen. Nie
+    /// stillschweigend — in einer DJ-Bibliothek ist eine ungefragte Dublette
+    /// so schlecht wie ein ungefragt überschriebener Track.
     ///
     /// Noch nicht geschriebene Edits (Debounce läuft, oder der Write wartet
     /// auf den Player, weil der Track gerade spielt) kämen mit einer reinen
@@ -1430,7 +1546,6 @@ final class LibraryViewModel {
     /// abgespielten Track schreiben).
     @MainActor
     func copyTracks(_ tracks: [Track], to folder: URL) {
-        let fm = FileManager.default
         // Quell-Dateien liegen in der aktiven Quelle — deren Scope muss über
         // den ganzen Lauf offen bleiben.
         let token = scopes.tokenForActiveSource()
@@ -1444,20 +1559,30 @@ final class LibraryViewModel {
             defer { token?.release() }
             var failures: [String] = []
             var copiedCount = 0
-            for track in tracks {
+            var session = ConflictSession()
+            files: for (index, track) in tracks.enumerated() {
                 let src = track.url.standardizedFileURL
-                let dst = folder.appendingPathComponent(src.lastPathComponent)
+                let proposed = folder.appendingPathComponent(src.lastPathComponent)
                 // In den eigenen Ordner kopieren hiesse, die Datei über sich
                 // selbst zu legen.
-                if src == dst.standardizedFileURL { continue }
-                if fm.fileExists(atPath: dst.path) {
-                    failures.append(String(
-                        localized: "‘\(src.lastPathComponent)’: already exists at destination — skipped."
-                    ))
-                    continue
+                if src == proposed.standardizedFileURL { continue }
+                guard let placement = self?.placement(
+                    for: proposed, session: &session, filesLeft: tracks.count - index
+                ) else { break }
+                let dst: URL
+                let replacing: Bool
+                switch placement {
+                case .place(let url, let replace):
+                    dst = url
+                    replacing = replace
+                case .refuse(let message):
+                    failures.append(message)
+                    continue files
+                case .stop:
+                    break files
                 }
                 do {
-                    try fm.copyItem(at: src, to: dst)
+                    try Self.transfer(src, to: dst, rename: false, replacing: replacing)
                     copiedCount += 1
                 } catch {
                     failures.append("‘\(src.lastPathComponent)’: \(error.localizedDescription)")
@@ -1814,6 +1939,26 @@ final class LibraryViewModel {
         }
     }
 
+    /// Verwirft alle offenen Writes für die Datei an `url`: Debounce, Sperre
+    /// durch den Player, geparkte Fassung. Für Dateien, die weggezogen oder
+    /// ersetzt werden — ein späterer Write ginge ins Leere oder in die falsche
+    /// Datei.
+    private func forgetPendingWrites(for url: URL) {
+        let target = url.standardizedFileURL
+        for row in tracks where row.url.standardizedFileURL == target {
+            pendingSaves[row.id]?.cancel()
+            pendingSaves.removeValue(forKey: row.id)
+            unsavedTrackIDs.remove(row.id)
+            blockedByActivePlayer.remove(row.id)
+        }
+        for key in orphanedSaves.keys where key.standardizedFileURL == target {
+            guard let parked = orphanedSaves.removeValue(forKey: key) else { continue }
+            parked.token?.release()
+            unsavedTrackIDs.remove(parked.track.id)
+            blockedByActivePlayer.remove(parked.track.id)
+        }
+    }
+
     /// Räumt beim Verschieben die offenen Saves der Datei an `url` ab und
     /// liefert den noch nicht geschriebenen Stand, umadressiert auf `dst` —
     /// der Aufrufer schreibt ihn dorthin. Synchron direkt nach dem `moveItem`
@@ -1826,17 +1971,7 @@ final class LibraryViewModel {
     /// Player-Adresse auf `dst`.
     private func takeUnsavedState(movedFrom url: URL, to dst: URL) -> Track? {
         let state = unsavedState(for: url)
-        for row in tracks where row.url == url {
-            pendingSaves[row.id]?.cancel()
-            pendingSaves.removeValue(forKey: row.id)
-            unsavedTrackIDs.remove(row.id)
-            blockedByActivePlayer.remove(row.id)
-        }
-        if let parked = orphanedSaves.removeValue(forKey: url) {
-            parked.token?.release()
-            unsavedTrackIDs.remove(parked.track.id)
-            blockedByActivePlayer.remove(parked.track.id)
-        }
+        forgetPendingWrites(for: url)
 
         var relocated = state
         relocated?.url = dst

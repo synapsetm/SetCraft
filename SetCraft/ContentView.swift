@@ -62,6 +62,10 @@ struct ContentView: View {
         }
         .onAppear {
             installPlayerHooks()
+            // Namenskonflikt beim Kopieren/Verschieben/Hineinziehen: fragen.
+            library.resolveFileConflict = { name, offerApplyToAll in
+                FileConflictAlert.ask(fileName: name, offerApplyToAll: offerApplyToAll)
+            }
             library.restoreSavedFolders()
             // Dateien aus dem Finder laufen über den AppDelegate statt über
             // `.onOpenURL` — sonst öffnet SwiftUI pro Datei ein neues Fenster.

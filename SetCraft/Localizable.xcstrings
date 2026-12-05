@@ -90,12 +90,62 @@
         }
       }
     },
-    "‘%@’: already exists at destination — skipped." : {
+    "‘%@’ already exists at the destination." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“: existiert am Ziel bereits — übersprungen."
+            "value" : "„%@“ existiert am Ziel bereits."
+          }
+        }
+      }
+    },
+    "‘%@’ is loaded in the player — not replaced." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist im Player geladen — nicht ersetzt."
+          }
+        }
+      }
+    },
+    "Apply to All" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für alle übernehmen"
+          }
+        }
+      }
+    },
+    "Keep Both" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide behalten"
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzen"
+          }
+        }
+      }
+    },
+    "Replace moves the existing file to the Trash. On volumes without a Trash, such as a NAS, it is deleted permanently." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Ersetzen“ legt die bestehende Datei in den Papierkorb. Auf Laufwerken ohne Papierkorb, etwa einem NAS, wird sie endgültig gelöscht."
           }
         }
       }
@@ -116,16 +166,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%1$@“: verschoben, aber die ungespeicherten Änderungen liessen sich nicht schreiben: %2$@"
-          }
-        }
-      }
-    },
-    "‘%@’ already exists in this folder — skipped." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ existiert in diesem Ordner bereits — übersprungen."
           }
         }
       }
