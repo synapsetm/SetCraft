@@ -770,6 +770,74 @@ final class LibraryViewModel {
         alert.runModal()
     }
 
+    // MARK: - Export als CSV
+
+    /// Exportiert die angezeigte Liste in der aktuellen Sortierung als CSV;
+    /// ist eine Auswahl aktiv, nur die Auswahl. Anders als beim M3U8 bleiben
+    /// Einträge ohne Datei drin — die Liste ist hier ein Dokument, keine
+    /// Abspielliste. Spalten und Formate: `TrackListCSV`.
+    ///
+    /// Bei globalem Master-BPM kommt eine Spalte mit dem klingenden Key dazu.
+    /// Massgeblich ist der Stand beim Export.
+    func exportCSV() {
+        let visible = visibleTracks
+        let chosen = selectedTrackIDs.isEmpty
+            ? visible
+            : visible.filter { selectedTrackIDs.contains($0.id) }
+        guard !chosen.isEmpty else { return }
+
+        let panel = NSSavePanel()
+        panel.title = String(localized: "Export list as CSV")
+        let baseName = folders.first(where: { $0.id == selectedFolderID })?.name ?? "SetCraft"
+        panel.nameFieldStringValue = baseName + ".csv"
+        panel.allowedContentTypes = [.commaSeparatedText]
+        panel.canCreateDirectories = true
+
+        let separatorKey = "csvExport.separator"
+        let separators = CSVWriter.Separator.allCases
+        let popup = NSPopUpButton(frame: .zero, pullsDown: false)
+        popup.addItems(withTitles: separators.map { separator in
+            switch separator {
+            case .semicolon: String(localized: "Semicolon (Excel)")
+            case .comma: String(localized: "Comma")
+            }
+        })
+        let saved = UserDefaults.standard.string(forKey: separatorKey)
+            .flatMap(CSVWriter.Separator.init(rawValue:)) ?? .semicolon
+        popup.selectItem(at: separators.firstIndex(of: saved) ?? 0)
+        let label = NSTextField(labelWithString: String(localized: "Separator:"))
+        let row = NSStackView(views: [label, popup])
+        row.orientation = .horizontal
+        row.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+        panel.accessoryView = row
+
+        guard panel.runModal() == .OK, var target = panel.url else { return }
+        if target.pathExtension.lowercased() != "csv" {
+            target.appendPathExtension("csv")
+        }
+        let separator = separators[max(0, popup.indexOfSelectedItem)]
+        UserDefaults.standard.set(separator.rawValue, forKey: separatorKey)
+
+        let data = TrackListCSV(separator: separator, masterBPM: soundingContext.masterBPM)
+            .data(for: chosen)
+        let count = chosen.count
+        Task { [weak self, target, data, count] in
+            let error = await Self.writeExport(data, to: target)
+            self?.showCSVExportSummary(count: count, target: target, error: error)
+        }
+    }
+
+    private func showCSVExportSummary(count: Int, target: URL, error: Error?) {
+        let alert = NSAlert()
+        if let error {
+            alert.alertStyle = .warning
+            alert.messageText = String(localized: "Could not save the list: \(error.localizedDescription)")
+        } else {
+            alert.messageText = String(localized: "Exported \(count) tracks to “\(target.lastPathComponent)”.")
+        }
+        alert.runModal()
+    }
+
     // MARK: - Externes Öffnen (Finder / Standard-Player / Drop)
 
     /// Verarbeitet eine Datei, die von aussen hereingereicht wurde (Finder-

@@ -794,6 +794,116 @@
         }
       }
     },
+    "Export as CSV…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als CSV exportieren…"
+          }
+        }
+      }
+    },
+    "Save the visible list, or the selection, as a table. With a global master tempo, an extra column shows the key each track sounds in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichtbare Liste oder Auswahl als Tabelle sichern. Bei globalem Master-Tempo zeigt eine zusätzliche Spalte, in welchem Key jeder Track klingt."
+          }
+        }
+      }
+    },
+    "Export list as CSV" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste als CSV exportieren"
+          }
+        }
+      }
+    },
+    "Separator:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trennzeichen:"
+          }
+        }
+      }
+    },
+    "Semicolon (Excel)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semikolon (Excel)"
+          }
+        }
+      }
+    },
+    "Comma" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komma"
+          }
+        }
+      }
+    },
+    "Could not save the list: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste konnte nicht gesichert werden: %@"
+          }
+        }
+      }
+    },
+    "Key @ %@ BPM" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key @ %@ BPM"
+          }
+        }
+      }
+    },
+    "Bitrate (kbps)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrate (kbps)"
+          }
+        }
+      }
+    },
+    "Size (MB)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grösse (MB)"
+          }
+        }
+      }
+    },
+    "Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad"
+          }
+        }
+      }
+    },
     "Export playlist" : {
       "localizations" : {
         "de" : {

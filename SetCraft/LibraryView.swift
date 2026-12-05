@@ -298,6 +298,12 @@ struct LibraryView: View {
                 }
                 .disabled(library.tracks.isEmpty || library.isScanning)
                 .help("Save the visible list, or the selection, as an M3U8 playlist")
+
+                Button("Export as CSV…", systemImage: "tablecells") {
+                    library.exportCSV()
+                }
+                .disabled(library.tracks.isEmpty || library.isScanning)
+                .help("Save the visible list, or the selection, as a table. With a global master tempo, an extra column shows the key each track sounds in.")
             } label: {
                 Label("More actions", systemImage: "ellipsis")
                     .labelStyle(.iconOnly)
