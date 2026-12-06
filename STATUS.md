@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Fassung am 2026-12-06 eingereicht; «SetCraft DJ» macOS 1.7 (31) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 eingereicht).
+Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 eingereicht).
 
 ---
 
@@ -49,8 +49,9 @@ Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Fassung am 20
   `ITUNSMPB`. Harmlos; behoben nach 1.4.1 (Bridge setzt bei MP4 nur noch
   die eigenen Atome), kommt mit den nächsten Releases beider Plattformen.
 - **Mac 1.7.1 (32): DMG v1.7.1-32 live (2026-12-05), Store-Fassung am
-  2026-12-06 über die API eingereicht** (Version angelegt, Build 32,
-  „What's New" en/de, automatische Freigabe; „Waiting for Review"). „What's New" in `docs/appstore/metadata-mac.md`.
+  2026-12-06 über die API eingereicht und am selben Tag freigegeben**
+  (Version angelegt, Build 32, „What's New" en/de, automatisch
+  veröffentlicht, `READY_FOR_SALE`). „What's New" in `docs/appstore/metadata-mac.md`.
   Neu gegenüber 1.7 (31), alle per Klick-Test bestätigt:
   - Liste als CSV exportieren (`CSVWriter` im Core, `TrackListCSV`), mit
     Spalte «Key @ <BPM> BPM» bei globalem Master-Tempo. Trennzeichen wählbar.
