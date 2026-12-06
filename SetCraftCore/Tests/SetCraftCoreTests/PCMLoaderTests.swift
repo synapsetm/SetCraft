@@ -67,6 +67,26 @@ final class PCMLoaderTests: XCTestCase {
         XCTAssertLessThanOrEqual(largest, 16_384)
     }
 
+    /// Der AVAssetReader-Fallback greift nur bei Dateien, an denen
+    /// AVAudioFile scheitert. Hier direkt aufgerufen, damit Track-, Dauer-
+    /// und Format-Laden über die async-API abgedeckt sind.
+    func test_assetReaderFallback_readsStereoWAV() throws {
+        let url = try writeSineWAV(channels: 2, sampleRate: 48000, durationSeconds: 2.0)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        var format: PCMLoader.StreamFormat?
+        var frames = 0
+        try PCMLoader.streamViaAssetReader(
+            url: url,
+            primaryError: CocoaError(.fileReadUnknown),
+            onStart: { format = $0 },
+            onBlock: { frames += $0.count }
+        )
+        XCTAssertEqual(format?.sampleRate, 48000)
+        XCTAssertEqual(format?.estimatedFrameCount, 96_000)
+        XCTAssertEqual(frames, 96_000, "2 s @ 48 kHz mono")
+    }
+
     // MARK: - Helper
 
     /// Schreibt eine WAV-Datei mit konstantem 440 Hz-Sinus, Float32-PCM.

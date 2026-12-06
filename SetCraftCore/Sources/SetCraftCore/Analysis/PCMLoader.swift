@@ -182,7 +182,7 @@ public enum PCMLoader {
     /// AVAudioFile auf dieser Datei scheitert (typisch: bestimmte MP3-Header,
     /// die der ExtAudioFile-Pfad nicht verdaut). Liefert immer Float32 mono
     /// in der nativen Sample-Rate des Audio-Tracks.
-    private static func streamViaAssetReader(
+    static func streamViaAssetReader(
         url: URL,
         primaryError: Error,
         onStart: (StreamFormat) -> Void,
@@ -190,17 +190,20 @@ public enum PCMLoader {
     ) throws {
         let asset = AVURLAsset(url: url)
 
-        // tracks(withMediaType:) ist auf macOS 13+ als deprecated markiert,
-        // aber synchron und funktional. Wir bleiben hier synchron, weil die
-        // umliegende API (PCMLoader.load) ebenfalls synchron ist und in einem
-        // Background-Task läuft. Der Aufruf ist günstig, wenn das Asset
-        // bereits initialisiert wurde.
-        let audioTracks = asset.tracks(withMediaType: .audio)
-        guard let track = audioTracks.first else {
+        // Track, Dauer und Format über die async-Lade-API (die synchronen
+        // Properties sind seit macOS 13 / iOS 16 deprecated). PCMLoader
+        // bleibt synchron, darum wird hier blockierend gewartet.
+        let loaded: TrackInfo?
+        do {
+            loaded = try waitFor { try await loadTrackInfo(asset) }
+        } catch {
+            throw AnalysisError.decodeFailed(url, underlying: error)
+        }
+        guard let info = loaded else {
             throw AnalysisError.decodeFailed(url, underlying: primaryError)
         }
-
-        let sampleRate = nativeSampleRate(for: track) ?? 44_100
+        let track = info.track
+        let sampleRate = info.sampleRate ?? 44_100
 
         let outputSettings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
@@ -230,7 +233,7 @@ public enum PCMLoader {
             throw AnalysisError.decodeFailed(url, underlying: reader.error ?? primaryError)
         }
 
-        let durationSeconds = CMTimeGetSeconds(track.timeRange.duration)
+        let durationSeconds = info.durationSeconds
         let estimatedFrames = (durationSeconds.isFinite && durationSeconds > 0)
             ? Int(durationSeconds * sampleRate)
             : 0
@@ -267,12 +270,51 @@ public enum PCMLoader {
         log.debug("Streamed \(url.lastPathComponent, privacy: .public) via AVAssetReader: \(deliveredFrames) mono samples @ \(sampleRate) Hz")
     }
 
-    private static func nativeSampleRate(for track: AVAssetTrack) -> Double? {
-        guard let descCF = track.formatDescriptions.first else { return nil }
-        let desc = descCF as! CMAudioFormatDescription
-        guard let asbdPtr = CMAudioFormatDescriptionGetStreamBasicDescription(desc) else { return nil }
-        let rate = asbdPtr.pointee.mSampleRate
-        return rate > 0 ? rate : nil
+    private struct TrackInfo: @unchecked Sendable {
+        let track: AVAssetTrack
+        let durationSeconds: Double
+        let sampleRate: Double?
+    }
+
+    /// Erster Audio-Track mit Dauer und nativer Sample-Rate, `nil` ohne
+    /// Audio-Track.
+    private static func loadTrackInfo(_ asset: AVURLAsset) async throws -> TrackInfo? {
+        guard let track = try await asset.loadTracks(withMediaType: .audio).first else { return nil }
+        let (timeRange, descriptions) = try await track.load(.timeRange, .formatDescriptions)
+        var sampleRate: Double?
+        if let desc = descriptions.first,
+           let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(desc),
+           asbd.pointee.mSampleRate > 0 {
+            sampleRate = asbd.pointee.mSampleRate
+        }
+        return TrackInfo(track: track,
+                         durationSeconds: CMTimeGetSeconds(timeRange.duration),
+                         sampleRate: sampleRate)
+    }
+
+    /// Führt `operation` aus und blockiert den aufrufenden Thread, bis sie
+    /// fertig ist. Nur von einem eigenen DispatchQueue-Thread aus aufrufen
+    /// (wie `AnalysisCoordinator`), nie aus dem Cooperative Pool: dort
+    /// könnte das Warten den Thread blockieren, den die Operation selbst
+    /// zum Weiterlaufen braucht.
+    private static func waitFor<T: Sendable>(
+        _ operation: @escaping @Sendable () async throws -> T
+    ) throws -> T {
+        let box = ResultBox<T>()
+        let done = DispatchSemaphore(value: 0)
+        Task.detached {
+            do { box.result = .success(try await operation()) }
+            catch { box.result = .failure(error) }
+            done.signal()
+        }
+        done.wait()
+        return try box.result!.get()
+    }
+
+    /// Übergibt das Ergebnis von `waitFor` zwischen den Threads; die
+    /// Semaphore ordnet Schreiben vor Lesen.
+    private final class ResultBox<T>: @unchecked Sendable {
+        var result: Result<T, Error>?
     }
 
     // MARK: - Helpers
