@@ -34,6 +34,9 @@ enum Theme {
 
         /// Grenzfall-Key (Tilde) – ersetzt den bisherigen Inline-Wert in SoundingKeyLabel.
         static let keyAmbiguous    = Color(hex: 0xFF9F45)
+
+        /// Laufender Scan in der Statuszeile – hebt sich vom grauen Label ab.
+        static let scanning        = Color(hex: 0x5AAEFF)
     }
 
     // MARK: Schrift (Systemschrift SF Pro, Ziffern immer tabellarisch)

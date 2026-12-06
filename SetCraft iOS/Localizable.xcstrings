@@ -406,6 +406,28 @@
         }
       }
     },
+    "%lld tracks" : {
+      "comment" : "Source row: total track count",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Tracks"
+          }
+        }
+      }
+    },
+    "%lld tracks · scanning…" : {
+      "comment" : "Source row: track count while the folder is still being scanned",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Tracks · Scan läuft…"
+          }
+        }
+      }
+    },
     "%lld tracks are DJ mixes — analyze anyway?" : {
       "localizations" : {
         "de" : {

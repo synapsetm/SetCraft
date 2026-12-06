@@ -430,9 +430,9 @@ private struct LibraryScreen: View {
         return reason + "\n\n" + String(localized: "Permanent deletion cannot be undone.")
     }
 
-    private func statusLine(for folder: FolderRecord) -> String {
-        let count = "\(libraryStore.tracks.count) tracks"
-        return libraryStore.isScanning ? "\(count) · scanning…" : count
+    private var statusLine: Text {
+        let count = libraryStore.tracks.count
+        return libraryStore.isScanning ? Text("\(count) tracks · scanning…") : Text("\(count) tracks")
     }
 
     /// Quellenzeile unter dem Kopf: Nummer, Name, Anzahl. Antippen öffnet das
@@ -491,9 +491,14 @@ private struct LibraryScreen: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.Palette.textMuted)
                 Spacer(minLength: 8)
-                if let folder = libraryStore.selectedFolder {
-                    Text(statusLine(for: folder))
-                        .themeLabel()
+                if libraryStore.selectedFolder != nil {
+                    // Wie `themeLabel()`, aber die Farbe wechselt beim Scan auf
+                    // Blau: das graue Label ging dabei zu leicht unter.
+                    statusLine
+                        .font(Theme.Typo.label)
+                        .tracking(Theme.Typo.labelTracking)
+                        .textCase(.uppercase)
+                        .foregroundStyle(libraryStore.isScanning ? Theme.Palette.scanning : Theme.Palette.textMuted)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
