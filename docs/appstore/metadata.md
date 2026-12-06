@@ -1,7 +1,7 @@
 # App Store – Texte für SetCraft DJ (iOS)
 
 Zum Kopieren nach App Store Connect. Stand 2026-12-06: 1.4 (42) im Store,
-1.4.1 (43) vorbereitet. Die Texte
+1.4.1 (43) eingereicht. Die Texte
 für die Mac-App stehen in [`metadata-mac.md`](metadata-mac.md). Längen sind
 geprüft (Apple zählt Zeichen; Stichwörter: höchstens 100 Zeichen, Kommas ohne
 Leerzeichen).

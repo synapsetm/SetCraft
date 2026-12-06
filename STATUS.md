@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Fassung am 2026-12-06 eingereicht; «SetCraft DJ» macOS 1.7 (31) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620).
+Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Fassung am 2026-12-06 eingereicht; «SetCraft DJ» macOS 1.7 (31) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 eingereicht).
 
 ---
 
@@ -35,13 +35,18 @@ Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Fassung am 20
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
-- **iOS 1.4.1 (43) vorbereitet (2026-12-06), noch nicht hochgeladen.**
-  Version im iOS-Target angehoben, „What's New" (en/de) in
+- **iOS 1.4.1 (43) am 2026-12-06 eingereicht** (11:49, per API, „Waiting
+  for Review", automatische Freigabe). „What's New" (en/de) in
   `docs/appstore/metadata.md`. Inhalt: Rating zusätzlich in POPM bzw.
   `RATING`/`FMPS_RATING` (`f9df7bd`, damit stimmt die Store-Beschreibung),
-  TagLib-Lizenztext im About-Blatt (`bb23665`). Vor dem Upload Klick-Test
-  auf dem iPhone: Sterne setzen und prüfen, ob die Datei POPM bzw. `RATING`
-  enthält. Danach `scripts/release-ios.sh`, Einreichung per API.
+  TagLib-Lizenztext im About-Blatt (`bb23665`), Statuszeile beim Scannen
+  blau und übersetzt (`fd5345a`), PCMLoader ohne deprecated AVAsset-API
+  (`c07e98f`). Klick-Test im Simulator bestanden: MP3 (POPM 196), FLAC
+  (`RATING` 100, `FMPS_RATING` 1.0, bestehender Kommentar erhalten), M4A
+  (60 / 0.6); 0 Sterne entfernt die Felder überall.
+  Bekannter Nebeneffekt, nicht neu: Der Tag-Write schreibt die ganze
+  PropertyMap zurück, bei M4A entsteht so neben `iTunSMPB` eine Kopie
+  `ITUNSMPB` (Bridge `writeTagsAtPath`). Harmlos, Fix offen.
 - **Mac 1.7.1 (32): DMG v1.7.1-32 live (2026-12-05), Store-Fassung am
   2026-12-06 über die API eingereicht** (Version angelegt, Build 32,
   „What's New" en/de, automatische Freigabe; „Waiting for Review"). „What's New" in `docs/appstore/metadata-mac.md`.
