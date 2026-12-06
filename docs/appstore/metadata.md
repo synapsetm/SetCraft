@@ -1,14 +1,16 @@
 # App Store – Texte für SetCraft DJ (iOS)
 
-Zum Kopieren nach App Store Connect. Stand 2026-11-28, Version 1.4. Die Texte
+Zum Kopieren nach App Store Connect. Stand 2026-12-06: 1.4 (42) im Store,
+1.4.1 (43) vorbereitet. Die Texte
 für die Mac-App stehen in [`metadata-mac.md`](metadata-mac.md). Längen sind
 geprüft (Apple zählt Zeichen; Stichwörter: höchstens 100 Zeichen, Kommas ohne
 Leerzeichen).
 
 Hinweis (2026-11-29): Der Satz zum «Bewertungs-Tag» in der Beschreibung greift
 vor. 1.4 (42) schreibt das Rating nur in den Kommentar, POPM bzw.
-RATING/FMPS_RATING kommen mit dem nächsten iOS-Build (`docs/DISTRIBUTION.md`
-§8.3).
+RATING/FMPS_RATING kommen mit 1.4.1 (43) (`docs/DISTRIBUTION.md` §8.3).
+Store-Texte übernimmt App Store Connect bei einer neuen Version aus der
+vorigen; neu einzutragen ist nur „What's New".
 
 Bewusst weggelassen: Namen anderer DJ-Software und der Begriff „Camelot" –
 Apple-Richtlinie 2.3.7 verbietet fremde Marken in Stichwörtern, und in den
@@ -59,6 +61,13 @@ oder Cover. Ohne deutsche Screenshots zeigt der deutsche Store diese.
 
 ## English (U.S.) – Hauptsprache
 
+**What's New in 1.4.1**
+
+```
+- Ratings are now also written to the rating tag of the file (POPM for MP3, AIFF and WAV; RATING and FMPS_RATING for FLAC and M4A), in addition to the stars in the comment. Removing all stars clears them.
+- About SetCraft shows the full licence text of TagLib.
+```
+
 **Subtitle** (30)
 
 ```
@@ -108,6 +117,13 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.4.1** (What's New)
+
+```
+- Bewertungen landen jetzt zusätzlich zu den Sternen im Kommentar auch im Bewertungs-Tag der Datei (POPM bei MP3, AIFF und WAV; RATING und FMPS_RATING bei FLAC und M4A). Ohne Sterne werden sie entfernt.
+- «Über SetCraft» zeigt den vollständigen Lizenztext von TagLib.
+```
 
 **Untertitel** (30)
 

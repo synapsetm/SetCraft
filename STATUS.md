@@ -35,6 +35,13 @@ Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Fassung am 20
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
+- **iOS 1.4.1 (43) vorbereitet (2026-12-06), noch nicht hochgeladen.**
+  Version im iOS-Target angehoben, „What's New" (en/de) in
+  `docs/appstore/metadata.md`. Inhalt: Rating zusätzlich in POPM bzw.
+  `RATING`/`FMPS_RATING` (`f9df7bd`, damit stimmt die Store-Beschreibung),
+  TagLib-Lizenztext im About-Blatt (`bb23665`). Vor dem Upload Klick-Test
+  auf dem iPhone: Sterne setzen und prüfen, ob die Datei POPM bzw. `RATING`
+  enthält. Danach `scripts/release-ios.sh`, Einreichung per API.
 - **Mac 1.7.1 (32): DMG v1.7.1-32 live (2026-12-05), Store-Fassung am
   2026-12-06 über die API eingereicht** (Version angelegt, Build 32,
   „What's New" en/de, automatische Freigabe; „Waiting for Review"). „What's New" in `docs/appstore/metadata-mac.md`.
