@@ -766,6 +766,7 @@ Erledigt:
 - **1.7 (31) freigegeben 2026-12-06** (Submission
   `edd473e7-7ac0-4516-b9b0-04514523e573`), ohne Rückfrage von Apple;
   automatische Veröffentlichung, Stand `READY_FOR_SALE`.
+- Build 30 am 2026-12-06 mit `asc-expire-builds.sh` abgelaufen.
 - 1.7.1 (32) über `release-mac.sh` veröffentlicht: DMG `v1.7.1-32` live,
   Store-Build 32 hochgeladen (VALID).
 
@@ -778,5 +779,3 @@ Erledigt:
 Offen:
 
 - Ergebnis der Prüfung von 1.7.1 (32) abwarten.
-- Build 30 in TestFlight kann mit `asc-expire-builds.sh` ablaufen, sobald
-  die TestFlight-Installation in `/Applications` auf 31 aktualisiert ist.
