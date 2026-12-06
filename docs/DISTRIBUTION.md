@@ -740,7 +740,7 @@ und Prüfer-Hinweise: `docs/appstore/metadata-mac.md`.
   erscheint er unter dem App-Namen). Wer nach `ch.buehler.beat.SetCraft.iOS`
   sucht, findet nichts und schliesst fälschlich, die App sei nie gelaufen.
 
-### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 (32) hochgeladen, nicht eingereicht)
+### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 Build 32 eingereicht 2026-12-06)
 
 Erledigt:
 
@@ -765,9 +765,14 @@ Erledigt:
 - 1.7.1 (32) über `release-mac.sh` veröffentlicht: DMG `v1.7.1-32` live,
   Store-Build 32 hochgeladen (VALID).
 
+- **1.7.1 (32) eingereicht 2026-12-06, 10:49** (Submission
+  `b3513ad2-1587-4d8c-b7db-e8d1b6f2dd40`), ganz über die API: Version
+  angelegt (`POST appStoreVersions` mit Build, `AFTER_APPROVAL`), die
+  Store-Texte übernimmt Apple aus 1.7, nur `whatsNew` je Sprache gesetzt,
+  dann `reviewSubmissions` + `reviewSubmissionItems` + `submitted: true`.
+
 Offen:
 
-- Version 1.7.1 (macOS) in App Store Connect anlegen, Build 32 wählen,
-  „What's New" aus `docs/appstore/metadata-mac.md` einfügen, einreichen.
+- Ergebnis der Prüfung von 1.7.1 (32) abwarten.
 - Build 30 in TestFlight kann mit `asc-expire-builds.sh` ablaufen, sobald
   die TestFlight-Installation in `/Applications` auf 31 aktualisiert ist.
