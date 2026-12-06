@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-05 (Mac 1.7.1 (32) vorbereitet, noch nicht veröffentlicht; «SetCraft DJ» 1.7 (31) am 2026-12-05 „In Review"; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620).
+Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Build noch nicht eingereicht; «SetCraft DJ» macOS 1.7 (31) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620).
 
 ---
 
@@ -18,8 +18,9 @@ Letzte Aktualisierung: 2026-12-05 (Mac 1.7.1 (32) vorbereitet, noch nicht veröf
   Die Beschreibung verspricht ein «Bewertungs-Tag», das erst die nächste
   iOS-Version schreibt (s. u.) — Werbetext ohne Prüfung anpassbar, die
   Beschreibung nur mit einer neuen Version.
-- **Mac App Store (eingereicht 2026-11-29, 10:33, macOS 1.7 (31); am
-  2026-12-05 „In Review"):** Target «SetCraft DJ» neben der DMG-App, gleiche Quellen,
+- **Mac App Store (macOS 1.7 (31), eingereicht 2026-11-29, 10:33,
+  freigegeben 2026-12-06, „Ready for Sale"):** Gleicher Link wie iOS:
+  https://apps.apple.com/app/id6776962620. Target «SetCraft DJ» neben der DMG-App, gleiche Quellen,
   Bundle-ID der iPhone-App (ein App-Datensatz für beide Plattformen), ohne
   Sparkle und ohne Sandbox-Ausnahmen (`MAC_APP_STORE`). Privacy-Manifest und
   Datenschutz-Link für beide Mac-Fassungen. `scripts/release-mas.sh` baut,
@@ -34,10 +35,10 @@ Letzte Aktualisierung: 2026-12-05 (Mac 1.7.1 (32) vorbereitet, noch nicht veröf
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
-- **Mac 1.7.1 (32) vorbereitet (2026-12-05), noch nicht veröffentlicht.**
-  Version in beiden Mac-Targets angehoben; veröffentlicht wird mit
-  `scripts/release-mac.sh` (DMG sofort, Store-Build liegt bereit, bis 1.7 (31)
-  durch die Prüfung ist). „What's New" in `docs/appstore/metadata-mac.md`.
+- **Mac 1.7.1 (32): DMG v1.7.1-32 live (2026-12-05), Store-Build 32
+  hochgeladen, noch nicht eingereicht.** Nächster Schritt, seit 1.7 (31)
+  freigegeben ist: in App Store Connect Version 1.7.1 (macOS) anlegen,
+  Build 32 wählen, „What's New" einfügen, einreichen. „What's New" in `docs/appstore/metadata-mac.md`.
   Neu gegenüber 1.7 (31), alle per Klick-Test bestätigt:
   - Liste als CSV exportieren (`CSVWriter` im Core, `TrackListCSV`), mit
     Spalte «Key @ <BPM> BPM» bei globalem Master-Tempo. Trennzeichen wählbar.

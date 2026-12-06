@@ -44,7 +44,7 @@ Schritte: `docs/DISTRIBUTION.md` §8.3, Store-Texte: `docs/appstore/metadata.md`
 
 **Entschieden 2026-11-29 (Autor):** Die Mac-App kommt zusätzlich in den **Mac App Store**, als zweite
 Plattform von «SetCraft DJ» (Target `SetCraft DJ`, ohne Sparkle); das notarisierte DMG mit Sparkle
-bleibt. Eingereicht 2026-11-29: macOS 1.7 (31); iOS 1.4 (42) ist seit 2026-11-28 in der Prüfung.
+bleibt. macOS 1.7 (31) freigegeben 2026-12-06 und im Mac App Store; iOS 1.4 (42) seit 2026-11-30 im App Store.
 Details: `docs/DISTRIBUTION.md` §10.
 
 ---
