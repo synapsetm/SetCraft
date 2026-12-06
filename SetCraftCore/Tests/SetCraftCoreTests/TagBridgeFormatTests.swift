@@ -128,6 +128,28 @@ final class TagBridgeFormatTests: XCTestCase {
         XCTAssertNil(tags.fmpsRatingText)
     }
 
+    /// Fremde Freeform-Atome bleiben, wie sie sind. `afconvert -f m4af` legt
+    /// `----:com.apple.iTunes:iTunSMPB` (Gapless-Info) an; TagLibs
+    /// `setProperties` hätte daraus zusätzlich eine Kopie `ITUNSMPB` gemacht,
+    /// weil die Property-Map Schlüssel in Grossbuchstaben führt.
+    func test_m4a_foreignFreeformAtomsAreNotDuplicated() throws {
+        let url = try fixture(format: "m4af", ext: "m4a")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let original = try occurrences(of: "iTunSMPB", in: url)
+        XCTAssertEqual(original, 1, "Fixture ohne iTunSMPB – Test sagt nichts aus")
+
+        try write(to: url)
+        try write(to: url, popm: 0, ratingText: "", fmpsText: "")
+        XCTAssertEqual(try occurrences(of: "iTunSMPB", in: url), original)
+        XCTAssertEqual(try occurrences(of: "ITUNSMPB", in: url), 0)
+
+        let tags = try XCTUnwrap(try SetCraftTagBridge.readTags(atPath: url.path))
+        XCTAssertEqual(tags.bpm, Expected.bpm)
+        XCTAssertEqual(tags.initialKey, Expected.key)
+        XCTAssertNil(tags.ratingText, "0 Sterne entfernt RATING")
+        XCTAssertNil(tags.fmpsRatingText, "0 Sterne entfernt FMPS_RATING")
+    }
+
     /// WAV ist als Tag-Ziel schwach (bekannt, s. CLAUDE.md). Hier wird darum
     /// nur verlangt, dass Lesen und Schreiben nicht werfen und nicht abstürzen
     /// — nicht, dass alles zurückkommt.
@@ -268,7 +290,7 @@ final class TagBridgeFormatTests: XCTestCase {
             .appendingPathComponent("setcraft-tagfmt-\(UUID().uuidString).\(ext)")
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/afconvert")
-        process.arguments = ["-f", format, "-d", format == "mp4f" ? "aac" : "flac",
+        process.arguments = ["-f", format, "-d", ["mp4f", "m4af"].contains(format) ? "aac" : "flac",
                             wav.path, out.path]
         // AIFF/WAVE wollen ein PCM-Datenformat, nicht 'flac'.
         if format == "AIFF" { process.arguments = ["-f", "AIFF", "-d", "BEI16", wav.path, out.path] }

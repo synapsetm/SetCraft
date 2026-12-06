@@ -44,9 +44,10 @@ Letzte Aktualisierung: 2026-12-06 (Mac 1.7.1 (32): DMG live, Store-Fassung am 20
   (`c07e98f`). Klick-Test im Simulator bestanden: MP3 (POPM 196), FLAC
   (`RATING` 100, `FMPS_RATING` 1.0, bestehender Kommentar erhalten), M4A
   (60 / 0.6); 0 Sterne entfernt die Felder überall.
-  Bekannter Nebeneffekt, nicht neu: Der Tag-Write schreibt die ganze
-  PropertyMap zurück, bei M4A entsteht so neben `iTunSMPB` eine Kopie
-  `ITUNSMPB` (Bridge `writeTagsAtPath`). Harmlos, Fix offen.
+  Bekannter Nebeneffekt, nicht neu: Der Tag-Write schrieb bei M4A die
+  ganze PropertyMap zurück, dabei entstand neben `iTunSMPB` eine Kopie
+  `ITUNSMPB`. Harmlos; behoben nach 1.4.1 (Bridge setzt bei MP4 nur noch
+  die eigenen Atome), kommt mit den nächsten Releases beider Plattformen.
 - **Mac 1.7.1 (32): DMG v1.7.1-32 live (2026-12-05), Store-Fassung am
   2026-12-06 über die API eingereicht** (Version angelegt, Build 32,
   „What's New" en/de, automatische Freigabe; „Waiting for Review"). „What's New" in `docs/appstore/metadata-mac.md`.

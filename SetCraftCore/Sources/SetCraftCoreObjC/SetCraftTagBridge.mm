@@ -10,6 +10,9 @@
 #include <wavfile.h>
 #include <id3v2tag.h>
 #include <popularimeterframe.h>
+#include <mp4file.h>
+#include <mp4tag.h>
+#include <mp4itemfactory.h>
 
 @implementation SetCraftRawTags
 @end
@@ -189,6 +192,26 @@ static void setOrErase(TagLib::PropertyMap &props, const char *key, NSString *va
     }
 }
 
+/// Setzt oder entfernt ein einzelnes MP4-Atom, übersetzt mit derselben
+/// Zuordnung wie TagLibs Property-Map (BPM → `tmpo`, sonst
+/// `----:com.apple.iTunes:<KEY>`). Nötig, weil `MP4::Tag::setProperties`
+/// jedes Atom der Map neu schreibt: aus einem fremden Freeform-Atom wie
+/// `iTunSMPB` würde so eine zweite Kopie `ITUNSMPB`.
+static void setOrEraseMP4(TagLib::MP4::Tag *mp4, const char *key, NSString *value) {
+    TagLib::MP4::ItemFactory *factory = TagLib::MP4::ItemFactory::instance();
+    if (value.length == 0) {
+        const TagLib::ByteVector name = factory->nameForPropertyKey(key);
+        if (!name.isEmpty()) {
+            mp4->removeItem(TagLib::String(name, TagLib::String::Latin1));
+        }
+        return;
+    }
+    const auto [name, item] = factory->itemFromProperty(key, TagLib::StringList(tagString(value)));
+    if (item.isValid()) {
+        mp4->setItem(TagLib::String(name, TagLib::String::Latin1), item);
+    }
+}
+
 + (BOOL)writeTagsAtPath:(NSString *)path
                   title:(NSString *)title
                  artist:(NSString *)artist
@@ -220,19 +243,31 @@ static void setOrErase(TagLib::PropertyMap &props, const char *key, NSString *va
     tag->setGenre(tagString(genre));
     tag->setComment(tagString(comment));
 
-    // BPM und Key über PropertyMap → wird je Format in das passende
-    // Frame/Atom übersetzt (TBPM/BPM/tmpo bzw. TKEY/INITIALKEY/Freeform).
-    TagLib::PropertyMap props = fileRef.file()->properties();
-    setOrErase(props, "BPM", bpm);
-    setOrErase(props, "INITIALKEY", initialKey);
-    setOrErase(props, "LABEL", label);
     const bool id3 = isID3Format(fileRef.file());
-    if (!id3) {
-        // FLAC: Vorbis-Felder; M4A: Freeform-Atome (----:com.apple.iTunes:…).
-        setOrErase(props, "RATING", ratingText);
-        setOrErase(props, "FMPS_RATING", fmpsRatingText);
+    auto *mp4File = dynamic_cast<TagLib::MP4::File *>(fileRef.file());
+    if (mp4File && mp4File->tag()) {
+        // M4A: nur die eigenen Atome anfassen (siehe setOrEraseMP4).
+        TagLib::MP4::Tag *mp4 = mp4File->tag();
+        setOrEraseMP4(mp4, "BPM", bpm);
+        setOrEraseMP4(mp4, "INITIALKEY", initialKey);
+        setOrEraseMP4(mp4, "LABEL", label);
+        setOrEraseMP4(mp4, "RATING", ratingText);
+        setOrEraseMP4(mp4, "FMPS_RATING", fmpsRatingText);
+    } else {
+        // BPM und Key über PropertyMap → wird je Format in das passende
+        // Frame/Feld übersetzt (TBPM/BPM bzw. TKEY/INITIALKEY). Bei ID3 und
+        // Vorbis fasst setProperties nur geänderte Einträge an.
+        TagLib::PropertyMap props = fileRef.file()->properties();
+        setOrErase(props, "BPM", bpm);
+        setOrErase(props, "INITIALKEY", initialKey);
+        setOrErase(props, "LABEL", label);
+        if (!id3) {
+            // FLAC: Vorbis-Felder.
+            setOrErase(props, "RATING", ratingText);
+            setOrErase(props, "FMPS_RATING", fmpsRatingText);
+        }
+        fileRef.file()->setProperties(props);
     }
-    fileRef.file()->setProperties(props);
     if (id3) {
         // Nach setProperties: POPM steht nicht in der Property-Map und
         // bleibt dort unangetastet; gesetzt wird er direkt am ID3v2-Tag.
