@@ -388,8 +388,13 @@ struct LibraryView: View {
                 if hasTrackCount { statusSeparator }
                 ProgressView()
                     .controlSize(.small)
+                // Laufende Arbeit blau, wie die Angabe beim Laden. Nicht über
+                // `themeLabel()`: dessen Grau sässe innen und gewänne.
                 Text("in analysis: \(library.pendingAnalysisCount)")
-                    .themeLabel()
+                    .font(Theme.Typo.label)
+                    .tracking(Theme.Typo.labelTracking)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Theme.Palette.scanning)
             }
 
             Spacer()
