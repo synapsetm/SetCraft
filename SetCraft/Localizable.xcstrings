@@ -1064,32 +1064,62 @@
         }
       }
     },
-    "Moved 1 track to “%@”" : {
+    "Moved “%@” to “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Track nach „%@“ verschoben"
+            "value" : "„%1$@“ nach „%2$@“ verschoben"
           }
         }
       }
     },
-    "Copied 1 track to “%@”" : {
+    "Copied “%@” to “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Track nach „%@“ kopiert"
+            "value" : "„%1$@“ nach „%2$@“ kopiert"
           }
         }
       }
     },
-    "Moved 1 track to the Trash" : {
+    "Moved “%@” to the Trash" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Track in den Papierkorb gelegt"
+            "value" : "„%@“ in den Papierkorb gelegt"
+          }
+        }
+      }
+    },
+    "Deleted “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ gelöscht"
+          }
+        }
+      }
+    },
+    "Exported “%@” to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ nach „%2$@“ exportiert"
+          }
+        }
+      }
+    },
+    "Imported “%@” into “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ in „%2$@“ importiert"
           }
         }
       }

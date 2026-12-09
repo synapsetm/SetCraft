@@ -719,7 +719,8 @@ final class LibraryViewModel {
         let relative = popup.indexOfSelectedItem == 1
         UserDefaults.standard.set(relative, forKey: relativeKey)
 
-        let items = scope.tracks(choosing: scopePopup).map { track in
+        let chosen = scope.tracks(choosing: scopePopup)
+        let items = chosen.map { track in
             var item = M3UWriter.Item(track: track)
             if isUnavailable(track) { item.url = nil }
             return item
@@ -729,9 +730,11 @@ final class LibraryViewModel {
             return
         }
         let result = M3UWriter.write(items, pathStyle: relative ? .relative(toPlaylistAt: target) : .absolute)
-        Task { [weak self, target, result] in
+        let written = chosen.filter { !isUnavailable($0) }
+        let singleName = written.count == 1 ? Self.noticeName(written[0]) : nil
+        Task { [weak self, target, result, singleName] in
             let error = await Self.writeExport(result.data, to: target)
-            self?.showExportSummary(result, target: target, error: error)
+            self?.showExportSummary(result, singleName: singleName, target: target, error: error)
         }
     }
 
@@ -816,7 +819,7 @@ final class LibraryViewModel {
         }
     }
 
-    private func showExportSummary(_ result: M3UWriter.Result, target: URL, error: Error?) {
+    private func showExportSummary(_ result: M3UWriter.Result, singleName: String?, target: URL, error: Error?) {
         if let error {
             lastWriteError = String(localized: "Could not save the playlist: \(error.localizedDescription)")
             return
@@ -830,7 +833,10 @@ final class LibraryViewModel {
         }
         // Die Hinweise in Kurzform an die Zeile hängen, damit man sie sieht,
         // ohne zu klicken; der volle Wortlaut steht im Popover.
-        var parts = [String(localized: "Exported \(result.writtenCount) tracks to “\(target.lastPathComponent)”")]
+        let file = target.lastPathComponent
+        var parts = [result.writtenCount == 1 && singleName != nil
+            ? String(localized: "Exported “\(singleName!)” to “\(file)”")
+            : String(localized: "Exported \(result.writtenCount) tracks to “\(file)”")]
         if result.skippedMissingCount > 0 {
             parts.append(String(localized: "\(result.skippedMissingCount) skipped"))
         }
@@ -892,17 +898,21 @@ final class LibraryViewModel {
         let data = TrackListCSV(separator: separator, masterBPM: soundingContext.masterBPM)
             .data(for: chosen)
         let count = chosen.count
-        Task { [weak self, target, data, count] in
+        let singleName = count == 1 ? Self.noticeName(chosen[0]) : nil
+        Task { [weak self, target, data, count, singleName] in
             let error = await Self.writeExport(data, to: target)
-            self?.showCSVExportSummary(count: count, target: target, error: error)
+            self?.showCSVExportSummary(count: count, singleName: singleName, target: target, error: error)
         }
     }
 
-    private func showCSVExportSummary(count: Int, target: URL, error: Error?) {
+    private func showCSVExportSummary(count: Int, singleName: String?, target: URL, error: Error?) {
+        let file = target.lastPathComponent
         if let error {
             lastWriteError = String(localized: "Could not save the list: \(error.localizedDescription)")
+        } else if let singleName {
+            announce(String(localized: "Exported “\(singleName)” to “\(file)”"))
         } else {
-            announce(String(localized: "Exported \(count) tracks to “\(target.lastPathComponent)”"))
+            announce(String(localized: "Exported \(count) tracks to “\(file)”"))
         }
     }
 
@@ -1394,6 +1404,7 @@ final class LibraryViewModel {
             guard let self else { return }
             var anyImported = false
             var importedCount = 0
+            var lastImportedName = ""
             var session = ConflictSession()
             files: for (index, src) in urls.enumerated() {
                 let src = src.standardizedFileURL
@@ -1441,6 +1452,7 @@ final class LibraryViewModel {
                     }
                     anyImported = true
                     importedCount += 1
+                    lastImportedName = dst.deletingPathExtension().lastPathComponent
                 } catch {
                     await MainActor.run {
                         self.lastWriteError = String(
@@ -1451,8 +1463,13 @@ final class LibraryViewModel {
             }
             if anyImported {
                 let count = importedCount
+                let name = lastImportedName
                 await MainActor.run {
-                    self.announce(String(localized: "Imported \(count) tracks into “\(target.lastPathComponent)”"))
+                    // Bei einer einzelnen Datei deren Name; Tags sind hier
+                    // noch nicht gelesen.
+                    self.announce(count == 1
+                        ? String(localized: "Imported “\(name)” into “\(target.lastPathComponent)”")
+                        : String(localized: "Imported \(count) tracks into “\(target.lastPathComponent)”"))
                     self.scheduleRefresh()
                 }
             }
@@ -1586,6 +1603,7 @@ final class LibraryViewModel {
             defer { token?.release() }
             var failures: [String] = []
             var movedURLs: [URL] = []
+            var movedTracks: [Track] = []
             var pendingWrites: [Track] = []
             var session = ConflictSession()
             files: for (index, track) in tracks.enumerated() {
@@ -1623,6 +1641,7 @@ final class LibraryViewModel {
                         try fm.removeItem(at: src)
                     }
                     movedURLs.append(src)
+                    movedTracks.append(track)
                 } catch {
                     failures.append("‘\(src.lastPathComponent)’: \(error.localizedDescription)")
                     continue
@@ -1654,8 +1673,8 @@ final class LibraryViewModel {
                 }
                 guard let self, !movedURLs.isEmpty else { return }
                 let name = folder.lastPathComponent
-                self.announce(movedURLs.count == 1
-                    ? String(localized: "Moved 1 track to “\(name)”")
+                self.announce(movedTracks.count == 1
+                    ? String(localized: "Moved “\(Self.noticeName(movedTracks[0]))” to “\(name)”")
                     : String(localized: "Moved \(movedURLs.count) tracks to “\(name)”"))
                 // Die verschobenen Zeilen direkt aus der Liste nehmen, statt den
                 // Ordner neu zu scannen. Ein Scan wirft Selektion UND Scroll-
@@ -1705,6 +1724,7 @@ final class LibraryViewModel {
             defer { token?.release() }
             var failures: [String] = []
             var copiedCount = 0
+            var lastCopied: Track?
             var session = ConflictSession()
             files: for (index, track) in tracks.enumerated() {
                 let src = track.url.standardizedFileURL
@@ -1730,6 +1750,7 @@ final class LibraryViewModel {
                 do {
                     try Self.transfer(src, to: dst, rename: false, replacing: replacing)
                     copiedCount += 1
+                    lastCopied = track
                 } catch {
                     failures.append("‘\(src.lastPathComponent)’: \(error.localizedDescription)")
                     continue
@@ -1755,8 +1776,8 @@ final class LibraryViewModel {
                 }
                 if copiedCount > 0 {
                     let name = folder.lastPathComponent
-                    self?.announce(copiedCount == 1
-                        ? String(localized: "Copied 1 track to “\(name)”")
+                    self?.announce(copiedCount == 1 && lastCopied != nil
+                        ? String(localized: "Copied “\(Self.noticeName(lastCopied!))” to “\(name)”")
                         : String(localized: "Copied \(copiedCount) tracks to “\(name)”"))
                 }
                 // Nur nötig, wenn das Ziel die gerade angezeigte Quelle ist.
@@ -1792,7 +1813,7 @@ final class LibraryViewModel {
         applyDeletion(report)
         if !report.removed.isEmpty {
             announce(report.removed.count == 1
-                ? String(localized: "Moved 1 track to the Trash")
+                ? String(localized: "Moved “\(Self.noticeName(report.removed[0]))” to the Trash")
                 : String(localized: "Moved \(report.removed.count) tracks to the Trash"))
         }
         return (report.trashUnavailable, report.trashFailureReason)
@@ -1808,7 +1829,9 @@ final class LibraryViewModel {
         let report = await repository.deletePermanently(tracks)
         applyDeletion(report)
         if !report.removed.isEmpty {
-            announce(String(localized: "Deleted \(report.removed.count) files"))
+            announce(report.removed.count == 1
+                ? String(localized: "Deleted “\(Self.noticeName(report.removed[0]))”")
+                : String(localized: "Deleted \(report.removed.count) files"))
         }
     }
 
@@ -2561,6 +2584,13 @@ extension LibraryViewModel {
         }
     }
 
+    /// «Artist - Title» für Meldungen zu einem einzelnen Track, ohne Artist
+    /// nur der Titel. Dieselbe Form wie im M3U-`#EXTINF`.
+    nonisolated static func noticeName(_ track: Track) -> String {
+        let artist = track.artist.trimmingCharacters(in: .whitespaces)
+        return artist.isEmpty ? track.displayTitle : "\(artist) - \(track.displayTitle)"
+    }
+
     func dismissNotice() {
         noticeExpiry?.cancel()
         notice = nil
@@ -2569,7 +2599,7 @@ extension LibraryViewModel {
 
     private func collect(_ track: Track, kind: ActivityNotice.Kind, text: ([String]) -> String) {
         if notice?.kind != kind { noticeTitles = [] }
-        let title = track.displayTitle
+        let title = Self.noticeName(track)
         if !noticeTitles.contains(title) { noticeTitles.append(title) }
         show(ActivityNotice(kind: kind, text: text(noticeTitles)))
     }
