@@ -404,7 +404,7 @@ struct LibraryView: View {
                 StatusChip(
                     text: notice.text,
                     detail: notice.detail,
-                    tint: notice.kind == .hint ? Theme.Palette.keyAmbiguous : Theme.Palette.textSecondary,
+                    tint: notice.kind == .hint ? Theme.Palette.keyAmbiguous : Theme.Palette.notice,
                     onDismiss: { library.dismissNotice() }
                 )
                 .id(notice.id)

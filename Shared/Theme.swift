@@ -37,6 +37,10 @@ enum Theme {
 
         /// Laufender Scan in der Statuszeile – hebt sich vom grauen Label ab.
         static let scanning        = Color(hex: 0x5AAEFF)
+
+        /// Meldung zu einer abgeschlossenen Aktivität in der Statuszeile (Mac).
+        /// Gelb statt Amber, damit sie sich von Auswahl und Akzent abhebt.
+        static let notice          = Color(hex: 0xFFD84A)
     }
 
     // MARK: Schrift (Systemschrift SF Pro, Ziffern immer tabellarisch)

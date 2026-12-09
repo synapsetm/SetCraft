@@ -2526,7 +2526,7 @@ struct ActivityNotice: Equatable {
 extension LibraryViewModel {
     /// Wie lange eine Meldung stehen bleibt. Jede weitere Meldung derselben
     /// Art verlängert sie.
-    private static let noticeDuration: Duration = .seconds(6)
+    private static let noticeDuration: Duration = .seconds(10)
 
     /// Zeigt eine Einzelmeldung.
     func announce(_ text: String, detail: String? = nil, kind: ActivityNotice.Kind = .single) {
