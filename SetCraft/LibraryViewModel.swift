@@ -1653,7 +1653,10 @@ final class LibraryViewModel {
                     self?.lastWriteError = ([header] + failures).joined(separator: "\n")
                 }
                 guard let self, !movedURLs.isEmpty else { return }
-                self.announce(String(localized: "Moved \(movedURLs.count) tracks to “\(folder.lastPathComponent)”"))
+                let name = folder.lastPathComponent
+                self.announce(movedURLs.count == 1
+                    ? String(localized: "Moved 1 track to “\(name)”")
+                    : String(localized: "Moved \(movedURLs.count) tracks to “\(name)”"))
                 // Die verschobenen Zeilen direkt aus der Liste nehmen, statt den
                 // Ordner neu zu scannen. Ein Scan wirft Selektion UND Scroll-
                 // Position weg — nach jedem Move muss man dann die Stelle
@@ -1751,7 +1754,10 @@ final class LibraryViewModel {
                     self?.lastWriteError = ([header] + failures).joined(separator: "\n")
                 }
                 if copiedCount > 0 {
-                    self?.announce(String(localized: "Copied \(copiedCount) tracks to “\(folder.lastPathComponent)”"))
+                    let name = folder.lastPathComponent
+                    self?.announce(copiedCount == 1
+                        ? String(localized: "Copied 1 track to “\(name)”")
+                        : String(localized: "Copied \(copiedCount) tracks to “\(name)”"))
                 }
                 // Nur nötig, wenn das Ziel die gerade angezeigte Quelle ist.
                 // Das lässt sich sehr wohl feststellen — und ein Refresh ist
@@ -1785,7 +1791,9 @@ final class LibraryViewModel {
         let report = await repository.moveToTrash(tracks)
         applyDeletion(report)
         if !report.removed.isEmpty {
-            announce(String(localized: "Moved \(report.removed.count) tracks to the Trash"))
+            announce(report.removed.count == 1
+                ? String(localized: "Moved 1 track to the Trash")
+                : String(localized: "Moved \(report.removed.count) tracks to the Trash"))
         }
         return (report.trashUnavailable, report.trashFailureReason)
     }

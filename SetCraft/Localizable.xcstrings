@@ -1064,6 +1064,36 @@
         }
       }
     },
+    "Moved 1 track to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Track nach „%@“ verschoben"
+          }
+        }
+      }
+    },
+    "Copied 1 track to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Track nach „%@“ kopiert"
+          }
+        }
+      }
+    },
+    "Moved 1 track to the Trash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Track in den Papierkorb gelegt"
+          }
+        }
+      }
+    },
     "Moved %lld tracks to “%@”" : {
       "localizations" : {
         "de" : {
