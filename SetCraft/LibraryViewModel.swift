@@ -49,6 +49,17 @@ final class LibraryViewModel {
     var lastAnalysisError: String?
     var lastLibraryError: String?
 
+    /// Meldung zu einer abgeschlossenen Aktivität, unten rechts in der
+    /// Statuszeile. Ersetzt die Fenster, die nach einem Export kamen, und
+    /// meldet, was bisher still passierte (Tag-Write, Analyse). Fehler
+    /// stehen weiter in `last…Error` — die bleiben, bis etwas gelingt.
+    private(set) var notice: ActivityNotice?
+    private var noticeExpiry: Task<Void, Never>?
+    /// Titel der Tracks, die die aktuelle Sammel-Meldung umfasst. Gleiche
+    /// Ereignisse kurz hintereinander (Tag-Writes einer Mehrfach-Bearbeitung,
+    /// Analysen einer Auswahl) werden zu einer Meldung mit Zähler.
+    private var noticeTitles: [String] = []
+
     /// Liste aller persistierten Quellen (Ordner). Wird beim App-Start
     /// aus der DB geladen.
     var folders: [FolderRecord] = []
@@ -725,10 +736,10 @@ final class LibraryViewModel {
     }
 
     private func showNothingToExport() {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Nothing to export")
-        alert.informativeText = String(localized: "The list contains no tracks with a file.")
-        alert.runModal()
+        announce(
+            String(localized: "Nothing to export: the list contains no tracks with a file."),
+            kind: .hint
+        )
     }
 
     /// Was ein Export umfasst: die ganze sichtbare Liste oder die Auswahl.
@@ -806,14 +817,10 @@ final class LibraryViewModel {
     }
 
     private func showExportSummary(_ result: M3UWriter.Result, target: URL, error: Error?) {
-        let alert = NSAlert()
         if let error {
-            alert.alertStyle = .warning
-            alert.messageText = String(localized: "Could not save the playlist: \(error.localizedDescription)")
-            alert.runModal()
+            lastWriteError = String(localized: "Could not save the playlist: \(error.localizedDescription)")
             return
         }
-        alert.messageText = String(localized: "Exported \(result.writtenCount) tracks to “\(target.lastPathComponent)”.")
         var notes: [String] = []
         if result.skippedMissingCount > 0 {
             notes.append(String(localized: "\(result.skippedMissingCount) entries without a file were skipped."))
@@ -821,8 +828,19 @@ final class LibraryViewModel {
         if result.absoluteFallbackCount > 0 {
             notes.append(String(localized: "\(result.absoluteFallbackCount) tracks are on another volume and were written with absolute paths."))
         }
-        alert.informativeText = notes.joined(separator: "\n")
-        alert.runModal()
+        // Die Hinweise in Kurzform an die Zeile hängen, damit man sie sieht,
+        // ohne zu klicken; der volle Wortlaut steht im Popover.
+        var parts = [String(localized: "Exported \(result.writtenCount) tracks to “\(target.lastPathComponent)”")]
+        if result.skippedMissingCount > 0 {
+            parts.append(String(localized: "\(result.skippedMissingCount) skipped"))
+        }
+        if result.absoluteFallbackCount > 0 {
+            parts.append(String(localized: "\(result.absoluteFallbackCount) with absolute paths"))
+        }
+        announce(
+            parts.joined(separator: " · "),
+            detail: notes.isEmpty ? nil : notes.joined(separator: "\n")
+        )
     }
 
     // MARK: - Export als CSV
@@ -881,14 +899,11 @@ final class LibraryViewModel {
     }
 
     private func showCSVExportSummary(count: Int, target: URL, error: Error?) {
-        let alert = NSAlert()
         if let error {
-            alert.alertStyle = .warning
-            alert.messageText = String(localized: "Could not save the list: \(error.localizedDescription)")
+            lastWriteError = String(localized: "Could not save the list: \(error.localizedDescription)")
         } else {
-            alert.messageText = String(localized: "Exported \(count) tracks to “\(target.lastPathComponent)”.")
+            announce(String(localized: "Exported \(count) tracks to “\(target.lastPathComponent)”"))
         }
-        alert.runModal()
     }
 
     // MARK: - Externes Öffnen (Finder / Standard-Player / Drop)
@@ -1378,6 +1393,7 @@ final class LibraryViewModel {
             defer { token?.release() }
             guard let self else { return }
             var anyImported = false
+            var importedCount = 0
             var session = ConflictSession()
             files: for (index, src) in urls.enumerated() {
                 let src = src.standardizedFileURL
@@ -1424,6 +1440,7 @@ final class LibraryViewModel {
                         }
                     }
                     anyImported = true
+                    importedCount += 1
                 } catch {
                     await MainActor.run {
                         self.lastWriteError = String(
@@ -1433,7 +1450,11 @@ final class LibraryViewModel {
                 }
             }
             if anyImported {
-                await MainActor.run { self.scheduleRefresh() }
+                let count = importedCount
+                await MainActor.run {
+                    self.announce(String(localized: "Imported \(count) tracks into “\(target.lastPathComponent)”"))
+                    self.scheduleRefresh()
+                }
             }
         }
     }
@@ -1632,6 +1653,7 @@ final class LibraryViewModel {
                     self?.lastWriteError = ([header] + failures).joined(separator: "\n")
                 }
                 guard let self, !movedURLs.isEmpty else { return }
+                self.announce(String(localized: "Moved \(movedURLs.count) tracks to “\(folder.lastPathComponent)”"))
                 // Die verschobenen Zeilen direkt aus der Liste nehmen, statt den
                 // Ordner neu zu scannen. Ein Scan wirft Selektion UND Scroll-
                 // Position weg — nach jedem Move muss man dann die Stelle
@@ -1728,6 +1750,9 @@ final class LibraryViewModel {
                         : String(localized: "Copy failed for \(failures.count):")
                     self?.lastWriteError = ([header] + failures).joined(separator: "\n")
                 }
+                if copiedCount > 0 {
+                    self?.announce(String(localized: "Copied \(copiedCount) tracks to “\(folder.lastPathComponent)”"))
+                }
                 // Nur nötig, wenn das Ziel die gerade angezeigte Quelle ist.
                 // Das lässt sich sehr wohl feststellen — und ein Refresh ist
                 // NICHT billig: er kostet Selektion und Scroll-Position, und
@@ -1759,6 +1784,9 @@ final class LibraryViewModel {
 
         let report = await repository.moveToTrash(tracks)
         applyDeletion(report)
+        if !report.removed.isEmpty {
+            announce(String(localized: "Moved \(report.removed.count) tracks to the Trash"))
+        }
         return (report.trashUnavailable, report.trashFailureReason)
     }
 
@@ -1771,6 +1799,9 @@ final class LibraryViewModel {
 
         let report = await repository.deletePermanently(tracks)
         applyDeletion(report)
+        if !report.removed.isEmpty {
+            announce(String(localized: "Deleted \(report.removed.count) files"))
+        }
     }
 
     /// Zieht die Liste und alle Nebenregister auf den Stand nach dem Löschen
@@ -2004,7 +2035,9 @@ final class LibraryViewModel {
         }
     }
 
-    private func performSave(_ track: Track) async {
+    /// `announce: false` für Writes, die eine eigene Meldung haben (die
+    /// Analyse meldet sich selbst, nicht noch einmal als Tag-Write).
+    private func performSave(_ track: Track, announce: Bool = true) async {
         guard !isUnavailable(track) else { return }
         // Safety-Net: hält den Scope mindestens für die Dauer des
         // Schreibvorgangs fest, auch wenn der Aufrufer keinen Token hielt.
@@ -2017,6 +2050,7 @@ final class LibraryViewModel {
             unpark(track)
             noteWritten(track.url, modified: modified)
             lastWriteError = nil
+            if announce { announceTagsSaved(track) }
         } catch let error as TagLibTrackStore.StoreError {
             if case .fileInUse = error {
                 // Track ist gerade im Player aktiv: roten Punkt stehen
@@ -2165,6 +2199,7 @@ final class LibraryViewModel {
                 for idx in self.tracks.indices {
                     self.tracks[idx].playCount = 0
                 }
+                self.announce(String(localized: "Play counts reset for “\(folder.lastPathComponent)”"))
             }
         }
     }
@@ -2228,6 +2263,7 @@ final class LibraryViewModel {
                     } else {
                         self.lastAnalysisError = nil
                     }
+                    if gotBPM || gotKey { self.announceAnalyzed(track) }
                     return true
                 }
                 if !landedInList {
@@ -2302,6 +2338,7 @@ final class LibraryViewModel {
                         self.lastAnalysisError = String(localized: "No BPM and no key detected: \(track.url.lastPathComponent)")
                     } else {
                         self.lastAnalysisError = nil
+                        self.announceAnalyzed(track)
                     }
                     return true
                 }
@@ -2458,7 +2495,86 @@ final class LibraryViewModel {
         let token = scopes.token(for: track.url)
         Task { [weak self, track, token] in
             defer { token?.release() }
-            await self?.performSave(track)
+            await self?.performSave(track, announce: false)
+        }
+    }
+}
+
+// MARK: - Meldungen
+
+/// Eine Meldung unten rechts in der Statuszeile. `detail` steht nur im
+/// Popover, das ein Klick öffnet (Hinweise zum Export, z. B. übersprungene
+/// Einträge).
+struct ActivityNotice: Equatable {
+    enum Kind: Equatable {
+        /// Tag-Write aus der Tabelle, dem Player-Kopf oder «Complete Tags».
+        case tagsSaved
+        /// BPM/Key-Analyse eines Tracks.
+        case analyzed
+        /// Einzelmeldung ohne Zusammenfassen (Export, Kopieren, …).
+        case single
+        /// Nichts passiert, aber kein Fehler — etwa «Nothing to export».
+        case hint
+    }
+
+    let id = UUID()
+    let kind: Kind
+    let text: String
+    var detail: String?
+}
+
+extension LibraryViewModel {
+    /// Wie lange eine Meldung stehen bleibt. Jede weitere Meldung derselben
+    /// Art verlängert sie.
+    private static let noticeDuration: Duration = .seconds(6)
+
+    /// Zeigt eine Einzelmeldung.
+    func announce(_ text: String, detail: String? = nil, kind: ActivityNotice.Kind = .single) {
+        noticeTitles = []
+        show(ActivityNotice(kind: kind, text: text, detail: detail))
+    }
+
+    /// Meldet einen geschriebenen Track. Folgen weitere, solange die Meldung
+    /// steht, wird daraus «Tags saved for 5 tracks».
+    func announceTagsSaved(_ track: Track) {
+        collect(track, kind: .tagsSaved) { titles in
+            titles.count == 1
+                ? String(localized: "Tags saved: \(titles[0])")
+                : String(localized: "Tags saved for \(titles.count) tracks")
+        }
+    }
+
+    /// Meldet eine abgeschlossene Analyse, zusammengefasst wie die Tag-Writes.
+    func announceAnalyzed(_ track: Track) {
+        collect(track, kind: .analyzed) { titles in
+            titles.count == 1
+                ? String(localized: "Analyzed: \(titles[0])")
+                : String(localized: "Analyzed \(titles.count) tracks")
+        }
+    }
+
+    func dismissNotice() {
+        noticeExpiry?.cancel()
+        notice = nil
+        noticeTitles = []
+    }
+
+    private func collect(_ track: Track, kind: ActivityNotice.Kind, text: ([String]) -> String) {
+        if notice?.kind != kind { noticeTitles = [] }
+        let title = track.displayTitle
+        if !noticeTitles.contains(title) { noticeTitles.append(title) }
+        show(ActivityNotice(kind: kind, text: text(noticeTitles)))
+    }
+
+    private func show(_ newNotice: ActivityNotice) {
+        notice = newNotice
+        noticeExpiry?.cancel()
+        let id = newNotice.id
+        noticeExpiry = Task { [weak self] in
+            try? await Task.sleep(for: Self.noticeDuration)
+            guard !Task.isCancelled, let self, self.notice?.id == id else { return }
+            self.notice = nil
+            self.noticeTitles = []
         }
     }
 }

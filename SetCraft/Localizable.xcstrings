@@ -974,26 +974,6 @@
         }
       }
     },
-    "Nothing to export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts zu exportieren"
-          }
-        }
-      }
-    },
-    "The list contains no tracks with a file." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Liste enthält keine Tracks mit Datei."
-          }
-        }
-      }
-    },
     "Could not save the playlist: %@" : {
       "localizations" : {
         "de" : {
@@ -1004,12 +984,162 @@
         }
       }
     },
-    "Exported %lld tracks to “%@”." : {
+    "Nothing to export: the list contains no tracks with a file." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld Tracks nach „%2$@“ exportiert."
+            "value" : "Nichts zu exportieren: Die Liste enthält keine Tracks mit Datei."
+          }
+        }
+      }
+    },
+    "Exported %lld tracks to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Tracks nach „%2$@“ exportiert"
+          }
+        }
+      }
+    },
+    "%lld skipped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld übersprungen"
+          }
+        }
+      }
+    },
+    "%lld with absolute paths" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mit absolutem Pfad"
+          }
+        }
+      }
+    },
+    "Tags saved: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags gespeichert: %@"
+          }
+        }
+      }
+    },
+    "Tags saved for %lld tracks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags für %lld Tracks gespeichert"
+          }
+        }
+      }
+    },
+    "Analyzed: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysiert: %@"
+          }
+        }
+      }
+    },
+    "Analyzed %lld tracks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Tracks analysiert"
+          }
+        }
+      }
+    },
+    "Moved %lld tracks to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Tracks nach „%2$@“ verschoben"
+          }
+        }
+      }
+    },
+    "Copied %lld tracks to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Tracks nach „%2$@“ kopiert"
+          }
+        }
+      }
+    },
+    "Moved %lld tracks to the Trash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Tracks in den Papierkorb gelegt"
+          }
+        }
+      }
+    },
+    "Deleted %lld files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Dateien gelöscht"
+          }
+        }
+      }
+    },
+    "Imported %lld tracks into “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Tracks in „%2$@“ importiert"
+          }
+        }
+      }
+    },
+    "Play counts reset for “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiedergaben für „%@“ zurückgesetzt"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
+          }
+        }
+      }
+    },
+    "Remove the message from the status bar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldung aus der Statuszeile entfernen"
           }
         }
       }

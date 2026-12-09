@@ -397,16 +397,36 @@ struct LibraryView: View {
                 .help("Grant access to the folder with the tracks that can't be loaded")
             }
 
+            // Abgeschlossene Aktivitäten und Fehler, rechtsbündig. Die
+            // Meldung blendet sich selbst aus, Fehler bleiben, bis etwas
+            // gelingt oder man sie im Popover schliesst.
+            if let notice = library.notice {
+                StatusChip(
+                    text: notice.text,
+                    detail: notice.detail,
+                    tint: notice.kind == .hint ? Theme.Palette.keyAmbiguous : Theme.Palette.textSecondary,
+                    onDismiss: { library.dismissNotice() }
+                )
+                .id(notice.id)
+                .transition(.opacity)
+            }
             if let error = library.lastWriteError {
-                ErrorChip(text: error, tint: Theme.Palette.issueText)
+                StatusChip(text: error, tint: Theme.Palette.issueText) {
+                    library.lastWriteError = nil
+                }
             }
             if let error = library.lastAnalysisError {
-                ErrorChip(text: error, tint: Theme.Palette.keyAmbiguous)
+                StatusChip(text: error, tint: Theme.Palette.keyAmbiguous) {
+                    library.lastAnalysisError = nil
+                }
             }
             if let error = library.lastLibraryError {
-                ErrorChip(text: error, tint: Theme.Palette.issueText)
+                StatusChip(text: error, tint: Theme.Palette.issueText) {
+                    library.lastLibraryError = nil
+                }
             }
         }
+        .animation(.easeOut(duration: 0.25), value: library.notice)
         .padding(.horizontal, Theme.Metrics.padding)
         .frame(height: Self.bottomBarHeight)
     }
@@ -1089,27 +1109,39 @@ private struct PlaylistStatusIcon: View {
     }
 }
 
-private struct ErrorChip: View {
+/// Eine Meldung in der Statuszeile: in der Schrift der Zeile, aber in
+/// Gross-/Kleinschreibung, weil es ein Satz ist und kein Etikett. Ein Klick
+/// öffnet den vollen Wortlaut zum Kopieren — mehrzeilige Fehlerlisten passen
+/// nicht in die Zeile.
+private struct StatusChip: View {
     let text: String
+    var detail: String? = nil
     let tint: Color
+    let onDismiss: () -> Void
     @State private var showDetail = false
+
+    private var fullText: String {
+        [text, detail].compactMap { $0 }.joined(separator: "\n\n")
+    }
 
     var body: some View {
         Button {
             showDetail = true
         } label: {
-            Text(text)
-                .font(.caption)
+            // Bei einer mehrzeiligen Fehlerliste nur die erste Zeile.
+            Text(text.components(separatedBy: "\n").first ?? text)
+                .font(Theme.Typo.label)
+                .tracking(Theme.Typo.labelTracking)
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
         .buttonStyle(.plain)
-        .help(text)
+        .help(fullText)
         .popover(isPresented: $showDetail, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 12) {
                 ScrollView {
-                    Text(text)
+                    Text(fullText)
                         .font(.callout)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1118,8 +1150,13 @@ private struct ErrorChip: View {
                 HStack {
                     Button("Copy") {
                         NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(text, forType: .string)
+                        NSPasteboard.general.setString(fullText, forType: .string)
                     }
+                    Button("Dismiss") {
+                        showDetail = false
+                        onDismiss()
+                    }
+                    .help("Remove the message from the status bar")
                     Spacer()
                     Button("Close") { showDetail = false }
                         .keyboardShortcut(.cancelAction)
