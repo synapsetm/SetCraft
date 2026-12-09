@@ -368,7 +368,12 @@ struct LibraryView: View {
                     Text("Range \(Int(range.lowerBound))–\(Int(range.upperBound))")
                 }
             }
-            .themeLabel()
+            // Wie `themeLabel()`, aber beim Laden blau wie auf iOS: das
+            // graue Label ging dabei zu leicht unter.
+            .font(Theme.Typo.label)
+            .tracking(Theme.Typo.labelTracking)
+            .textCase(.uppercase)
+            .foregroundStyle(library.isScanning ? Theme.Palette.scanning : Theme.Palette.textMuted)
             .lineLimit(1)
             if library.isScanning {
                 ProgressView()
