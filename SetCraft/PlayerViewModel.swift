@@ -10,8 +10,8 @@ final class PlayerViewModel {
     var lastError: String?
 
     /// Originaltonart und -BPM des geladenen Tracks (für Master-Logik in Phase 2).
-    /// Werden bei `loadTrack(_:)` gesetzt; bei Öffnen einer reinen URL (Datei-
-    /// Picker, Drop) bleiben sie `nil`.
+    /// Werden bei `loadTrack(_:)` gesetzt; beim Öffnen von aussen (Finder,
+    /// Datei-Dialog) reicht `ContentView.openExternalFile` sie nach dem Scan nach.
     var originalBPM: Double?
     var originalKey: CamelotKey?
 
@@ -23,7 +23,7 @@ final class PlayerViewModel {
         panel.allowsMultipleSelection = false
         panel.title = String(localized: "Open audio file")
         if panel.runModal() == .OK, let url = panel.url {
-            load(url: url)
+            AppDelegate.openExternally(url)
         }
     }
 

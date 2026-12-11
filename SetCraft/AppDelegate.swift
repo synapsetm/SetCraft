@@ -62,13 +62,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Deshalb läuft das Öffnen hier durch — und **nicht** über `.onOpenURL`.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls where url.isFileURL {
-            if let handler = Self.openFileHandler {
-                handler(url)
-            } else {
-                Self.pendingOpenURLs.append(url)
-            }
+            Self.openExternally(url)
         }
         activateExistingWindow()
+    }
+
+    /// Gleicher Weg für den eigenen „Open audio file…"-Dialog wie für den
+    /// Finder: Track in die Library, Analyse, Original-Werte für Master.
+    /// Bis 2026-12-11 lud der Dialog nur in den Player — BPM und Key blieben
+    /// leer, weil ohne Library-Track nie eine Analyse startete.
+    static func openExternally(_ url: URL) {
+        if let handler = openFileHandler {
+            handler(url)
+        } else {
+            pendingOpenURLs.append(url)
+        }
     }
 
     /// Dock-Klick ohne sichtbares Fenster: bestehendes Fenster wieder
