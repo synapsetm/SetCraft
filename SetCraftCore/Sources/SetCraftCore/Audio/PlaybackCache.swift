@@ -175,8 +175,9 @@ public final class PlaybackCache: @unchecked Sendable {
     /// Meldet, was der Bibliotheks-Scan über eine Quelle weiss. Reiner
     /// Speicherzugriff, vom MainActor aus unbedenklich.
     public func noteSource(_ source: URL, size: Int64?, modified: Date?) {
-        guard let size, let modified, let name = targetURL(for: source)?.lastPathComponent else { return }
-        lock.withLock { knownStamps[name] = SourceStamp(size: size, modified: modified) }
+        guard let size, let modified, let target = targetURL(for: source) else { return }
+        let key = Self.stampKey(of: target)
+        lock.withLock { knownStamps[key] = SourceStamp(size: size, modified: modified) }
     }
 
     /// Nach einem eigenen Tag-Write: Die Quelle hat ein neues Datum und oft eine
@@ -185,9 +186,10 @@ public final class PlaybackCache: @unchecked Sendable {
     /// nächsten Abspielen einen neuen Download vom NAS.
     public func restamp(_ source: URL, to stamp: SourceStamp) {
         guard let target = targetURL(for: source) else { return }
-        lock.withLock { knownStamps[target.lastPathComponent] = stamp }
-        if FileManager.default.fileExists(atPath: target.path) {
-            Self.writeStamp(stamp, to: target)
+        lock.withLock { knownStamps[Self.stampKey(of: target)] = stamp }
+        for copy in [target, decodedURL(for: target)]
+        where FileManager.default.fileExists(atPath: copy.path) {
+            Self.writeStamp(stamp, to: copy)
         }
     }
 
@@ -205,11 +207,13 @@ public final class PlaybackCache: @unchecked Sendable {
     /// Stempel der Kopie. Kopien ohne Stempel (angelegt vor 2026-11-28)
     /// vergleichen die Grösse – eine Kopie ist byte-gleich mit ihrer Quelle.
     /// Weiss der Scan nichts über die Quelle, gilt die Kopie wie bisher.
-    private func isStale(_ target: URL, copySize: Int64) -> Bool {
-        guard let known = lock.withLock({ knownStamps[target.lastPathComponent] }) else { return false }
+    private func isStale(_ target: URL, copySize: Int64?) -> Bool {
+        guard let known = lock.withLock({ knownStamps[Self.stampKey(of: target)] }) else { return false }
         if let stamp = Self.readStamp(of: target) {
             return !stamp.matches(known)
         }
+        // Ohne Stempel und ohne Grössenbezug (dekodierte Kopie): im Zweifel neu.
+        guard let copySize else { return true }
         return copySize != known.size
     }
 
@@ -218,7 +222,7 @@ public final class PlaybackCache: @unchecked Sendable {
     /// Kopierschleife, wenn sich die Datei geändert hat, der Scan es aber noch
     /// nicht weiss. Ohne Scan-Stand liest der Stempel die Quelle selbst.
     private func stampFreshCopy(_ target: URL, source: URL) {
-        let known = lock.withLock { knownStamps[target.lastPathComponent] }
+        let known = lock.withLock { knownStamps[Self.stampKey(of: target)] }
         if let stamp = known ?? Self.currentStamp(of: source) {
             Self.writeStamp(stamp, to: target)
         }
@@ -248,9 +252,84 @@ public final class PlaybackCache: @unchecked Sendable {
     /// statt die kaputte über die `fileExists`-Abkürzung ewig weiterzureichen.
     public func invalidate(_ source: URL) {
         guard let target = targetURL(for: source) else { return }
+        let decoded = decodedURL(for: target)
         try? FileManager.default.removeItem(at: target)
-        let name = target.lastPathComponent
-        lock.withLock { recent.removeAll { $0 == name } }
+        try? FileManager.default.removeItem(at: decoded)
+        let names: Set = [target.lastPathComponent, decoded.lastPathComponent]
+        lock.withLock { recent.removeAll { names.contains($0) } }
+    }
+
+    // MARK: - Dekodierte Kopie
+
+    /// Die dekodierte Kopie (CAF) einer Quelle, deren Codec `AVAudioFile`
+    /// nicht lesen kann (`PlaybackTranscoder`), falls es sie gibt. Gleiche
+    /// Regeln wie `existingCopy`: nur ein `stat`, veraltete Kopien fliegen.
+    public func existingDecodedCopy(of source: URL) -> URL? {
+        guard let target = targetURL(for: source) else { return nil }
+        let decoded = decodedURL(for: target)
+        guard let size = try? decoded.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+              size > 0
+        else { return nil }
+        if isStale(decoded, copySize: nil) {
+            Self.log.notice("Dekodierte Kopie veraltet: \(source.lastPathComponent, privacy: .public)")
+            invalidate(source)
+            return nil
+        }
+        touch(decoded.lastPathComponent)
+        return decoded
+    }
+
+    /// Dekodiert `source` in eine spielbare CAF und legt sie unter `cacheKey`
+    /// ab. Eine rohe Kopie derselben Quelle wird dabei verworfen — sie wäre
+    /// ohnehin nicht abspielbar. Blockierendes IO, wie `store`.
+    ///
+    /// Ein Fehlschlag ist hier immer `.sourceIncomplete`: ohne dekodierte
+    /// Kopie gibt es keinen Weg, die Datei abzuspielen.
+    @discardableResult
+    public func storeDecoded(
+        _ source: URL,
+        cacheKey: URL? = nil,
+        onProgress: (@Sendable (Double) -> Void)? = nil
+    ) -> StoreResult {
+        let key = cacheKey ?? source
+        guard let target = targetURL(for: key) else {
+            return .sourceIncomplete(reason: "No cache directory available.")
+        }
+        if let existing = existingDecodedCopy(of: key) {
+            evictBeyondCapacity()
+            onProgress?(1)
+            return .cached(existing)
+        }
+        invalidate(key)
+        clearStaleEntriesOnce()
+
+        let fm = FileManager.default
+        let decoded = decodedURL(for: target)
+        // Endung .caf, damit AVAudioFile beim Schreiben das Format erkennt.
+        let staging = target.deletingLastPathComponent()
+            .appendingPathComponent("\(Self.stagingPrefix)\(UUID().uuidString).caf")
+        do {
+            try PlaybackTranscoder.decode(source, to: staging, onProgress: onProgress)
+            try fm.moveItem(at: staging, to: decoded)
+        } catch {
+            try? fm.removeItem(at: staging)
+            if fm.fileExists(atPath: decoded.path) {
+                // Wettlauf mit der Vorausschau, wie in `store`.
+                stampFreshCopy(decoded, source: key)
+                touch(decoded.lastPathComponent)
+                evictBeyondCapacity()
+                return .cached(decoded)
+            }
+            Self.log.error("""
+                Dekodieren fehlgeschlagen für \(source.lastPathComponent, privacy: .public): \
+                \(error.localizedDescription, privacy: .public)
+                """)
+            return .sourceIncomplete(reason: error.localizedDescription)
+        }
+        stampFreshCopy(decoded, source: key)
+        touch(decoded.lastPathComponent)
+        evictBeyondCapacity()
+        return .cached(decoded)
     }
 
     // MARK: - Schreiben
@@ -465,6 +544,20 @@ public final class PlaybackCache: @unchecked Sendable {
         let ext = source.pathExtension
         let filename = ext.isEmpty ? name : "\(name).\(ext)"
         return directory.appendingPathComponent(filename)
+    }
+
+    /// Die dekodierte Fassung neben der rohen Kopie: gleicher Hash, eigene
+    /// Endung. Teilt sich mit ihr den Stempel-Eintrag (`stampKey`).
+    private func decodedURL(for target: URL) -> URL {
+        let hash = Self.stampKey(of: target)
+        return target.deletingLastPathComponent().appendingPathComponent("\(hash).decoded.caf")
+    }
+
+    /// Schlüssel für `knownStamps`: der Hash-Teil des Dateinamens, damit rohe
+    /// und dekodierte Kopie derselben Quelle denselben Scan-Stand sehen.
+    private static func stampKey(of target: URL) -> String {
+        let name = target.lastPathComponent
+        return name.split(separator: ".", maxSplits: 1).first.map(String.init) ?? name
     }
 
     private func touch(_ filename: String) {

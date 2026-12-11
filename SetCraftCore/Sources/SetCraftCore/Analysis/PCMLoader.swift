@@ -297,7 +297,7 @@ public enum PCMLoader {
     /// (wie `AnalysisCoordinator`), nie aus dem Cooperative Pool: dort
     /// könnte das Warten den Thread blockieren, den die Operation selbst
     /// zum Weiterlaufen braucht.
-    private static func waitFor<T: Sendable>(
+    static func waitFor<T: Sendable>(
         _ operation: @escaping @Sendable () async throws -> T
     ) throws -> T {
         let box = ResultBox<T>()
@@ -313,7 +313,7 @@ public enum PCMLoader {
 
     /// Übergibt das Ergebnis von `waitFor` zwischen den Threads; die
     /// Semaphore ordnet Schreiben vor Lesen.
-    private final class ResultBox<T>: @unchecked Sendable {
+    final class ResultBox<T>: @unchecked Sendable {
         var result: Result<T, Error>?
     }
 

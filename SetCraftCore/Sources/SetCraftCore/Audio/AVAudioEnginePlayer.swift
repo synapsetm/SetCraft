@@ -427,7 +427,8 @@ public final class AVAudioEnginePlayer: AudioEngine {
         // `existingCopy` frischt nebenbei die LRU-Position auf: der Track,
         // der gleich gespielt wird, ist damit der letzte, den die Verdrängung
         // anfasst.
-        if PlaybackCache.shared.existingCopy(of: url) != nil {
+        if PlaybackCache.shared.existingDecodedCopy(of: url) != nil
+            || PlaybackCache.shared.existingCopy(of: url) != nil {
             onProgress?(1)
             return .ok
         }
@@ -495,17 +496,35 @@ public final class AVAudioEnginePlayer: AudioEngine {
                         // Das AVAudioFile verlässt diese Closure nie, überquert
                         // also keine Isolationsgrenze (es ist nicht Sendable);
                         // der eigentliche Load baut es ohnehin neu auf.
+                        var needsTranscoding = false
                         do {
                             let file = try AVAudioFile(forReading: coordinatedURL)
+                            // Ein Codec, den nur CoreMedia kann (Opus in M4A):
+                            // AVAudioFile öffnet, liefert aber nichts. Dann
+                            // wird dekodiert statt kopiert — für lokale
+                            // Quellen genauso, es gibt keinen anderen Weg.
+                            needsTranscoding = PlaybackTranscoder.needsTranscoding(file)
                             // Der Open ist billig (gemessen 0.0–0.6s): der
                             // Provider liefert nur den Kopf. Geprüft wird
                             // gleich durch die Kopie selbst — wer jedes Byte
                             // gelesen hat, braucht keine separate Probe.
-                            if !PlaybackCache.shared.shouldCache(url) {
+                            if !needsTranscoding, !PlaybackCache.shared.shouldCache(url) {
                                 failure = verifyReadable(file)
                             }
                         } catch {
                             failure = describe(error as NSError)
+                        }
+
+                        if failure == nil, needsTranscoding {
+                            log.notice("Dekodiere \(url.lastPathComponent, privacy: .public) für die Wiedergabe (Codec für AVAudioFile nicht lesbar).")
+                            if case .sourceIncomplete(let reason) = PlaybackCache.shared.storeDecoded(
+                                coordinatedURL,
+                                cacheKey: url,
+                                onProgress: onProgress
+                            ) {
+                                failure = reason
+                            }
+                            return
                         }
 
                         // Nur wenn die Datei als vollständig lesbar gilt: eine
@@ -674,15 +693,44 @@ public final class AVAudioEnginePlayer: AudioEngine {
     /// `com.apple.coreaudio.avfaudio`": ein einziger unbrauchbarer Puffer
     /// beendete die Wiedergabe, obwohl die Quelle in Ordnung war.
     private func openForPlayback(_ url: URL) throws -> AVAudioFile {
-        guard let copy = PlaybackCache.shared.existingCopy(of: url) else {
+        if let decoded = PlaybackCache.shared.existingDecodedCopy(of: url) {
             do {
-                return try AVAudioFile(forReading: url)
+                let file = try AVAudioFile(forReading: decoded)
+                guard file.length > 0 else { throw PlaybackTranscoder.Failure.noSamples }
+                return file
+            } catch {
+                PlaybackCache.shared.invalidate(url)
+                throw AudioEngineError.cachedCopyUnusable(reason: error.localizedDescription)
+            }
+        }
+        guard let copy = PlaybackCache.shared.existingCopy(of: url) else {
+            let file: AVAudioFile
+            do {
+                file = try AVAudioFile(forReading: url)
             } catch {
                 throw AudioEngineError.fileUnavailable(reason: Self.describe(error as NSError))
             }
+            // Nicht dekodierbar und (noch) keine dekodierte Kopie — etwa wenn
+            // ein Aufrufer ohne `prefetch` lädt. Mit Meldung statt stumm.
+            if PlaybackTranscoder.needsTranscoding(file) {
+                throw AudioEngineError.fileUnavailable(
+                    reason: PlaybackTranscoder.Failure.noSamples.localizedDescription
+                )
+            }
+            return file
         }
         do {
-            return try AVAudioFile(forReading: copy)
+            let file = try AVAudioFile(forReading: copy)
+            // Rohe Kopie einer Datei mit Opus o. Ä. (angelegt vor dem
+            // Dekodier-Pfad): unbrauchbar. Wegwerfen — der Wiederholversuch
+            // des Aufrufers holt die Datei neu und dekodiert sie dabei.
+            if PlaybackTranscoder.needsTranscoding(file) {
+                PlaybackCache.shared.invalidate(url)
+                throw AudioEngineError.cachedCopyUnusable(reason: "Codec needs decoding.")
+            }
+            return file
+        } catch let error as AudioEngineError {
+            throw error
         } catch {
             Self.log.error("""
                 Wiedergabe-Kopie unbrauchbar für \(url.lastPathComponent, privacy: .public): \
