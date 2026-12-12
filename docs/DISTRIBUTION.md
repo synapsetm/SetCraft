@@ -781,4 +781,8 @@ Erledigt:
 
 Offen:
 
-- Nichts für 1.7.1. Die nächste Mac-Version bringt den M4A-Fix (`a163222`).
+- **1.7.2 (33) am 2026-12-12 veröffentlicht:** DMG `v1.7.2-33` live,
+  Store-Build 33 am selben Tag um 15:08 eingereicht (Submission
+  `ed1f9bee-00e8-4bf0-a96a-1b81eec82f1e`), gleicher API-Ablauf wie bei 1.7.1.
+  Enthält den M4A-Fix (`a163222`) und Opus-M4A. iOS 1.4.2 (44) zeitgleich
+  eingereicht (Submission `317ff4d4-4735-44f9-82a8-7ecf7c628ee1`).
