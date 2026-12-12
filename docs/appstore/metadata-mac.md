@@ -1,7 +1,7 @@
 # App Store – Texte für SetCraft DJ (macOS)
 
 Zum Kopieren nach App Store Connect, Plattform **macOS** der App «SetCraft
-DJ». Stand 2026-12-06: 1.7.1 (32) am 2026-12-06 freigegeben und im Store. Die
+DJ». Stand 2026-12-12: 1.7.1 (32) im Store, 1.7.2 (33) vorbereitet. Die
 Texte für iOS stehen in
 [`metadata.md`](metadata.md). Längen sind geprüft: Apple zählt Zeichen,
 Stichwörter höchstens 100 Zeichen, Kommas ohne Leerzeichen.
@@ -27,7 +27,7 @@ unten.
 | Support-URL | https://github.com/synapsetm/SetCraft/issues |
 | Marketing-URL | https://github.com/synapsetm/SetCraft |
 | Copyright | 2026 Beat Bühler |
-| Build | 1.7 (31) – nicht 30, dem fehlen Korrekturen und POPM; danach 1.7.1 (32) |
+| Build | 1.7 (31) – nicht 30, dem fehlen Korrekturen und POPM; danach 1.7.1 (32), 1.7.2 (33) |
 | Freigabe | automatisch nach der Prüfung (wie bei iOS) |
 
 ## Was in den Mac-Texten anders ist als bei iOS
@@ -87,6 +87,15 @@ Für neue Aufnahmen beachten:
 
 ## English (U.S.)
 
+**What's New in 1.7.2**
+
+```
+- Finished actions now report in the status bar: saved tags, analyses, exports, copying, moving, deleting and imports. For a single track the message names artist and title.
+- "Open audio file…" adds the track to the library and analyses it, so BPM and key are filled in right away.
+- M4A files with the Opus codec now play, with waveform.
+- Writing tags to M4A files no longer duplicates foreign tags such as iTunSMPB.
+```
+
 **What's New in 1.7.1**
 
 ```
@@ -144,6 +153,15 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.7.2** (What's New)
+
+```
+- Abgeschlossene Aktionen melden sich jetzt in der Statuszeile: gespeicherte Tags, Analysen, Exporte, Kopieren, Verschieben, Löschen und Importe. Bei einem einzelnen Track nennt die Meldung Artist und Titel.
+- «Audiodatei öffnen» nimmt den Track in die Bibliothek auf und analysiert ihn, BPM und Key stehen gleich da.
+- M4A-Dateien mit Opus-Codec spielen jetzt ab, mit Waveform.
+- Beim Schreiben der Tags in M4A-Dateien werden fremde Tags wie iTunSMPB nicht mehr verdoppelt.
+```
 
 **Neuerungen in 1.7.1** (What's New)
 

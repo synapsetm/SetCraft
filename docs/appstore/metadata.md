@@ -1,7 +1,6 @@
 # App Store – Texte für SetCraft DJ (iOS)
 
-Zum Kopieren nach App Store Connect. Stand 2026-12-06: 1.4.1 (43) freigegeben
-(Nachfolger von 1.4 (42)). Die Texte
+Zum Kopieren nach App Store Connect. Stand 2026-12-12: 1.4.1 (43) im Store, 1.4.2 (44) vorbereitet. Die Texte
 für die Mac-App stehen in [`metadata-mac.md`](metadata-mac.md). Längen sind
 geprüft (Apple zählt Zeichen; Stichwörter: höchstens 100 Zeichen, Kommas ohne
 Leerzeichen).
@@ -61,6 +60,13 @@ oder Cover. Ohne deutsche Screenshots zeigt der deutsche Store diese.
 
 ## English (U.S.) – Hauptsprache
 
+**What's New in 1.4.2**
+
+```
+- M4A files with the Opus codec now play, with waveform.
+- Writing tags to M4A files no longer duplicates foreign tags such as iTunSMPB.
+```
+
 **What's New in 1.4.1**
 
 ```
@@ -117,6 +123,13 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.4.2** (What's New)
+
+```
+- M4A-Dateien mit Opus-Codec spielen jetzt ab, mit Waveform.
+- Beim Schreiben der Tags in M4A-Dateien werden fremde Tags wie iTunSMPB nicht mehr verdoppelt.
+```
 
 **Neuerungen in 1.4.1** (What's New)
 
