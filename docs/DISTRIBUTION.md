@@ -306,6 +306,11 @@ Vor jedem Release:
   `PRODUCT_BUNDLE_IDENTIFIER = ch.buehler.beat.SetCraft.iOS`; alternativ
   `BUILD_NUMBER=<n> ./scripts/release-ios.sh`, das überschreibt den Wert.
   `MARKETING_VERSION` bleibt gemeinsam.
+- **Nach einer Freigabe braucht jeder weitere Build eine neue
+  `MARKETING_VERSION`**, auch wenn er nur nach TestFlight geht: App Store
+  Connect nimmt zu einer freigegebenen Version keine Builds mehr an.
+  Beispiel: Nach der Freigabe von iOS 1.4.2 (44) ging der Diagnose-Build
+  als 1.4.3 (45) hoch (2026-12-13).
 - **Alle drei Release-Skripte prüfen die Lokalisierung** — nach dem Archive, vor
   dem Export (`release-mas.sh` mit `--target mas`). Ein fehlender deutscher String bricht ab, bevor etwas
   notarisiert oder hochgeladen wird. Bewusst übergehen: `SKIP_L10N_CHECK=1`.

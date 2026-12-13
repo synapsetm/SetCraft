@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-13 (Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
+Letzte Aktualisierung: 2026-12-13 (iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
 
 ---
 
@@ -35,6 +35,22 @@ Letzte Aktualisierung: 2026-12-13 (Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
+- **iOS 1.4.3 (45) in TestFlight (hochgeladen 2026-12-13), nur für den
+  Autor, nicht für den Store gedacht.** Enthält ein Diagnose-Log zum
+  stehenbleibenden Playhead (siehe Offene Punkte) und die drei Code-Review-
+  Fixes vom selben Tag. Die Version ist 1.4.3 statt 1.4.2, weil App Store
+  Connect zu einer freigegebenen Version keine Builds mehr annimmt.
+- **Code-Review-Fixes 2026-12-13 (Core, noch in keinem Store- oder DMG-
+  Release, kommen mit den nächsten Releases beider Plattformen):**
+  - Tag-Write: In-place-Fallback nur noch bei Rechtefehlern (`EACCES`/`EPERM`),
+    sonst bricht der Write ab und das Original bleibt unangetastet (`b2f537e`).
+  - PCMLoader: Ein Decoder-Fehler mitten im Track gilt nicht mehr als
+    Dateiende. Fehlen mehr als 1 % (mind. 1 s), übernimmt der
+    AVAssetReader-Pfad (`a9f20cb`).
+  - Play-Count-Reset vergleicht das Ordnerpräfix exakt statt per `LIKE`
+    (`681a074`).
+  Tests in `ReviewFixesTests`, Core-Suite grün (407 Tests). Klick-Test auf
+  dem Mac mit NAS-Quelle steht noch aus.
 - **Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und im App Store** (DMG `v1.7.2-33` live seit 2026-12-12; beide Store-Builds am 2026-12-12 um 15:08 per API eingereicht, Freigabe gemeldet 2026-12-13). Mac:
   Statusmeldungen zu abgeschlossenen Aktionen in der Statuszeile, «Open audio
   file…» nimmt den Track in die Bibliothek auf und analysiert ihn. Beide:
@@ -1160,7 +1176,27 @@ Serialisierung, Active-Track-Guard).
 
 ### Unmittelbar
 
-- Nichts. Der Discogs-Token liegt seit 2026-10-10 im Keychain
+- **iOS: Playhead bleibt bei NAS-Tracks am Trackende stehen, der Ton läuft
+  weiter** (gemeldet 2026-12-13). Tritt auf nach einem Wechsel zu einer
+  anderen Audio-App oder nach langer Pause bei gesperrtem Bildschirm. Ob
+  lokale Dateien auch betroffen sind, ist ungeprüft. Zwei Hypothesen:
+  (a) `audiblePosition()` rechnet über die Dauer hinaus und der Clamp hält
+  den Playhead am Ende; (b) die `TimelineView` in `WaveformTicker` zeichnet
+  nicht mehr (dasselbe Bild wie der frühere Bug nach Hintergrund +
+  Auto-Advance). 1.4.3 (45) loggt dafür `Implausible position` (Subsystem
+  `ch.buehler.beat.SetCraft`, Kategorie `AudioEngine`, `.error`, also auch im
+  Sysdiagnose). Zeile da → (a): den Node nach der Interruption neu
+  verankern, keine Werte glätten. Keine Zeile → (b). Beim Reproduzieren
+  ausserdem prüfen: Steht die Zeit exakt auf der Gesamtdauer? Zeigen
+  Titel/BPM schon den nächsten Track? Löst ein Seek den Stillstand? Die
+  Log-Zeile nach dem Fix wieder entfernen.
+- **Code-Review, noch offen:** Das Datei-I/O pro Track in `LibraryRepository`
+  (`loadTrack`, Löschen) läuft auf dem Cooperative Pool und kann bei
+  Netz-Quellen blockieren. Auf eine eigene Queue verlegen wie
+  `folderScanQueue`. Eilt nicht, die UI ist nicht betroffen.
+- Ältere TestFlight-Builds ablaufen lassen, sobald 45 `VALID` ist
+  (`scripts/asc-expire-builds.sh`).
+- Der Discogs-Token liegt seit 2026-10-10 im Keychain
   (`DiscogsTokenStore`, migriert den alten `UserDefaults`-Wert beim ersten Lesen).
 
 ### Features und Altlasten
