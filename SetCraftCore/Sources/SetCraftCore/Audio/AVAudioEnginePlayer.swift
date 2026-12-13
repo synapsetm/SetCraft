@@ -170,7 +170,47 @@ public final class AVAudioEnginePlayer: AudioEngine {
         }
 
         let projected = renderedSeconds - (untilPresentation + outputLatency) * rate
+        if projected > duration + 0.5 {
+            logImplausiblePosition(
+                projected: projected, renderedSamples: renderedSamples,
+                playerSampleTime: playerTimeAtRender.sampleTime,
+                untilPresentation: untilPresentation, renderTime: lastRender
+            )
+        }
         return min(max(0, projected), duration)
+    }
+
+    /// Wann die letzte Zeile von `logImplausiblePosition` geschrieben wurde.
+    private var lastImplausibleLog: TimeInterval = -.infinity
+
+    /// Diagnose, nichts sonst: Bei NAS-Tracks blieb der Playhead auf iOS nach
+    /// einem Wechsel zu einer anderen Audio-App bzw. langer Sperre am Trackende
+    /// stehen, während der Ton weiterlief. Zwei Erklärungen sind im Rennen: Die
+    /// Rechnung oben läuft über die Dauer hinaus und der Clamp nagelt sie ans
+    /// Ende, oder die `TimelineView` zeichnet nicht mehr (`WaveformTicker`).
+    /// Steht diese Zeile nach dem Reproduzieren im Log, ist es die Rechnung.
+    /// Höchstens eine Zeile alle 2 s, denn `livePosition` wird mit 60 Hz gelesen.
+    /// Bewusst `.error`: wird auf dem Gerät persistiert und ist noch im
+    /// Sysdiagnose, wenn der Befund erst später auffällt.
+    private func logImplausiblePosition(
+        projected: TimeInterval, renderedSamples: AVAudioFramePosition,
+        playerSampleTime: AVAudioFramePosition, untilPresentation: TimeInterval,
+        renderTime: AVAudioTime
+    ) {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastImplausibleLog >= 2 else { return }
+        lastImplausibleLog = now
+        Self.log.error("""
+            Implausible position: projected=\(projected, format: .fixed(precision: 2))s \
+            duration=\(self.duration, format: .fixed(precision: 2))s \
+            seekFrame=\(self.seekFrame) playerSampleTime=\(playerSampleTime) \
+            renderedSamples=\(renderedSamples) sampleRate=\(self.sampleRate) \
+            untilPresentation=\(untilPresentation, format: .fixed(precision: 3))s \
+            outputLatency=\(self.outputLatency, format: .fixed(precision: 3))s rate=\(self.rate) \
+            renderSampleTimeValid=\(renderTime.isSampleTimeValid) renderHostTimeValid=\(renderTime.isHostTimeValid) \
+            engineRunning=\(self.engine.isRunning) nodePlaying=\(self.playerNode.isPlaying) \
+            file=\(self.loadedURL?.lastPathComponent ?? "-", privacy: .public)
+            """)
     }
 
     /// Zeit vom PlayerNode-Output bis zur hörbaren Emission.
