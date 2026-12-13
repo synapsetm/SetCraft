@@ -54,6 +54,17 @@ public actor TagLibTrackStore: TrackStore {
         /// Fehler oft so, dass der eigentliche POSIX-Errno nur im
         /// Underlying steckt — der ist aber für die Diagnose entscheidend
         /// (EACCES = Server lehnt ab, EPERM = Sandbox, ENOTSUP = xattr).
+        /// Rechtefehler: der Server oder die Sandbox lässt das Anlegen einer
+        /// neuen Datei nicht zu (`veto files`, Share-User ohne Create-Recht).
+        /// Nur in diesem Fall ist der nicht-atomare In-place-Write vertretbar.
+        static func isPermissionDenied(_ error: Error) -> Bool {
+            let ns = error as NSError
+            if let errno = posixErrno(in: ns) {
+                return errno == Int(EACCES) || errno == Int(EPERM)
+            }
+            return ns.domain == NSCocoaErrorDomain && ns.code == NSFileWriteNoPermissionError
+        }
+
         private static func posixErrno(in error: NSError) -> Int? {
             if error.domain == NSPOSIXErrorDomain { return error.code }
             if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError {
@@ -140,6 +151,16 @@ public actor TagLibTrackStore: TrackStore {
             // datei nachweislich lesen können (sonst hätten wir keinen
             // Track), versuchen wir als letzte Eskalation einen direkten
             // TagLib-Write auf dem Original. Nicht-atomar, aber pragmatisch.
+            //
+            // **Nur bei Rechtefehlern.** Jeder andere Kopierfehler — volle
+            // Platte (ENOSPC), abgerissene Netzverbindung, Timeout — ist genau
+            // der Zustand, in dem ein In-place-Write die Datei abschneiden
+            // kann. Dann lieber den Write scheitern lassen; das Original
+            // bleibt unangetastet.
+            guard StoreError.isPermissionDenied(error) else {
+                Self.log.error("copyItem failed for \(original.path, privacy: .public): \(StoreError.diagnostic(error), privacy: .public) — no in-place fallback for this error")
+                throw StoreError.fileSystem(original, stage: "copy to temp", underlying: error)
+            }
             Self.log.warning("copyItem failed for \(original.path, privacy: .public): \(StoreError.diagnostic(error), privacy: .public) — falling back to in-place write")
             try Self.writeInPlace(
                 original: original,
