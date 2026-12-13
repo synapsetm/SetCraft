@@ -113,13 +113,24 @@ public enum PCMLoader {
         // statt 0 Frames zu liefern (`nilError` aus dem ExtAudioFile-Pfad).
         // Wer das als Fehler behandelt, wirft die bereits komplett dekodierte
         // Datei weg und lässt den AVAssetReader-Fallback alles noch einmal
-        // machen — also jede Analyse und jede Waveform doppelt. Haben wir
-        // schon Frames geliefert, ist ein Wurf hier schlicht das Dateiende.
+        // machen — also jede Analyse und jede Waveform doppelt. Ein Wurf gilt
+        // deshalb als Dateiende, aber nur, wenn wir auch am Ende angekommen
+        // sind: Fehlt mehr als 1 % von `file.length`, ist es ein Decoder-
+        // Fehler mitten im Track, und BPM, Key und Waveform kämen aus einem
+        // Bruchstück. Dann weiterwerfen, der AVAssetReader-Pfad beginnt neu.
+        // Die Toleranz deckt Encoder-Delay/Padding und eine leicht geschätzte
+        // Länge bei VBR-MP3 ab. Schätzt `length` zu hoch, kostet das nur den
+        // zweiten Durchgang, kein falsches Ergebnis.
+        let tolerance = max(Int(Double(file.length) * 0.01), Int(sampleRate))
         while true {
             do {
                 try file.read(into: buffer)
             } catch {
-                if deliveredFrames > 0 { break }
+                let missing = Int(file.length) - deliveredFrames
+                if deliveredFrames > 0, missing <= tolerance { break }
+                if deliveredFrames > 0 {
+                    log.error("Decode error after \(deliveredFrames) of \(file.length) frames in \(url.lastPathComponent, privacy: .public) — treating as failure, not end of file")
+                }
                 throw error
             }
             let framesRead = Int(buffer.frameLength)
