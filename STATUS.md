@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-12 (Mac 1.7.2 (33): DMG live, Store-Build eingereicht; iOS 1.4.2 (44) eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
+Letzte Aktualisierung: 2026-12-13 (Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
 
 ---
 
@@ -35,7 +35,7 @@ Letzte Aktualisierung: 2026-12-12 (Mac 1.7.2 (33): DMG live, Store-Build eingere
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
-- **Mac 1.7.2 (33) und iOS 1.4.2 (44) am 2026-12-12 veröffentlicht bzw. eingereicht** (DMG `v1.7.2-33` live; beide Store-Builds um 15:08 per API zur Prüfung eingereicht). Mac:
+- **Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und im App Store** (DMG `v1.7.2-33` live seit 2026-12-12; beide Store-Builds am 2026-12-12 um 15:08 per API eingereicht, Freigabe gemeldet 2026-12-13). Mac:
   Statusmeldungen zu abgeschlossenen Aktionen in der Statuszeile, «Open audio
   file…» nimmt den Track in die Bibliothek auf und analysiert ihn. Beide:
   Opus-M4A spielt (Dekodierung in CAF im PlaybackCache), M4A-Tag-Write

@@ -524,7 +524,7 @@ Der schreibende Zugriff laeuft ueber `asc_api_patch` in `scripts/asc-auth.sh`
 - `CURRENT_PROJECT_VERSION` muss pro Upload eindeutig sein — Apple zählt
   auch abgelehnte Builds mit.
 
-### 8.3) App Store (iOS 1.4 Build 42: eingereicht 2026-11-28, 23:55, freigegeben 2026-11-30; 1.4.1 Build 43 eingereicht und freigegeben 2026-12-06)
+### 8.3) App Store (iOS 1.4 Build 42: eingereicht 2026-11-28, 23:55, freigegeben 2026-11-30; 1.4.1 Build 43 eingereicht und freigegeben 2026-12-06; 1.4.2 Build 44 eingereicht 2026-12-12, freigegeben bis 2026-12-13)
 
 Im Store: https://apps.apple.com/app/id6776962620 (Apple-ID 6776962620, ein Datensatz für iOS und macOS).
 
@@ -745,7 +745,7 @@ und Prüfer-Hinweise: `docs/appstore/metadata-mac.md`.
   erscheint er unter dem App-Namen). Wer nach `ch.buehler.beat.SetCraft.iOS`
   sucht, findet nichts und schliesst fälschlich, die App sei nie gelaufen.
 
-### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 Build 32 eingereicht und freigegeben 2026-12-06)
+### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 Build 32 eingereicht und freigegeben 2026-12-06; 1.7.2 Build 33 eingereicht 2026-12-12, freigegeben bis 2026-12-13)
 
 Erledigt:
 
@@ -779,10 +779,9 @@ Erledigt:
 - **1.7.1 (32) freigegeben 2026-12-06**, am selben Tag, ohne Rückfrage;
   automatisch veröffentlicht, Stand `READY_FOR_SALE`.
 
-Offen:
-
 - **1.7.2 (33) am 2026-12-12 veröffentlicht:** DMG `v1.7.2-33` live,
   Store-Build 33 am selben Tag um 15:08 eingereicht (Submission
   `ed1f9bee-00e8-4bf0-a96a-1b81eec82f1e`), gleicher API-Ablauf wie bei 1.7.1.
   Enthält den M4A-Fix (`a163222`) und Opus-M4A. iOS 1.4.2 (44) zeitgleich
   eingereicht (Submission `317ff4d4-4735-44f9-82a8-7ecf7c628ee1`).
+  **Beide freigegeben und im App Store** (gemeldet 2026-12-13).
