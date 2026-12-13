@@ -179,12 +179,16 @@ public actor DatabaseService {
     /// Setzt den Play-Count aller Tracks unterhalb `folder` auf 0.
     /// Vergleicht über das Pfad-Präfix, damit auch Unterordner-Tracks
     /// erfasst werden.
+    ///
+    /// Bewusst kein `LIKE`: dort sind `_` und `%` Platzhalter (ein Ordner
+    /// `Music_2000` träfe auch `MusicX2000`), und SQLite vergleicht ASCII
+    /// ohne Gross-/Kleinschreibung. `substr` vergleicht exakt.
     public func resetPlayCounts(inFolder folder: URL) async throws {
         let prefix = folder.standardizedFileURL.path + "/"
         try await dbQueue.write { db in
             try db.execute(
-                sql: "UPDATE tracks SET play_count = 0 WHERE url LIKE ?",
-                arguments: ["\(prefix)%"]
+                sql: "UPDATE tracks SET play_count = 0 WHERE substr(url, 1, length(?)) = ?",
+                arguments: [prefix, prefix]
             )
         }
     }
