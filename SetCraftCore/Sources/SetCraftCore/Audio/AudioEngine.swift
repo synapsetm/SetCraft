@@ -45,6 +45,11 @@ public enum AudioEngineError: Error, Sendable {
     /// während die Liste sie noch zeigte. CoreAudio meldet das nur als
     /// nacktes `'wht?'` (2003334207), darum ein eigener Fall.
     case fileMissing
+    /// Die Datei ist da, aber `AVAudioFile` kann sie gar nicht erst öffnen —
+    /// kein Zugriff (Sandbox), beschädigt oder kein Audio. CoreAudio meldet
+    /// das meist als nacktes `'wht?'` (2003334207); `reason` trägt den
+    /// Originaltext fürs Log, die UI formuliert einen eigenen Satz.
+    case fileUnreadable(reason: String)
 }
 
 /// Bewusst **nicht** lokalisiert: `SetCraftCore` ist ein SwiftPM-Package ohne
@@ -70,6 +75,8 @@ extension AudioEngineError: LocalizedError {
             "The device is offline and the source is not available locally."
         case .fileMissing:
             "The file no longer exists — it was moved or deleted."
+        case .fileUnreadable(let reason):
+            reason
         }
     }
 }

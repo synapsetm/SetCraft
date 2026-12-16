@@ -533,7 +533,20 @@ struct ContentView: View {
         }
         let loading = player.load(url: url)
         Task {
-            guard let track = await library.handleExternallyOpenedFile(url) else { return }
+            let opened: Track?
+            do {
+                opened = try await library.handleExternallyOpenedFile(url)
+            } catch {
+                // Eine Datei, eine Meldung: scheitert auch der Player, steht
+                // seine (genauere) Meldung schon oben — die Statuszeile
+                // meldet nur, wenn die Wiedergabe geklappt hat.
+                await loading.value
+                if player.lastError == nil {
+                    library.reportCouldNotAdd(url)
+                }
+                return
+            }
+            guard let track = opened else { return }
             // Der Load läuft asynchron (Prefetch) — erst danach sagt
             // `loadedURL`, ob der Track wirklich im Player steht.
             await loading.value

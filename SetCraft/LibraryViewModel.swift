@@ -927,9 +927,14 @@ final class LibraryViewModel {
     /// Deckt bereits eine Quelle die Datei ab, wird nur dorthin umgeschaltet.
     /// Sonst wird **genau dieser Track** als eigene Quelle aufgenommen — ohne
     /// Rückfrage und ohne sein Verzeichnis mitzunehmen.
+    ///
+    /// Lässt sich die Datei nicht als Quelle aufnehmen, wirft die Funktion
+    /// `CouldNotAddFile`, **ohne** selbst eine Meldung zu setzen: der Aufrufer
+    /// lädt dieselbe Datei parallel in den Player, und scheitert der auch,
+    /// genügt dessen Meldung (`reportCouldNotAdd`).
     @MainActor
     @discardableResult
-    func handleExternallyOpenedFile(_ url: URL) async -> Track? {
+    func handleExternallyOpenedFile(_ url: URL) async throws -> Track? {
         // Beim Kaltstart kann das Open-Event vor `ContentView.onAppear`
         // eintreffen. Erst die gespeicherten Quellen laden — sonst hielten
         // wir eine längst bekannte Datei für neu und legten sie doppelt an.
@@ -943,7 +948,7 @@ final class LibraryViewModel {
                 await selectFolder(id: existing.id)
             }
         } else {
-            guard persistFileSource(file) else { return nil }
+            guard persistFileSource(file) else { throw CouldNotAddFile() }
         }
 
         let track = await trackAfterScan(url: file)
@@ -953,6 +958,16 @@ final class LibraryViewModel {
             filterText = ""
         }
         return track
+    }
+
+    struct CouldNotAddFile: Error {}
+
+    /// Meldung in der Statuszeile, wenn eine von aussen geöffnete Datei nicht
+    /// als Quelle aufgenommen werden konnte.
+    func reportCouldNotAdd(_ url: URL) {
+        lastLibraryError = String(
+            localized: "Could not add ‘\(url.lastPathComponent)’ to the library."
+        )
     }
 
     /// Erste Quelle, die `file` bereits abdeckt: entweder die Datei selbst als
@@ -981,9 +996,6 @@ final class LibraryViewModel {
             includingResourceValuesForKeys: nil,
             relativeTo: nil
         ) else {
-            lastLibraryError = String(
-                localized: "Could not add ‘\(url.lastPathComponent)’ to the library."
-            )
             return false
         }
 

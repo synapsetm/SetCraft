@@ -67,6 +67,10 @@ public enum MaterializeOutcome: Sendable {
     case ok
     case offline
     case missing
+    /// Die Datei liess sich nicht öffnen (`AVAudioFile` scheitert schon beim
+    /// Open) — anders als `failed`, wo sie sich öffnen, aber nicht
+    /// vollständig lesen liess.
+    case unreadable(reason: String)
     case failed(reason: String)
 }
 
@@ -444,6 +448,8 @@ public final class AVAudioEnginePlayer: AudioEngine {
             throw AudioEngineError.sourceOffline
         case .missing:
             throw AudioEngineError.fileMissing
+        case .unreadable(let reason):
+            throw AudioEngineError.fileUnreadable(reason: reason)
         case .failed(let reason):
             throw AudioEngineError.fileUnavailable(reason: reason)
         }
@@ -466,7 +472,7 @@ public final class AVAudioEnginePlayer: AudioEngine {
             log.error("Vorausschau: \(url.lastPathComponent, privacy: .public) — Gerät offline.")
         case .missing:
             log.error("Vorausschau: \(url.lastPathComponent, privacy: .public) — Datei existiert nicht mehr.")
-        case .failed(let reason):
+        case .unreadable(let reason), .failed(let reason):
             log.error("""
                 Vorausschau gescheitert für \(url.lastPathComponent, privacy: .public): \
                 \(reason, privacy: .public)
@@ -561,6 +567,7 @@ public final class AVAudioEnginePlayer: AudioEngine {
                     // Die Begründung wird im Closure zu einem String gemacht,
                     // statt den NSError über die Isolationsgrenze zu schicken.
                     var failure: String?
+                    var openFailed = false
                     var coordinatorError: NSError?
                     // Der `NSFileCoordinator` ist derselbe Weg, den
                     // `FolderScanner.collect` beim Verzeichnis-Lesen geht: er
@@ -593,6 +600,7 @@ public final class AVAudioEnginePlayer: AudioEngine {
                             }
                         } catch {
                             failure = describe(error as NSError)
+                            openFailed = true
                         }
 
                         if failure == nil, needsTranscoding {
@@ -652,6 +660,13 @@ public final class AVAudioEnginePlayer: AudioEngine {
                     // Koordination sie heruntergeholt hat.
                     if failure != nil, !FileManager.default.fileExists(atPath: url.path) {
                         once.resume(.missing)
+                        return
+                    }
+                    // Schon der Open scheiterte: kein Zugriff, beschädigt oder
+                    // kein Audio. Eigener Fall, damit die UI einen Satz statt
+                    // des nackten CoreAudio-Codes zeigen kann.
+                    if let failure, openFailed {
+                        once.resume(.unreadable(reason: failure))
                         return
                     }
                     once.resume(failure.map { .failed(reason: $0) } ?? .ok)

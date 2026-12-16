@@ -330,6 +330,8 @@ final class PlayerStore {
                 lastError = String(localized: "The source is not reachable — the device is offline and this track is not stored locally.")
             } else if case AudioEngineError.fileMissing = error {
                 lastError = String(localized: "This track no longer exists at its location — it was moved or deleted.")
+            } else if case AudioEngineError.fileUnreadable = error, !locked {
+                lastError = String(localized: "SetCraft cannot open this file — it may be damaged, or SetCraft has no access to its location.")
             } else if locked {
                 // Hier und nur hier abgefragt: im Moment des Fehlschlags. Wer
                 // die Meldung später liest, hat das iPhone längst entsperrt.

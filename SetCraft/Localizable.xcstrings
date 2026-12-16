@@ -44,6 +44,16 @@
         }
       }
     },
+    "SetCraft cannot open this file — it may be damaged, or SetCraft has no access to its location." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SetCraft kann diese Datei nicht öffnen — sie ist vielleicht beschädigt, oder SetCraft hat keinen Zugriff auf ihren Speicherort."
+          }
+        }
+      }
+    },
     "This track no longer exists at its location — it was moved or deleted." : {
       "localizations" : {
         "de" : {

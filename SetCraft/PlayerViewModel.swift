@@ -130,6 +130,8 @@ final class PlayerViewModel {
             String(localized: "This track no longer exists at its location — it was moved or deleted.")
         case AudioEngineError.sourceOffline:
             String(localized: "The source is not reachable and this track is not stored locally.")
+        case AudioEngineError.fileUnreadable:
+            String(localized: "SetCraft cannot open this file — it may be damaged, or SetCraft has no access to its location.")
         default:
             error.localizedDescription
         }
