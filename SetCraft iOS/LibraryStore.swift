@@ -7,6 +7,7 @@
 
 import Foundation
 import Observation
+import os
 import SetCraftCore
 
 /// iOS-Pendant zum Mac-`LibraryViewModel`. Bewusst schlank gehalten: kein
@@ -15,6 +16,11 @@ import SetCraftCore
 @Observable
 @MainActor
 final class LibraryStore {
+    /// `.error`, weil `log collect` nur `default` und `error` behält.
+    private static let log = Logger(
+        subsystem: "ch.buehler.beat.SetCraft", category: "LibraryStore"
+    )
+
     var folders: [FolderRecord] = []
 
     /// ID der aktiven Quelle. Wird bei jeder Änderung mitgeschrieben, damit
@@ -29,6 +35,11 @@ final class LibraryStore {
     var tracks: [Track] = []
     var isScanning = false
     var lastError: String?
+
+    /// Quelle, deren Bookmark sich beim letzten Versuch nicht auflösen liess
+    /// (NAS ohne Netz). Die View zeigt dafür einen eigenen Leerzustand mit
+    /// „Try again" — Pull-to-Refresh gibt es ohne Liste nicht.
+    var unreachableFolderID: String?
 
     /// Tracks, deren BPM-/Key-Analyse gerade läuft. Wird von der
     /// `TrackRowView` gelesen, um statt der BPM einen Spinner zu zeigen.
@@ -336,8 +347,15 @@ final class LibraryStore {
     }
 
     /// Wechselt die aktive Quelle. Resolved das Bookmark, öffnet den Security-
-    /// Scope, startet den Scan. Stale-Bookmarks werden refresht; unbrauchbare
-    /// Einträge stillschweigend gelöscht (Ordner verschoben oder NAS getrennt).
+    /// Scope, startet den Scan. Stale-Bookmarks werden refresht.
+    ///
+    /// Lässt sich das Bookmark nicht auflösen, bleibt die Quelle erhalten:
+    /// Eine NAS-Quelle ist unterwegs (Mobilfunk) schlicht nicht erreichbar,
+    /// und der Resolve über den FileProvider scheitert dann. Früher löschte
+    /// dieser Pfad den Eintrag still — die Quelle war nach einem Start ohne
+    /// Netz weg. Jetzt bleibt sie ausgewählt, mit Meldung; „Try again"
+    /// oder der nächste Start versucht es erneut. Entfernen nur über
+    /// `removeFolder`.
     func selectFolder(id: String?) async {
         guard let id, let record = folders.first(where: { $0.id == id }) else {
             scanTask?.cancel()
@@ -345,6 +363,7 @@ final class LibraryStore {
             isScanning = false
             scopes.deactivate()
             selectedFolderID = nil
+            unreachableFolderID = nil
             tracks = []
             return
         }
@@ -363,6 +382,7 @@ final class LibraryStore {
             }
 
             selectedFolderID = id
+            unreachableFolderID = nil
             tracks = []
             lastError = nil
             scan(folder: url)
@@ -381,12 +401,20 @@ final class LibraryStore {
                 }
             }
         } catch {
-            try? await database.deleteFolder(id: id)
-            folders.removeAll { $0.id == id }
-            if selectedFolderID == id {
-                selectedFolderID = nil
-                tracks = []
-            }
+            let nsError = error as NSError
+            Self.log.error(
+                "Bookmark für Quelle \(record.name, privacy: .public) nicht auflösbar: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) – \(nsError.localizedDescription, privacy: .public)"
+            )
+            scanTask?.cancel()
+            scanTask = nil
+            isScanning = false
+            scopes.deactivate()
+            selectedFolderID = id
+            unreachableFolderID = id
+            tracks = []
+            lastError = String(
+                localized: "“\(record.name)” is not reachable right now. Check the network connection and try again."
+            )
         }
     }
 

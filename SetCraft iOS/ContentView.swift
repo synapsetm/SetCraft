@@ -251,7 +251,19 @@ private struct LibraryScreen: View {
 
     @ViewBuilder
     private func trackList(for folder: FolderRecord) -> some View {
-        if libraryStore.tracks.isEmpty && libraryStore.isScanning {
+        if libraryStore.unreachableFolderID == folder.id {
+            // NAS ohne Netz: Quelle bleibt erhalten, statt still gelöscht zu
+            // werden (siehe `LibraryStore.selectFolder`).
+            ContentUnavailableView {
+                Label("Source not reachable", systemImage: "wifi.exclamationmark")
+            } description: {
+                Text(libraryStore.lastError ?? "")
+            } actions: {
+                Button("Try again") {
+                    Task { await libraryStore.refresh() }
+                }
+            }
+        } else if libraryStore.tracks.isEmpty && libraryStore.isScanning {
             // Bis der erste Track eintrifft, gab es hier eine leere `List` —
             // ein blankes Nichts, das beim App-Start über Mobilfunk wie eine
             // eingefrorene App aussah. Das Listing selbst läuft inzwischen

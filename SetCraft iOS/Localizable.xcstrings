@@ -1344,6 +1344,16 @@
         }
       }
     },
+    "Source not reachable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle nicht erreichbar"
+          }
+        }
+      }
+    },
     "Sources" : {
       "localizations" : {
         "de" : {
@@ -1500,6 +1510,16 @@
         }
       }
     },
+    "Try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        }
+      }
+    },
     "Type" : {
       "localizations" : {
         "de" : {
@@ -1536,6 +1556,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“ ist ein DJ-Mix — trotzdem analysieren?"
+          }
+        }
+      }
+    },
+    "“%@” is not reachable right now. Check the network connection and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist gerade nicht erreichbar. Prüfe die Netzwerkverbindung und versuche es erneut."
           }
         }
       }
