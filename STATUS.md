@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-13 (iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
+Letzte Aktualisierung: 2026-12-16 (iOS 1.4.3 (46) in TestFlight: nicht erreichbare Quelle bleibt erhalten, Weiterspielen nach Unterbrechung/Ausgabewechsel an der richtigen Stelle; davor 2026-12-13: iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
 
 ---
 
@@ -35,11 +35,31 @@ Letzte Aktualisierung: 2026-12-13 (iOS 1.4.3 (45) mit Diagnose-Log in TestFlight
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
-- **iOS 1.4.3 (45) in TestFlight (hochgeladen 2026-12-13), nur für den
-  Autor, nicht für den Store gedacht.** Enthält ein Diagnose-Log zum
-  stehenbleibenden Playhead (siehe Offene Punkte) und die drei Code-Review-
-  Fixes vom selben Tag. Die Version ist 1.4.3 statt 1.4.2, weil App Store
-  Connect zu einer freigegebenen Version keine Builds mehr annimmt.
+- **iOS 1.4.3 (46) in TestFlight (hochgeladen 2026-12-16, VALID), nur für
+  den Autor, nicht für den Store gedacht.** Build 45 ist abgelaufen. Enthält
+  das Diagnose-Log zum stehenbleibenden Playhead (siehe Offene Punkte), die
+  drei Code-Review-Fixes vom 2026-12-13 und die beiden Fixes vom 2026-12-16
+  (unten). Die Version ist 1.4.3 statt 1.4.2, weil App Store Connect zu einer
+  freigegebenen Version keine Builds mehr annimmt. Geräte-Test steht aus.
+- **Fixes 2026-12-16 (noch in keinem Store- oder DMG-Release):**
+  - iOS: Eine Quelle, deren Bookmark sich nicht auflösen lässt (NAS
+    unterwegs nicht erreichbar), wurde beim Start still aus der Datenbank
+    gelöscht. Jetzt bleibt sie ausgewählt, mit Leerzustand «Source not
+    reachable» und «Try again»; der Fehler steht mit Domain und Code im Log
+    (`LibraryStore`). Entfernen nur noch von Hand (`736f68e`). Der Mac
+    löscht in diesem Fall weiterhin, zeigt es aber an.
+  - Core: Hatte das System die Engine schon angehalten (Unterbrechung durch
+    anderes Audio, Wechsel auf AirPlay/Bluetooth), lieferte
+    `audiblePosition()` in `pause()` nil, und `seekFrame` blieb auf dem
+    Stand vom Laden. Der Track begann beim Weiterspielen von vorn, der
+    Lock-Screen zählte an der alten Stelle weiter bis ans Ende (Befund
+    2026-12-15 per Geräte-Log nachvollzogen, im Auto auch nach einer
+    Unterbrechung beobachtet). `pause()` fällt jetzt auf die zuletzt
+    gemessene `position` zurück; `AVAudioEngineConfigurationChange` wird
+    als Pause behandelt, iOS zieht Now Playing nach (`4009729`). Kein
+    automatisches Weiterspielen nach einem Ausgabewechsel: Kopfhörer
+    einstecken pausiert jetzt. Alle drei Targets bauen; Klick-Test auf dem
+    Mac (Ausgabe wechseln) steht aus.
 - **Code-Review-Fixes 2026-12-13 (Core, noch in keinem Store- oder DMG-
   Release, kommen mit den nächsten Releases beider Plattformen):**
   - Tag-Write: In-place-Fallback nur noch bei Rechtefehlern (`EACCES`/`EPERM`),
@@ -1189,13 +1209,19 @@ Serialisierung, Active-Track-Guard).
   verankern, keine Werte glätten. Keine Zeile → (b). Beim Reproduzieren
   ausserdem prüfen: Steht die Zeit exakt auf der Gesamtdauer? Zeigen
   Titel/BPM schon den nächsten Track? Löst ein Seek den Stillstand? Die
-  Log-Zeile nach dem Fix wieder entfernen.
+  Log-Zeile nach dem Fix wieder entfernen. Den Log-Abzug am selben Tag
+  ziehen (`sudo log collect --device --start …` im Terminal): Die
+  `default`-Zeilen der App vom 2026-12-15 waren am Folgetag schon weg.
+  Der Lock-Screen-Befund vom 2026-12-15 (5:50 / −0:00 bei laufendem Ton)
+  war ein anderer Fehler, behoben in `4009729` (siehe oben).
 - **Code-Review, noch offen:** Das Datei-I/O pro Track in `LibraryRepository`
   (`loadTrack`, Löschen) läuft auf dem Cooperative Pool und kann bei
   Netz-Quellen blockieren. Auf eine eigene Queue verlegen wie
   `folderScanQueue`. Eilt nicht, die UI ist nicht betroffen.
-- Ältere TestFlight-Builds ablaufen lassen, sobald 45 `VALID` ist
-  (`scripts/asc-expire-builds.sh`).
+- iOS 1.4.3 (46) auf dem Gerät testen: NAS-Quelle ohne Netz beim Start,
+  Ausgabewechsel und Unterbrechung während der Wiedergabe.
+- Optional: Auf dem Mac eine nicht auflösbare Quelle ebenfalls behalten
+  statt löschen (`LibraryViewModel.selectFolder`).
 - Der Discogs-Token liegt seit 2026-10-10 im Keychain
   (`DiscogsTokenStore`, migriert den alten `UserDefaults`-Wert beim ersten Lesen).
 
