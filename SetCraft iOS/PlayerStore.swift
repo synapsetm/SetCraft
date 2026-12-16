@@ -116,6 +116,13 @@ final class PlayerStore {
             self?.nowPlaying?.update()
         }
 
+        // Das System hat die Engine angehalten (Ausgabe gewechselt). Der
+        // Player ist pausiert; ohne dieses Update zählte der Lock-Screen mit
+        // der alten Rate weiter bis ans Trackende.
+        engine.onPlaybackStoppedBySystem = { [weak self] in
+            self?.nowPlaying?.update()
+        }
+
         // Änderungen aus der Bibliothek übernehmen — sonst zeigt der Player
         // weiter den Stand vom Ladezeitpunkt. Betrifft vor allem die Analyse:
         // sie läuft NACH dem Laden und füllt BPM und Key nach.

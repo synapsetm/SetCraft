@@ -123,6 +123,13 @@ public final class AVAudioEnginePlayer: AudioEngine {
     /// die Wiedergabe stehen, statt von vorn zu beginnen.
     public var onPlaybackEnded: (() -> Void)?
 
+    /// Wird gefeuert, wenn das System die Engine angehalten hat
+    /// (`AVAudioEngineConfigurationChange`, etwa beim Wechsel der Ausgabe
+    /// auf AirPlay oder Bluetooth) und der Player deshalb pausiert ist. Die
+    /// App muss danach ihre Anzeige nachziehen. Auf iOS ist das der
+    /// Lock-Screen: er zeigt sonst weiter die alte Rate an.
+    public var onPlaybackStoppedBySystem: (() -> Void)?
+
     /// Die Position, die der Nutzer in diesem Moment **hört** — nicht die,
     /// die der PlayerNode schon in den Graphen geschoben hat.
     ///
@@ -374,6 +381,39 @@ public final class AVAudioEnginePlayer: AudioEngine {
         // verwaschene Master-Key-Shifts, für etwas mehr CPU.
         timePitch.overlap = 32
         timePitch.bypass = true
+
+        // Ändert sich die Hardware-Konfiguration (Ausgabe gewechselt, AirPlay,
+        // Bluetooth, Sample-Rate), hält das System die Engine an und meldet
+        // das hier. Ohne Reaktion stand der Player danach auf „spielt" bei
+        // stummer Engine.
+        configurationObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: engine,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.handleConfigurationChange()
+            }
+        }
+    }
+
+    /// Hält den Observer für `AVAudioEngineConfigurationChange`. Der Player
+    /// lebt so lange wie die App, deshalb wird er nie abgemeldet.
+    private var configurationObserver: NSObjectProtocol?
+
+    /// Das System hat die Engine angehalten. Wenn sie gerade spielen sollte,
+    /// wird das als Pause an der zuletzt hörbaren Stelle behandelt. Ein
+    /// automatisches Weiterspielen gibt es bewusst nicht: verschwindet ein
+    /// Kopfhörer, käme der Ton sonst kurz aus dem Lautsprecher. Bei AirPlay
+    /// schickt iOS ohnehin einen Play-Befehl hinterher.
+    private func handleConfigurationChange() {
+        guard isPlaying, !engine.isRunning else { return }
+        Self.log.notice("""
+            Engine vom System angehalten (Konfiguration geändert), \
+            pausiere bei \(self.position, format: .fixed(precision: 2))s
+            """)
+        pause()
+        onPlaybackStoppedBySystem?()
     }
 
     // MARK: - AudioEngine
@@ -807,10 +847,17 @@ public final class AVAudioEnginePlayer: AudioEngine {
         // Bewusst die HÖRBARE Position, nicht die gerenderte: `playerNode.stop()`
         // verwirft den gepufferten Vorlauf, der nie zu hören war. Vom gerenderten
         // Frame aus fortzusetzen überspränge genau diesen Vorlauf.
-        if let secs = audiblePosition() {
-            seekFrame = AVAudioFramePosition(secs * sampleRate)
-            position = secs
-        }
+        //
+        // Ist die Engine schon angehalten (Unterbrechung durch anderes Audio,
+        // Wechsel der Ausgabe), gibt es keinen Render-Zeitpunkt mehr, und
+        // `audiblePosition()` liefert nil. Dann gilt die zuletzt gemessene
+        // `position`, die der 30-Hz-Timer bis zuletzt nachgeführt hat. Bis
+        // 2026-12-16 blieb `seekFrame` in dem Fall auf dem Wert vom Laden
+        // oder letzten Seek stehen: Der Track begann beim Weiterspielen von
+        // vorn, während der Lock-Screen an der alten Stelle weiterzählte.
+        let secs = audiblePosition() ?? position
+        seekFrame = AVAudioFramePosition(secs * sampleRate)
+        position = secs
         playerNode.stop()
         isPlaying = false
         stopPositionTimer()
