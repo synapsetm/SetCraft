@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-16 (iOS 1.4.3 (46) in TestFlight: nicht erreichbare Quelle bleibt erhalten, Weiterspielen nach Unterbrechung/Ausgabewechsel an der richtigen Stelle; davor 2026-12-13: iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
+Letzte Aktualisierung: 2026-12-16 (eine statt zwei Fehlermeldungen, wenn sich eine Datei nicht öffnen lässt; davor iOS 1.4.3 (46) in TestFlight: nicht erreichbare Quelle bleibt erhalten, Weiterspielen nach Unterbrechung/Ausgabewechsel an der richtigen Stelle; davor 2026-12-13: iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
 
 ---
 
@@ -60,6 +60,16 @@ Letzte Aktualisierung: 2026-12-16 (iOS 1.4.3 (46) in TestFlight: nicht erreichba
     automatisches Weiterspielen nach einem Ausgabewechsel: Kopfhörer
     einstecken pausiert jetzt. Alle drei Targets bauen; Klick-Test auf dem
     Mac (Ausgabe wechseln) steht aus.
+  - Mac/iOS: Eine von aussen geöffnete Datei, die sich weder abspielen
+    noch als Quelle aufnehmen liess, erzeugte zwei Meldungen: oben die rohe
+    CoreAudio-Meldung (`'wht?'`, 2003334207), unten «Could not add … to the
+    library» (Befund 2026-12-15, m4a-Datei, die später nicht mehr auf der
+    Platte lag). Neu `AudioEngineError.fileUnreadable`, wenn schon
+    `AVAudioFile(forReading:)` scheitert, mit eigenem übersetzten Satz auf
+    beiden Plattformen; die Statuszeile meldet den Library-Fehler nur noch,
+    wenn der Player die Datei laden konnte (`80dc867`). Nicht in iOS 1.4.3
+    (46). Alle drei Targets bauen, Lokalisierung sauber; Klick-Test auf dem
+    Mac (kaputte oder unzugängliche Datei von aussen öffnen) steht aus.
 - **Code-Review-Fixes 2026-12-13 (Core, noch in keinem Store- oder DMG-
   Release, kommen mit den nächsten Releases beider Plattformen):**
   - Tag-Write: In-place-Fallback nur noch bei Rechtefehlern (`EACCES`/`EPERM`),
