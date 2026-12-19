@@ -44,7 +44,7 @@ Schritte: `docs/DISTRIBUTION.md` §8.3, Store-Texte: `docs/appstore/metadata.md`
 
 **Entschieden 2026-11-29 (Autor):** Die Mac-App kommt zusätzlich in den **Mac App Store**, als zweite
 Plattform von «SetCraft DJ» (Target `SetCraft DJ`, ohne Sparkle); das notarisierte DMG mit Sparkle
-bleibt. Aktuell im Store (freigegeben bis 2026-12-13): macOS 1.7.2 (33) und iOS 1.4.2 (44); DMG v1.7.2-33.
+bleibt. Aktuell im Store (freigegeben bis 2026-12-13): macOS 1.7.2 (33) und iOS 1.4.2 (44); zur Prüfung eingereicht am 2026-12-19: macOS 1.7.3 (34) und iOS 1.4.3 (47); DMG v1.7.3-34.
 Details: `docs/DISTRIBUTION.md` §10.
 
 ---

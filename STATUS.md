@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-16 (eine statt zwei Fehlermeldungen, wenn sich eine Datei nicht öffnen lässt; davor iOS 1.4.3 (46) in TestFlight: nicht erreichbare Quelle bleibt erhalten, Weiterspielen nach Unterbrechung/Ausgabewechsel an der richtigen Stelle; davor 2026-12-13: iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
+Letzte Aktualisierung: 2026-12-19 (Mac 1.7.3 (34) und iOS 1.4.3 (47) zur Prüfung eingereicht, DMG v1.7.3-34 live; davor 2026-12-16: eine statt zwei Fehlermeldungen, wenn sich eine Datei nicht öffnen lässt; davor iOS 1.4.3 (46) in TestFlight: nicht erreichbare Quelle bleibt erhalten, Weiterspielen nach Unterbrechung/Ausgabewechsel an der richtigen Stelle; davor 2026-12-13: iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
 
 ---
 
@@ -35,13 +35,16 @@ Letzte Aktualisierung: 2026-12-16 (eine statt zwei Fehlermeldungen, wenn sich ei
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
-- **iOS 1.4.3 (46) in TestFlight (hochgeladen 2026-12-16, VALID), nur für
-  den Autor, nicht für den Store gedacht.** Build 45 ist abgelaufen. Enthält
-  das Diagnose-Log zum stehenbleibenden Playhead (siehe Offene Punkte), die
-  drei Code-Review-Fixes vom 2026-12-13 und die beiden Fixes vom 2026-12-16
-  (unten). Die Version ist 1.4.3 statt 1.4.2, weil App Store Connect zu einer
-  freigegebenen Version keine Builds mehr annimmt. Geräte-Test steht aus.
-- **Fixes 2026-12-16 (noch in keinem Store- oder DMG-Release):**
+- **Mac 1.7.3 (34) und iOS 1.4.3 (47) am 2026-12-19 zur Prüfung
+  eingereicht** (per API, beide `WAITING_FOR_REVIEW`; Mac-Submission
+  `3f1cb246-ae18-43b7-a22d-e9fb042ae6e2`, iOS `8d9f9f86-0cea-4590-9a74-1c136e3e8a32`).
+  DMG `v1.7.3-34` live, Sparkle-Feed aktualisiert. Enthalten: die
+  Code-Review-Fixes vom 2026-12-13 und die Fixes vom 2026-12-16 (unten),
+  auf iOS ausserdem das Diagnose-Log zum stehenbleibenden Playhead (siehe
+  Offene Punkte). Geräte- und Klick-Tests laut Autor vor dem Release
+  erledigt. What's New in `docs/appstore/metadata.md` bzw. `metadata-mac.md`.
+  Build 46 war nur für TestFlight.
+- **Fixes 2026-12-16 (in Mac 1.7.3 (34) und iOS 1.4.3 (47)):**
   - iOS: Eine Quelle, deren Bookmark sich nicht auflösen lässt (NAS
     unterwegs nicht erreichbar), wurde beim Start still aus der Datenbank
     gelöscht. Jetzt bleibt sie ausgewählt, mit Leerzustand «Source not
@@ -58,8 +61,7 @@ Letzte Aktualisierung: 2026-12-16 (eine statt zwei Fehlermeldungen, wenn sich ei
     gemessene `position` zurück; `AVAudioEngineConfigurationChange` wird
     als Pause behandelt, iOS zieht Now Playing nach (`4009729`). Kein
     automatisches Weiterspielen nach einem Ausgabewechsel: Kopfhörer
-    einstecken pausiert jetzt. Alle drei Targets bauen; Klick-Test auf dem
-    Mac (Ausgabe wechseln) steht aus.
+    einstecken pausiert jetzt.
   - Mac/iOS: Eine von aussen geöffnete Datei, die sich weder abspielen
     noch als Quelle aufnehmen liess, erzeugte zwei Meldungen: oben die rohe
     CoreAudio-Meldung (`'wht?'`, 2003334207), unten «Could not add … to the
@@ -68,10 +70,8 @@ Letzte Aktualisierung: 2026-12-16 (eine statt zwei Fehlermeldungen, wenn sich ei
     `AVAudioFile(forReading:)` scheitert, mit eigenem übersetzten Satz auf
     beiden Plattformen; die Statuszeile meldet den Library-Fehler nur noch,
     wenn der Player die Datei laden konnte (`80dc867`). Nicht in iOS 1.4.3
-    (46). Alle drei Targets bauen, Lokalisierung sauber; Klick-Test auf dem
-    Mac (kaputte oder unzugängliche Datei von aussen öffnen) steht aus.
-- **Code-Review-Fixes 2026-12-13 (Core, noch in keinem Store- oder DMG-
-  Release, kommen mit den nächsten Releases beider Plattformen):**
+    (46), erst ab (47).
+- **Code-Review-Fixes 2026-12-13 (Core, in Mac 1.7.3 (34) und iOS 1.4.3 (47)):**
   - Tag-Write: In-place-Fallback nur noch bei Rechtefehlern (`EACCES`/`EPERM`),
     sonst bricht der Write ab und das Original bleibt unangetastet (`b2f537e`).
   - PCMLoader: Ein Decoder-Fehler mitten im Track gilt nicht mehr als
@@ -79,8 +79,7 @@ Letzte Aktualisierung: 2026-12-16 (eine statt zwei Fehlermeldungen, wenn sich ei
     AVAssetReader-Pfad (`a9f20cb`).
   - Play-Count-Reset vergleicht das Ordnerpräfix exakt statt per `LIKE`
     (`681a074`).
-  Tests in `ReviewFixesTests`, Core-Suite grün (407 Tests). Klick-Test auf
-  dem Mac mit NAS-Quelle steht noch aus.
+  Tests in `ReviewFixesTests`, Core-Suite grün (407 Tests).
 - **Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und im App Store** (DMG `v1.7.2-33` live seit 2026-12-12; beide Store-Builds am 2026-12-12 um 15:08 per API eingereicht, Freigabe gemeldet 2026-12-13). Mac:
   Statusmeldungen zu abgeschlossenen Aktionen in der Statuszeile, «Open audio
   file…» nimmt den Track in die Bibliothek auf und analysiert ihn. Beide:
@@ -1228,8 +1227,6 @@ Serialisierung, Active-Track-Guard).
   (`loadTrack`, Löschen) läuft auf dem Cooperative Pool und kann bei
   Netz-Quellen blockieren. Auf eine eigene Queue verlegen wie
   `folderScanQueue`. Eilt nicht, die UI ist nicht betroffen.
-- iOS 1.4.3 (46) auf dem Gerät testen: NAS-Quelle ohne Netz beim Start,
-  Ausgabewechsel und Unterbrechung während der Wiedergabe.
 - Optional: Auf dem Mac eine nicht auflösbare Quelle ebenfalls behalten
   statt löschen (`LibraryViewModel.selectFolder`).
 - Der Discogs-Token liegt seit 2026-10-10 im Keychain
