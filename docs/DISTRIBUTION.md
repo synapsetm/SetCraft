@@ -750,7 +750,7 @@ und Prüfer-Hinweise: `docs/appstore/metadata-mac.md`.
   erscheint er unter dem App-Namen). Wer nach `ch.buehler.beat.SetCraft.iOS`
   sucht, findet nichts und schliesst fälschlich, die App sei nie gelaufen.
 
-### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 Build 32 eingereicht und freigegeben 2026-12-06; 1.7.2 Build 33 eingereicht 2026-12-12, freigegeben bis 2026-12-13; 1.7.3 Build 34 eingereicht 2026-12-19)
+### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 Build 32 eingereicht und freigegeben 2026-12-06; 1.7.2 Build 33 eingereicht 2026-12-12, freigegeben bis 2026-12-13; 1.7.3 Build 34 eingereicht und freigegeben 2026-12-19)
 
 Erledigt:
 
@@ -794,3 +794,4 @@ Erledigt:
   Store-Build 34 eingereicht (Submission
   `3f1cb246-ae18-43b7-a22d-e9fb042ae6e2`), gleicher API-Ablauf. iOS 1.4.3 (47)
   zeitgleich eingereicht (Submission `8d9f9f86-0cea-4590-9a74-1c136e3e8a32`).
+  **Beide freigegeben und im App Store** (gemeldet 2026-12-19).
