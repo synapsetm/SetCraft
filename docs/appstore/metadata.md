@@ -60,6 +60,15 @@ oder Cover. Ohne deutsche Screenshots zeigt der deutsche Store diese.
 
 ## English (U.S.) – Hauptsprache
 
+**What's New in 1.4.3**
+
+```
+- After an interruption by other audio or a switch to AirPlay or Bluetooth, playback now resumes where it stopped instead of starting the track over. Plugging in headphones pauses playback.
+- A source that cannot be reached at launch (for example a NAS away from home) now stays in the list with "Try again" instead of disappearing.
+- A file that cannot be opened now shows one clear message instead of two.
+- Safer tag writing: if saving fails, the original file stays untouched. A decoding error in the middle of a track no longer cuts the analysis short.
+```
+
 **What's New in 1.4.2**
 
 ```
@@ -123,6 +132,15 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.4.3** (What's New)
+
+```
+- Nach einer Unterbrechung durch anderes Audio oder einem Wechsel auf AirPlay oder Bluetooth spielt der Track jetzt an der richtigen Stelle weiter, statt von vorn zu beginnen. Kopfhörer einstecken pausiert die Wiedergabe.
+- Eine Quelle, die beim Start nicht erreichbar ist (etwa das NAS unterwegs), bleibt jetzt mit «Erneut versuchen» in der Liste, statt zu verschwinden.
+- Lässt sich eine Datei nicht öffnen, erscheint jetzt eine verständliche Meldung statt zwei.
+- Sichereres Schreiben der Tags: Schlägt das Speichern fehl, bleibt die Originaldatei unangetastet. Ein Dekodierfehler mitten im Track bricht die Analyse nicht mehr vorzeitig ab.
+```
 
 **Neuerungen in 1.4.2** (What's New)
 

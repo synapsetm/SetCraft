@@ -87,6 +87,14 @@ Für neue Aufnahmen beachten:
 
 ## English (U.S.)
 
+**What's New in 1.7.3**
+
+```
+- After an interruption or a switch of the audio output, playback now resumes where it stopped instead of starting the track over.
+- A file that cannot be opened now shows one clear message instead of two.
+- Safer tag writing: if saving fails, the original file stays untouched. A decoding error in the middle of a track no longer cuts the analysis short.
+```
+
 **What's New in 1.7.2**
 
 ```
@@ -153,6 +161,14 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.7.3** (What's New)
+
+```
+- Nach einer Unterbrechung oder einem Wechsel der Audioausgabe spielt der Track jetzt an der richtigen Stelle weiter, statt von vorn zu beginnen.
+- Lässt sich eine Datei nicht öffnen, erscheint jetzt eine verständliche Meldung statt zwei.
+- Sichereres Schreiben der Tags: Schlägt das Speichern fehl, bleibt die Originaldatei unangetastet. Ein Dekodierfehler mitten im Track bricht die Analyse nicht mehr vorzeitig ab.
+```
 
 **Neuerungen in 1.7.2** (What's New)
 
