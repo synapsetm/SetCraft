@@ -50,7 +50,7 @@ Letzte Aktualisierung: 2026-12-19 (Mac 1.7.3 (34) und iOS 1.4.3 (47) freigegeben
     gelöscht. Jetzt bleibt sie ausgewählt, mit Leerzustand «Source not
     reachable» und «Try again»; der Fehler steht mit Domain und Code im Log
     (`LibraryStore`). Entfernen nur noch von Hand (`736f68e`). Der Mac
-    behält die Quelle seit 2026-12-27 ebenfalls.
+    fragt seit 2026-12-27 nach, wenn das Volume fehlt.
   - Core: Hatte das System die Engine schon angehalten (Unterbrechung durch
     anderes Audio, Wechsel auf AirPlay/Bluetooth), lieferte
     `audiblePosition()` in `pause()` nil, und `seekFrame` blieb auf dem
@@ -1231,8 +1231,9 @@ Serialisierung, Active-Track-Guard).
 - Mac, 2026-12-27 behoben: Das Bookmark einer Quelle wurde auf dem MainActor
   aufgelöst; bei ausgeschaltetem NAS stand die App beim Start still (Hang-Report:
   47 s in `NetFSMountURLSync`), danach wurde die Quelle gelöscht. Jetzt löst
-  `BookmarkResolver` auf einer eigenen Queue auf, die Quelle bleibt erhalten
-  («Source not reachable», «Try again»). Offen: iOS (`LibraryStore.selectFolder`)
+  `BookmarkResolver` auf einer eigenen Queue auf. Volume da, Ordner weg →
+  Quelle wird mit Meldung entfernt. Volume weg oder unklar → Rückfrage im
+  Fenster («Try again» / «Remove source»). Offen: iOS (`LibraryStore.selectFolder`)
   löst noch auf dem MainActor auf.
 - Der Discogs-Token liegt seit 2026-10-10 im Keychain
   (`DiscogsTokenStore`, migriert den alten `UserDefaults`-Wert beim ersten Lesen).

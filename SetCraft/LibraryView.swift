@@ -84,9 +84,12 @@ struct LibraryView: View {
                             ContentUnavailableView {
                                 Label("Source not reachable", systemImage: "wifi.exclamationmark")
                             } description: {
-                                Text("“\(source.name)” is not reachable right now. Check the network connection and try again.")
+                                Text("“\(source.name)” is not reachable right now. Try again once the drive is connected, or remove the source. Your files are not touched.")
                             } actions: {
                                 Button("Try again") { library.retryUnreachableSource() }
+                                Button("Remove source", role: .destructive) {
+                                    library.removeFolder(id: source.id)
+                                }
                             }
                         } else if library.tracks.isEmpty, library.isScanning {
                             ContentUnavailableView {

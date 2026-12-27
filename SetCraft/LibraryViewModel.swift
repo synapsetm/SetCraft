@@ -1091,8 +1091,10 @@ final class LibraryViewModel {
     /// stand still, solange macOS ein ausgeschaltetes NAS zu verbinden
     /// versuchte (Befund 2026-12-27, 47 s im Hang-Report).
     ///
-    /// Lässt sich eine Quelle nicht öffnen, bleibt ihr Eintrag immer erhalten;
-    /// entfernt wird nur über `removeFolder`.
+    /// Lässt sich eine Quelle nicht öffnen, gibt es zwei Fälle: Ist ihr Volume
+    /// verbunden und nur der Ordner weg, wird der Eintrag entfernt. Ist das
+    /// Volume weg (NAS aus), entscheidet der Nutzer: erneut versuchen oder
+    /// Quelle entfernen.
     @discardableResult
     private func beginSelecting(id: String?, allowUI: Bool) -> Task<Void, Never>? {
         supersedeSelection()
@@ -1139,8 +1141,23 @@ final class LibraryViewModel {
         switch result {
         case .success(let value):
             resolved = value
-        case .failure(let error):
-            let nsError = error as NSError
+        case .failure(BookmarkResolver.Failure.targetGone):
+            // Das Volume ist da, der Ordner nicht mehr: Eintrag entfernen und
+            // sagen, warum. Dateien werden dabei nie angefasst.
+            sourceLog.notice("Source \(record.name, privacy: .public) no longer exists, removed")
+            folders.removeAll { $0.id == record.id }
+            selectedFolderID = nil
+            lastLibraryError = String(
+                localized: "‘\(record.name)’ no longer exists and was removed from the sources."
+            )
+            Task { [database] in
+                try? await database.deleteFolder(id: record.id)
+            }
+            return
+        case .failure(let failure):
+            var cause = failure
+            if case BookmarkResolver.Failure.unreachable(let underlying) = failure { cause = underlying }
+            let nsError = cause as NSError
             sourceLog.error("Source \(record.name, privacy: .public) not reachable: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) – \(nsError.localizedDescription, privacy: .public)")
             unreachableFolderID = record.id
             return

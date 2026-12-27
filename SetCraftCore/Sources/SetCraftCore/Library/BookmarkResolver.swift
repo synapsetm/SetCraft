@@ -20,6 +20,15 @@ public enum BookmarkResolver {
         public let refreshedBookmark: Data?
     }
 
+    public enum Failure: Error {
+        /// Das Volume ist verbunden, Ordner bzw. Datei gibt es dort nicht mehr.
+        case targetGone
+        /// Volume nicht verbunden — oder es lässt sich nicht sicher sagen.
+        case unreachable(any Error)
+    }
+
+    /// Wirft immer `Failure`.
+    ///
     /// - Parameter allowUI: `false` bittet das System, beim Verbinden keine
     ///   Dialoge zu zeigen (automatischer Aufruf beim App-Start).
     public static func resolve(_ bookmark: Data, allowUI: Bool = true) async throws -> Resolved {
@@ -41,8 +50,13 @@ public enum BookmarkResolver {
         if !allowUI { options.insert(.withoutUI) }
 
         var isStale = false
-        let url = try URL(resolvingBookmarkData: bookmark, options: options,
+        let url: URL
+        do {
+            url = try URL(resolvingBookmarkData: bookmark, options: options,
                           relativeTo: nil, bookmarkDataIsStale: &isStale)
+        } catch {
+            throw isTargetGone(bookmark, error) ? Failure.targetGone : Failure.unreachable(error)
+        }
         guard isStale else { return Resolved(url: url, refreshedBookmark: nil) }
 
         // Ein neues Bookmark braucht offenen Zugriff.
@@ -51,5 +65,36 @@ public enum BookmarkResolver {
         let refreshed = try? url.bookmarkData(options: creation,
                                               includingResourceValuesForKeys: nil, relativeTo: nil)
         return Resolved(url: url, refreshedBookmark: refreshed)
+    }
+
+    /// `true` nur bei positivem Beleg, denn der Aufrufer löscht daraufhin die
+    /// Quelle. Der Fehler allein genügt nicht: macOS meldet „no such file"
+    /// auch, wenn das Volume fehlt oder unter demselben Pfad ein anderes liegt
+    /// (zwei NAS mit einer Freigabe `share`; gemessen 2026-12-27).
+    private static func isTargetGone(_ bookmark: Data, _ error: any Error) -> Bool {
+        guard (error as? CocoaError)?.code == .fileNoSuchFile,
+              let stored = URL.resourceValues(
+                forKeys: [.pathKey, .volumeURLKey, .volumeUUIDStringKey, .volumeCreationDateKey],
+                fromBookmarkData: bookmark),
+              let path = stored.path, let volume = stored.volume,
+              let live = try? URL(fileURLWithPath: volume.path, isDirectory: true)
+                .resourceValues(forKeys: [.volumeUUIDStringKey, .volumeCreationDateKey]),
+              isSameVolume(stored, live) else { return false }
+
+        // Ein NAS kann weg und trotzdem noch gemountet sein. Dann kommt hier
+        // ein Verbindungsfehler statt ENOENT.
+        var info = stat()
+        return lstat(path, &info) != 0 && errno == ENOENT
+    }
+
+    /// SMB-Freigaben haben oft keine UUID; dann entscheidet das
+    /// Erstellungsdatum. Fehlt beides, gilt das Volume als unbekannt.
+    private static func isSameVolume(_ stored: URLResourceValues, _ live: URLResourceValues) -> Bool {
+        if stored.volumeUUIDString != nil || live.volumeUUIDString != nil {
+            return stored.volumeUUIDString == live.volumeUUIDString
+        }
+        guard let a = stored.volumeCreationDate, let b = live.volumeCreationDate,
+              a.timeIntervalSince1970 > 0 else { return false }
+        return abs(a.timeIntervalSince(b)) < 1
     }
 }

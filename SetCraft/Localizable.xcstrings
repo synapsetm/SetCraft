@@ -2638,12 +2638,22 @@
         }
       }
     },
-    "“%@” is not reachable right now. Check the network connection and try again." : {
+    "“%@” is not reachable right now. Try again once the drive is connected, or remove the source. Your files are not touched." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“ ist gerade nicht erreichbar. Prüfe die Netzwerkverbindung und versuche es erneut."
+            "value" : "„%@“ ist gerade nicht erreichbar. Versuche es erneut, sobald das Laufwerk verbunden ist, oder entferne die Quelle. Deine Dateien bleiben unberührt."
+          }
+        }
+      }
+    },
+    "‘%@’ no longer exists and was removed from the sources." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ gibt es nicht mehr und wurde aus den Quellen entfernt."
           }
         }
       }
