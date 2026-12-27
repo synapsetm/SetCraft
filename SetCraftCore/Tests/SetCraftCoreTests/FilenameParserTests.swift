@@ -76,6 +76,38 @@ final class FilenameParserTests: XCTestCase {
         XCTAssertEqual(p.title, "Qawwali")
     }
 
+    func test_bareHyphenWithDashedRemixAndSiteSuffix() {
+        let p = FilenameParser.parse(
+            url: URL(fileURLWithPath: "/m/Technical Hitch-Mama India -Outside The Universe Remix--textmp3.ru.mp3")
+        )
+        XCTAssertEqual(p.artist, "Technical Hitch")
+        XCTAssertEqual(p.title, "Mama India (Outside The Universe Remix)")
+        XCTAssertEqual(p.mixVersion, "Outside The Universe Remix")
+        XCTAssertTrue(p.hasSeparator)
+        XCTAssertTrue(p.separatorWasWeak)
+        XCTAssertFalse(p.orderIsAmbiguous)
+    }
+
+    func test_lopsidedHyphen_isWeakSeparator() {
+        for stem in ["Pinch -Qawwali", "Pinch- Qawwali"] {
+            let p = FilenameParser.parse(stem: stem)
+            XCTAssertEqual(p.artist, "Pinch")
+            XCTAssertEqual(p.title, "Qawwali")
+            XCTAssertTrue(p.separatorWasWeak)
+        }
+    }
+
+    func test_lopsidedHyphenBeforeRemixTitle_isTheSeparator() {
+        let p = FilenameParser.parse(stem: "Pinch -Qawwali Extended Mix")
+        XCTAssertEqual(p.artist, "Pinch")
+        XCTAssertEqual(p.title, "Qawwali (Extended Mix)")
+    }
+
+    func test_domainLikeTitle_survives() {
+        let p = FilenameParser.parse(stem: "Artist - Rescue.me")
+        XCTAssertEqual(p.title, "Rescue.me")
+    }
+
     func test_hyphenatedNameWithProperSeparator_keepsHyphen() {
         let p = FilenameParser.parse(stem: "Jean-Michel Jarre - Oxygene 4")
         XCTAssertEqual(p.artist, "Jean-Michel Jarre")

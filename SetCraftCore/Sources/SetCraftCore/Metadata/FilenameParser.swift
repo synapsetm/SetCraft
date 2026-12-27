@@ -8,6 +8,8 @@ import Foundation
 /// 3. Tracknummer bzw. Vinyl-Position am Anfang abschneiden (`03 - `, `B2 - `).
 /// 4. Katalognummer am Anfang abschneiden (`SK032 - `).
 /// 5. Trenner normalisieren (En-Dash, `_-_`, Underscores) und splitten.
+///    Ein halb abgesetzter Remix (`Artist-Title -X Remix`) wird vorher
+///    eingeklammert, damit sein Strich nicht als Trenner zählt.
 /// 6. Mix-Klammer und „feat." isolieren — beide bleiben im Titel stehen.
 ///
 /// Bewusste Grenze: Die Reihenfolge „Artist - Title" vs. „Title - Artist"
@@ -30,6 +32,9 @@ public enum FilenameParser {
     private static let noisePatterns: [String] = [
         #"[\[\(]\s*(www\.)?[a-z0-9][a-z0-9-]*\.(com|net|org|ru|me|cc|info|biz|to|io)\s*[^\)\]]*[\]\)]"#,
         #"^\s*(www\.)?[a-z0-9][a-z0-9-]*\.(com|net|org|ru|me|cc|info|biz|to|io)\s*[-_~]+\s*"#,
+        // Angehängt ohne Klammer (`…Remix--textmp3.ru`). Nur mit doppeltem
+        // Strich: nach einem einfachen könnte `Rescue.me` der Titel sein.
+        #"(?<=\S)-{2,}(www\.)?[a-z0-9][a-z0-9-]*\.(com|net|org|ru|me|cc|info|biz|to|io)\s*$"#,
         #"[\[\(][^\)\]]*\b(\d{2,4}\s?kbps|flac|lossless|v0|v2|320|256|192|128)\b[^\)\]]*[\]\)]"#,
         #"[\[\(]\s*(web|webrip|vinyl|cdq|cdm|cds|cd|hq|promo|single|ep|lp|12inch|12")\s*[\]\)]"#,
         #"\b(hq|cdq)\s*$"#
@@ -66,7 +71,7 @@ public enum FilenameParser {
         working = collapseWhitespace(working)
         result.cleanedStem = working
 
-        let split = splitArtistTitle(working)
+        let split = splitArtistTitle(bracketDashedMix(in: working))
         result.hasSeparator = split.found
         result.separatorWasWeak = split.weak
 
@@ -187,7 +192,35 @@ public enum FilenameParser {
             }
         }
 
+        // Ebenso schwach: genau ein Strich mit Leerzeichen nur auf einer
+        // Seite (`Artist -Title`, `Artist- Title`).
+        let lopsided = normalized.regexRanges(of: lopsidedHyphen)
+        if bareHyphens.isEmpty, lopsided.count == 1, let range = lopsided.first {
+            let left = String(normalized[..<range.lowerBound])
+            let right = String(normalized[range.upperBound...])
+            if left.count >= 2 && right.count >= 2 {
+                return (left, right, true, true)
+            }
+        }
+
         return (normalized, "", false, false)
+    }
+
+    /// Bindestrich mit Leerzeichen auf genau einer Seite.
+    private static let lopsidedHyphen = #"(?<=\S)\s+-(?=[^\s-])|(?<=[^\s-])-\s+(?=\S)"#
+
+    /// `Artist-Title -Someone Remix` → `Artist-Title (Someone Remix)`.
+    ///
+    /// Nur wenn davor schon ein Trenner zwischen Artist und Titel steht —
+    /// sonst ist der Strich selbst dieser Trenner (`Artist -Title Remix`).
+    private static func bracketDashedMix(in input: String) -> String {
+        guard let dash = input.regexRanges(of: lopsidedHyphen).last else { return input }
+        let head = String(input[..<dash.lowerBound])
+        let words = input[dash.upperBound...].split(separator: " ").map(String.init)
+        guard let last = words.last, mixKeywords.contains(bareWord(last)),
+              !words.contains(where: { $0.contains("(") || $0.contains("[") }),
+              splitArtistTitle(head).found else { return input }
+        return head + " (" + words.map(normalizeMixWord).joined(separator: " ") + ")"
     }
 
     /// Inhalt der letzten Klammer, wenn er nach Mix-Bezeichnung aussieht.
