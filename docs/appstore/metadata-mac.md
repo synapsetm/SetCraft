@@ -148,7 +148,7 @@ PLAY AND MATCH
 KEEP YOUR LIBRARY IN SHAPE
 • Edit title, artist, BPM and genre right in the table; rate tracks with 1–5 stars.
 • Changes are written straight into your files, in fields that common DJ software reads – ratings both as a rating tag and as stars in the comment.
-• Complete missing tags from messy file names: download junk is stripped, mix versions are recognised, the naming pattern of each folder is learned from the files that are already tagged. Optionally cross-checked against Discogs. Nothing is written without your review.
+• Complete missing tags from messy file names: download junk is stripped, mix versions are recognised, the naming pattern of each folder is learned from the files that are already tagged. Optionally cross-checked against Discogs (requires a free Discogs account). Nothing is written without your review.
 • Import M3U playlists, and export any list or selection as M3U8.
 • Move or copy tracks to another folder, or put them in the Trash, without leaving the app.
 
@@ -223,7 +223,7 @@ ABSPIELEN UND ANGLEICHEN
 BIBLIOTHEK IN ORDNUNG HALTEN
 • Titel, Künstler, BPM und Genre direkt in der Tabelle bearbeiten; Tracks mit 1 bis 5 Sternen bewerten.
 • Änderungen landen direkt in deinen Dateien, in Feldern, die verbreitete DJ-Software liest – Bewertungen sowohl als Bewertungs-Tag als auch als Sterne im Kommentar.
-• Fehlende Tags aus unordentlichen Dateinamen ergänzen: Download-Zusätze fallen weg, Mix-Versionen werden erkannt, das Benennungsschema jedes Ordners lernt SetCraft aus den schon getaggten Dateien. Auf Wunsch mit Discogs abgeglichen. Geschrieben wird nichts ohne deine Durchsicht.
+• Fehlende Tags aus unordentlichen Dateinamen ergänzen: Download-Zusätze fallen weg, Mix-Versionen werden erkannt, das Benennungsschema jedes Ordners lernt SetCraft aus den schon getaggten Dateien. Auf Wunsch mit Discogs abgeglichen (dafür braucht es ein kostenloses Discogs-Konto). Geschrieben wird nichts ohne deine Durchsicht.
 • M3U-Playlists importieren, jede Liste oder Auswahl als M3U8 exportieren.
 • Tracks in einen anderen Ordner verschieben oder kopieren oder in den Papierkorb legen, ohne die App zu verlassen.
 
@@ -246,7 +246,7 @@ To test without your own music:
 1. Download and unzip the demo pack (8 synthetic MP3 tracks we generated ourselves, free of third-party rights): https://github.com/synapsetm/SetCraft/releases/download/appstore-demo-tracks/SetCraft-demo-tracks.zip
 2. In SetCraft DJ, choose File → "Choose folder…" (Shift-Command-O) and select the unzipped folder. The library lists the tracks with BPM, key and rating.
 3. Double-click a track to load it into the player at the top, then press Play. Click the BPM chip next to the waveform to change the tempo; the "global" switch makes it a master tempo for every track.
-4. Optional: "Complete tags" in the library toolbar suggests tags from file names and can cross-check them with the public Discogs API.
+4. Optional: "Complete tags" in the library toolbar suggests tags from file names and can cross-check them with the public Discogs API. The Discogs check needs the user's own personal access token; without one, the feature works offline from file names and the library.
 
 All analysis runs on the Mac. The only network access is the optional Discogs lookup. The app reads and writes only files and folders the user selects, and remembers them with security-scoped bookmarks.
 ```

@@ -4,9 +4,12 @@ import OSLog
 /// Zugangsdaten und Drosselung für api.discogs.com.
 public struct DiscogsConfiguration: Sendable {
 
-    /// Personal Access Token aus discogs.com/settings/developers. Optional:
-    /// Lesen inklusive Suche funktioniert auch ohne Account, dann aber mit
-    /// 25 statt 60 Anfragen pro Minute und ohne Cover-URLs.
+    /// Wo der Nutzer seinen Token erzeugt.
+    public static let tokenPageURL = URL(string: "https://www.discogs.com/settings/developers")!
+
+    /// Personal Access Token aus `tokenPageURL`. **Pflicht**: seit dem
+    /// 2026-12-01 beantwortet Discogs jede Anfrage ohne Anmeldung mit 401.
+    /// Ohne Token fragt der Client gar nicht erst.
     public var token: String?
 
     /// **Pflicht** und muss die App eindeutig benennen. Generische User-Agents
@@ -43,20 +46,23 @@ public struct DiscogsConfiguration: Sendable {
         self.releaseFetchLimit = releaseFetchLimit
     }
 
-    var hasToken: Bool {
-        guard let token else { return false }
-        return !token.trimmingCharacters(in: .whitespaces).isEmpty
+    /// Der Token ohne Leerzeichen und Zeilenumbrüche, die beim Einfügen
+    /// gerne mitkommen; `nil`, wenn nichts übrig bleibt.
+    var normalizedToken: String? {
+        guard let trimmed = token?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty else { return nil }
+        return trimmed
     }
 
-    /// Dokumentiertes Limit ist 60 (mit Token) bzw. 25 (ohne), jeweils pro
-    /// Minute und IP. Wir bleiben mit Marge darunter, weil das Fenster auf
-    /// Discogs-Seite gleitet und unsere Uhr nicht ihre ist.
-    public var requestsPerMinute: Int {
-        hasToken ? 55 : 22
-    }
+    /// Dokumentiertes Limit ist 60 pro Minute. Wir bleiben mit Marge
+    /// darunter, weil das Fenster auf Discogs-Seite gleitet und unsere Uhr
+    /// nicht ihre ist.
+    public var requestsPerMinute: Int { 55 }
 }
 
 public enum DiscogsError: LocalizedError, Sendable, Equatable {
+    /// Kein Token hinterlegt — es ging keine Anfrage hinaus.
+    case missingToken
     case unauthorized
     case rateLimited
     case notFound
@@ -66,6 +72,8 @@ public enum DiscogsError: LocalizedError, Sendable, Equatable {
 
     public var errorDescription: String? {
         switch self {
+        case .missingToken:
+            return "Discogs needs a personal access token."
         case .unauthorized:
             return "Discogs rejected the token."
         case .rateLimited:
@@ -180,13 +188,12 @@ public actor DiscogsClient {
     }
 
     private func perform(url: URL, allowRetry: Bool) async throws -> Data {
+        guard let token = configuration.normalizedToken else { throw DiscogsError.missingToken }
         try await reserveSlot()
 
         var request = URLRequest(url: url)
         request.setValue(configuration.userAgent, forHTTPHeaderField: "User-Agent")
-        if configuration.hasToken, let token = configuration.token {
-            request.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
-        }
+        request.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
 
         let data: Data
         let response: URLResponse

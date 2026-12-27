@@ -260,6 +260,46 @@
         }
       }
     },
+    "Create token…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token erstellen…"
+          }
+        }
+      }
+    },
+    "Discogs needs a personal access token" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discogs braucht einen Personal Access Token"
+          }
+        }
+      }
+    },
+    "Discogs only answers with a personal access token. You can create one for free with a Discogs account. It is stored in the keychain." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discogs antwortet nur mit einem Personal Access Token. Mit einem Discogs-Konto kannst du ihn gratis erstellen. Er liegt im Schlüsselbund."
+          }
+        }
+      }
+    },
+    "Token" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token"
+          }
+        }
+      }
+    },
     "Discogs options" : {
       "localizations" : {
         "de" : {
@@ -1061,16 +1101,6 @@
         }
       }
     },
-    "optional" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "optional"
-          }
-        }
-      }
-    },
     "Original BPM" : {
       "localizations" : {
         "de" : {
@@ -1170,16 +1200,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Ordner wird gelesen. Bei vielen Tracks auf einer Netzwerk-Quelle kann das einen Moment dauern."
-          }
-        }
-      }
-    },
-    "Reading works without an account. A token raises the limit from 25 to 60 requests per minute. It is stored in the keychain." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lesen funktioniert auch ohne Account. Mit Token steigt das Limit von 25 auf 60 Anfragen pro Minute. Er liegt im Schlüsselbund."
           }
         }
       }

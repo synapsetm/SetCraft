@@ -71,7 +71,9 @@ final class MetadataFixStore {
         proposals = []
         processed = 0
         total = tracks.count
-        lastError = nil
+        lastError = settings.isMissingCatalogToken
+            ? String(localized: "Discogs needs a personal access token")
+            : nil
         isRunning = true
         didRun = true
 

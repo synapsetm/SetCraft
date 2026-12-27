@@ -54,8 +54,11 @@ struct MetadataFixSheet: View {
         .presentationBackground(Theme.Palette.background)
         .onAppear {
             // Ohne vorherigen Lauf sind die Optionen das Erste, was interessiert.
+            // Dasselbe gilt, solange der für Discogs nötige Token fehlt.
+            let token = DiscogsTokenStore().load()
+            discogsToken = token
             showOptions = !store.didRun
-            discogsToken = DiscogsTokenStore().load()
+                || (token.isEmpty && policyRaw != CatalogCheckPolicy.off.rawValue)
         }
         .onChange(of: discogsToken) { _, token in DiscogsTokenStore().save(token) }
     }
@@ -134,7 +137,7 @@ struct MetadataFixSheet: View {
                         .font(Theme.TypoIOS.rowDetail)
                         .foregroundStyle(Theme.Palette.textSecondary)
                     Spacer()
-                    SecureField("optional", text: $discogsToken)
+                    SecureField("Token", text: $discogsToken)
                         .font(Theme.TypoIOS.body)
                         .foregroundStyle(Theme.Palette.text)
                         .multilineTextAlignment(.trailing)
@@ -144,6 +147,11 @@ struct MetadataFixSheet: View {
                 .padding(.horizontal, 10)
                 .frame(minHeight: Theme.MetricsIOS.minTouch)
                 .themeField()
+
+                Link("Create token…", destination: DiscogsConfiguration.tokenPageURL)
+                    .font(Theme.TypoIOS.rowDetail)
+                    .foregroundStyle(Theme.Palette.accent)
+                    .frame(minHeight: Theme.MetricsIOS.minTouch)
             }
 
             if let error = store.lastError {
@@ -222,7 +230,7 @@ struct MetadataFixSheet: View {
             .themeField()
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Reading works without an account. A token raises the limit from 25 to 60 requests per minute. It is stored in the keychain.")
+                Text("Discogs only answers with a personal access token. You can create one for free with a Discogs account. It is stored in the keychain.")
                 Text("Genre is deliberately left out — Discogs styles would overwrite your own curation.")
             }
             .font(Theme.TypoIOS.rowDetail)

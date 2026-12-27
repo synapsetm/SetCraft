@@ -60,7 +60,9 @@ All screenshots use synthetic demo tracks (`scripts/appstore/make-demo-tracks.py
   default only asks where the offline stages are uncertain; responses are
   cached in SQLite for at most six hours (the Discogs API terms allow no
   longer; expired ones are deleted), and a sliding-window limiter honours the
-  25 / 60 requests-per-minute budget. Where the sources disagree, the value derived
+  60 requests-per-minute budget. Since December 2026 Discogs only answers
+  authenticated requests, so this step needs your own free personal access token;
+  without one, SetCraft skips Discogs and uses the offline stages. Where the sources disagree, the value derived
   from your files wins — Discogs does not know your bootlegs — except when it
   looks like a spelling fix (`IK N` → `Ikøn`), adds a mix version you lack, or
   resolves swapped artist/title sides. A disagreement never reaches "high"

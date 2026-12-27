@@ -481,8 +481,9 @@ Serialisierung, Active-Track-Guard).
   über `GET /releases/{id}` → **zwei Requests pro Track**. Deshalb werden die
   Suchtreffer erst ohne weiteren Request vorsortiert und nur die besten
   aufgelöst.
-- Rate-Limit: 60/min mit Token, 25/min ohne (Token optional, nur für Cover
-  nötig). `DiscogsClient` hält ein gleitendes Minutenfenster mit Marge ein,
+- **Token ist Pflicht** (seit 2026-12-01 antwortet Discogs ohne Anmeldung nur
+  noch mit 401). Jeder Nutzer trägt seinen eigenen ein; ohne Token fragt die App
+  Discogs nicht und sagt das im Sheet. Rate-Limit: 60/min. `DiscogsClient` hält ein gleitendes Minutenfenster mit Marge ein,
   liest `X-Discogs-Ratelimit-Remaining` und folgt `Retry-After` bei 429.
   Der **User-Agent ist Pflicht** — generische Werte drosselt Discogs härter,
   ohne es in den Headern zu zeigen.

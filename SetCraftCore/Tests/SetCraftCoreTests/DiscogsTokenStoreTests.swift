@@ -58,6 +58,14 @@ final class DiscogsTokenStoreTests: XCTestCase {
         XCTAssertNil(defaults.string(forKey: DiscogsTokenStore.legacyDefaultsKey))
     }
 
+    func test_saveStripsPastedWhitespace() {
+        let secrets = MemorySecrets()
+        let store = DiscogsTokenStore(secrets: secrets, defaults: defaults)
+
+        store.save(" abc\n")
+        XCTAssertEqual(secrets.values[DiscogsTokenStore.account], "abc")
+    }
+
     func test_saveEmptyRemovesToken() {
         let secrets = MemorySecrets()
         let store = DiscogsTokenStore(secrets: secrets, defaults: defaults)

@@ -127,7 +127,7 @@ private let remixReleaseJSON = """
 
 private func makeClient(
     responder: StubResponder,
-    token: String? = nil,
+    token: String? = "test-token",
     cache: CatalogResponseCache? = nil
 ) -> DiscogsClient {
     StubURLProtocol.responder = responder
@@ -320,7 +320,7 @@ final class DiscogsClientTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_requestCarriesUserAgentAndNoAuthWithoutToken() async throws {
+    func test_requestCarriesUserAgent() async throws {
         let responder = StubResponder()
         responder.route("releases/1", json: releaseJSON)
         let client = makeClient(responder: responder)
@@ -328,7 +328,31 @@ final class DiscogsClientTests: XCTestCase {
 
         let request = try XCTUnwrap(responder.recorded.first)
         XCTAssertEqual(request.value(forHTTPHeaderField: "User-Agent"), "SetCraftTests/1.0")
-        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+    }
+
+    func test_missingToken_throwsWithoutRequest() async {
+        for token in [nil, "", " \n"] as [String?] {
+            let responder = StubResponder()
+            responder.route("releases/1", json: releaseJSON)
+            let client = makeClient(responder: responder, token: token)
+            do {
+                _ = try await client.release(id: 1)
+                XCTFail("Ohne Token muss es werfen")
+            } catch {
+                XCTAssertEqual(error as? DiscogsError, .missingToken)
+            }
+            XCTAssertEqual(responder.requestCount, 0, "Ohne Token darf nichts hinausgehen")
+        }
+    }
+
+    func test_pastedWhitespaceIsStrippedFromToken() async throws {
+        let responder = StubResponder()
+        responder.route("releases/1", json: releaseJSON)
+        let client = makeClient(responder: responder, token: " abc123\n")
+        _ = try await client.release(id: 1)
+
+        let request = try XCTUnwrap(responder.recorded.first)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Discogs token=abc123")
     }
 
     func test_tokenIsSentAsDiscogsAuthorization() async throws {
@@ -341,11 +365,15 @@ final class DiscogsClientTests: XCTestCase {
         XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Discogs token=abc123")
     }
 
-    func test_rateLimitDependsOnToken() {
-        XCTAssertEqual(DiscogsConfiguration(userAgent: "x").requestsPerMinute, 22)
-        XCTAssertEqual(DiscogsConfiguration(token: "abc", userAgent: "x").requestsPerMinute, 55)
-        XCTAssertEqual(DiscogsConfiguration(token: "   ", userAgent: "x").requestsPerMinute, 22,
-                       "Leerer Token ist kein Token")
+    func test_runnerSettingsReportMissingToken() {
+        func settings(_ policy: CatalogCheckPolicy, _ token: String?) -> MetadataFixRunner.Settings {
+            MetadataFixRunner.Settings(policy: policy, discogsToken: token, userAgent: "x")
+        }
+        XCTAssertTrue(settings(.always, nil).isMissingCatalogToken)
+        XCTAssertTrue(settings(.whenUncertain, " \n").isMissingCatalogToken)
+        XCTAssertFalse(settings(.always, "abc").isMissingCatalogToken)
+        XCTAssertFalse(settings(.off, nil).isMissingCatalogToken)
+        XCTAssertEqual(MetadataFixRunner(settings: settings(.always, nil)).estimatedSeconds(trackCount: 100), 0)
     }
 
     func test_unauthorized_throws() async {

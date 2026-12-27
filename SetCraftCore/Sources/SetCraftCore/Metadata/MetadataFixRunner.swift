@@ -13,8 +13,8 @@ public struct MetadataFixRunner: Sendable {
         /// Welche Felder vorgeschlagen werden dürfen.
         public var fields: Set<MetadataField>
         public var policy: CatalogCheckPolicy
-        /// Discogs Personal Access Token. Leer = ohne Account arbeiten
-        /// (25 statt 60 Anfragen pro Minute).
+        /// Discogs Personal Access Token. Ohne ihn bleibt der Katalog
+        /// aus, siehe `isMissingCatalogToken`.
         public var discogsToken: String?
         /// Pflichtangabe für Discogs, muss die App eindeutig benennen.
         public var userAgent: String
@@ -31,9 +31,12 @@ public struct MetadataFixRunner: Sendable {
             self.userAgent = userAgent
         }
 
-        var hasToken: Bool {
-            guard let discogsToken else { return false }
-            return !discogsToken.trimmingCharacters(in: .whitespaces).isEmpty
+        /// Der Katalog ist gewünscht, aber es fehlt der Token, ohne den
+        /// Discogs nicht antwortet. Der Lauf arbeitet dann nur mit den
+        /// Offline-Stufen; die UI sagt dem Nutzer, warum.
+        public var isMissingCatalogToken: Bool {
+            policy != .off
+                && DiscogsConfiguration(token: discogsToken, userAgent: userAgent).normalizedToken == nil
         }
 
         /// Anfragen pro Minute, die Discogs uns zugesteht.
@@ -49,7 +52,7 @@ public struct MetadataFixRunner: Sendable {
         self.settings = settings
 
         let catalog: CatalogLookup?
-        if settings.policy == .off {
+        if settings.policy == .off || settings.isMissingCatalogToken {
             catalog = nil
         } else {
             let client = DiscogsClient(
@@ -85,7 +88,7 @@ public struct MetadataFixRunner: Sendable {
     /// wissen — dann rechnen wir mit der Hälfte und sagen das der UI als
     /// Schätzung. Cache-Treffer machen es schneller, nie langsamer.
     public func estimatedSeconds(trackCount: Int) -> Double {
-        guard settings.policy != .off, trackCount > 0 else { return 0 }
+        guard settings.policy != .off, !settings.isMissingCatalogToken, trackCount > 0 else { return 0 }
         let affected: Double
         switch settings.policy {
         case .off:           affected = 0

@@ -123,10 +123,12 @@ public struct DiscogsTokenStore {
         }
     }
 
-    /// Speichert den Token; leer oder nur Leerzeichen entfernt ihn.
+    /// Speichert den Token ohne Leerzeichen und Zeilenumbrüche am Rand; bleibt
+    /// nichts übrig, wird er entfernt.
     public func save(_ token: String) {
+        let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            if token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if token.isEmpty {
                 try secrets.remove(Self.account)
             } else {
                 try secrets.set(token, for: Self.account)

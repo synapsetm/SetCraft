@@ -36,7 +36,10 @@ struct MetadataFixSheet: View {
         .background(Theme.Palette.background)
         .onAppear {
             scope = initialScope
-            discogsToken = DiscogsTokenStore().load()
+            let token = DiscogsTokenStore().load()
+            discogsToken = token
+            // Ohne Token bleibt Discogs stumm — das Feld dafür gleich zeigen.
+            if token.isEmpty, policyRaw != CatalogCheckPolicy.off.rawValue { showOptions = true }
         }
         .onChange(of: discogsToken) { _, token in DiscogsTokenStore().save(token) }
     }
@@ -105,11 +108,12 @@ struct MetadataFixSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Personal access token")
-                SecureField("optional", text: $discogsToken)
+                SecureField("Token", text: $discogsToken)
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 320)
+                Link("Create token…", destination: DiscogsConfiguration.tokenPageURL)
             }
-            Text("Reading works without an account. A token raises the limit from 25 to 60 requests per minute. It is stored in the keychain.")
+            Text("Discogs only answers with a personal access token. You can create one for free with a Discogs account. It is stored in the keychain.")
                 .font(.caption2)
                 .foregroundStyle(Theme.Palette.textSecondary)
 

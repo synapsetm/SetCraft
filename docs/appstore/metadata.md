@@ -121,7 +121,7 @@ PLAY AND MATCH
 KEEP YOUR TAGS IN SHAPE
 • Edit title, artist, BPM, key, genre and more; rate tracks with 1–5 stars.
 • Changes are written straight into your files, in fields that common DJ software reads – ratings both as a rating tag and as stars in the comment.
-• Complete missing tags from messy file names: download junk is stripped, mix versions are recognised, the naming pattern of each folder is learned from the files that are already tagged. Optionally cross-checked against Discogs. Nothing is written without your review.
+• Complete missing tags from messy file names: download junk is stripped, mix versions are recognised, the naming pattern of each folder is learned from the files that are already tagged. Optionally cross-checked against Discogs (requires a free Discogs account). Nothing is written without your review.
 
 PRIVATE BY DESIGN
 SetCraft has no account, no analytics, no ads and no servers of its own. Your music stays where it is.
@@ -194,7 +194,7 @@ ABSPIELEN UND ANGLEICHEN
 TAGS IN ORDNUNG HALTEN
 • Titel, Künstler, BPM, Key, Genre und mehr bearbeiten; Tracks mit 1 bis 5 Sternen bewerten.
 • Änderungen landen direkt in deinen Dateien, in Feldern, die verbreitete DJ-Software liest – Bewertungen sowohl als Bewertungs-Tag als auch als Sterne im Kommentar.
-• Fehlende Tags aus unordentlichen Dateinamen ergänzen: Download-Zusätze fallen weg, Mix-Versionen werden erkannt, das Benennungsschema jedes Ordners lernt SetCraft aus den schon getaggten Dateien. Auf Wunsch mit Discogs abgeglichen. Geschrieben wird nichts ohne deine Durchsicht.
+• Fehlende Tags aus unordentlichen Dateinamen ergänzen: Download-Zusätze fallen weg, Mix-Versionen werden erkannt, das Benennungsschema jedes Ordners lernt SetCraft aus den schon getaggten Dateien. Auf Wunsch mit Discogs abgeglichen (dafür braucht es ein kostenloses Discogs-Konto). Geschrieben wird nichts ohne deine Durchsicht.
 
 PRIVAT VON GRUND AUF
 SetCraft hat kein Konto, keine Auswertungen, keine Werbung und keine eigenen Server. Deine Musik bleibt, wo sie ist.
@@ -217,7 +217,7 @@ To test without your own music:
 2. In the Files app, save the tracks to "On My iPhone".
 3. In SetCraft DJ, tap "Open folder…", choose "On My iPhone" and tap "Open". The library lists the tracks with BPM, key and rating.
 4. Tap a track to play it; the Player tab shows the colour waveform and the tempo controls. "…" → "Master BPM" sets a tempo for all tracks.
-5. Optional: "…" → "Complete tags" suggests tags from file names and can cross-check them with the public Discogs API.
+5. Optional: "…" → "Complete tags" suggests tags from file names and can cross-check them with the public Discogs API. The Discogs check needs the user's own personal access token; without one, the feature works offline from file names and the library.
 
 All analysis runs on the device. The only network access is the optional Discogs lookup.
 ```
