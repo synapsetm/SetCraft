@@ -60,6 +60,15 @@ oder Cover. Ohne deutsche Screenshots zeigt der deutsche Store diese.
 
 ## English (U.S.) – Hauptsprache
 
+**What's New in 1.4.4**
+
+```
+- Sources now open in the background, so an unreachable network drive no longer blocks the app. You can pick another source while it connects.
+- If a drive is not reachable, you choose between "Try again" and "Remove source". A source whose folder was deleted is removed from the list.
+- "Complete tags": Discogs now only answers with a personal access token. The app says so clearly, links to the page where you create one for free, and works without Discogs until then.
+- "Complete tags" recognises more messy file names, for example a bare hyphen between artist and title or a website name at the end.
+```
+
 **What's New in 1.4.3**
 
 ```
@@ -132,6 +141,15 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.4.4** (What's New)
+
+```
+- Quellen öffnen jetzt im Hintergrund, ein nicht erreichbares Netzlaufwerk blockiert die App nicht mehr. Während des Verbindens kannst du eine andere Quelle wählen.
+- Ist ein Laufwerk nicht erreichbar, wählst du zwischen «Erneut versuchen» und «Quelle entfernen». Eine Quelle, deren Ordner gelöscht wurde, verschwindet aus der Liste.
+- «Tags ergänzen»: Discogs antwortet neu nur noch mit einem Personal Access Token. Die App sagt das klar, verlinkt die Seite, auf der du ihn gratis erstellst, und arbeitet bis dahin ohne Discogs.
+- «Tags ergänzen» erkennt mehr unordentliche Dateinamen, etwa einen blossen Bindestrich zwischen Artist und Titel oder einen angehängten Website-Namen.
+```
 
 **Neuerungen in 1.4.3** (What's New)
 

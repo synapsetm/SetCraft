@@ -87,6 +87,15 @@ Für neue Aufnahmen beachten:
 
 ## English (U.S.)
 
+**What's New in 1.7.4**
+
+```
+- The app no longer freezes at launch when a network drive is switched off. You can pick another source while it connects.
+- If a drive is not reachable, you choose between "Try again" and "Remove source". A source whose folder was deleted is removed from the list.
+- "Complete tags": Discogs now only answers with a personal access token. The app says so clearly, links to the page where you create one for free, and works without Discogs until then.
+- "Complete tags" recognises more messy file names, for example a bare hyphen between artist and title or a website name at the end.
+```
+
 **What's New in 1.7.3**
 
 ```
@@ -161,6 +170,15 @@ This application uses Discogs’ API but is not affiliated with, sponsored or en
 ```
 
 ## Deutsch
+
+**Neuerungen in 1.7.4** (What's New)
+
+```
+- Die App bleibt beim Start nicht mehr hängen, wenn ein Netzlaufwerk ausgeschaltet ist. Während des Verbindens kannst du eine andere Quelle wählen.
+- Ist ein Laufwerk nicht erreichbar, wählst du zwischen «Erneut versuchen» und «Quelle entfernen». Eine Quelle, deren Ordner gelöscht wurde, verschwindet aus der Liste.
+- «Tags ergänzen»: Discogs antwortet neu nur noch mit einem Personal Access Token. Die App sagt das klar, verlinkt die Seite, auf der du ihn gratis erstellst, und arbeitet bis dahin ohne Discogs.
+- «Tags ergänzen» erkennt mehr unordentliche Dateinamen, etwa einen blossen Bindestrich zwischen Artist und Titel oder einen angehängten Website-Namen.
+```
 
 **Neuerungen in 1.7.3** (What's New)
 
