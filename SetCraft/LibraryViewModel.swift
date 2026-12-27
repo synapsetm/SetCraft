@@ -5,6 +5,7 @@ import SetCraftCore
 import OSLog
 import UniformTypeIdentifiers
 
+private let sourceLog = Logger(subsystem: "ch.buehler.beat.SetCraft", category: "Sources")
 private let playlistLog = Logger(subsystem: "ch.buehler.beat.SetCraft", category: "Playlist")
 
 @Observable
@@ -40,6 +41,18 @@ final class LibraryViewModel {
     /// der Dialog kommt genau einmal, nicht bei jedem Auswählen.
     private var accessPromptedPlaylists: Set<String> = []
     var isScanning = false
+    /// Name der Quelle, deren Zugriff gerade aufgelöst wird. Bei einem NAS,
+    /// das nicht antwortet, dauert das bis zum Timeout des Systems.
+    private(set) var connectingSourceName: String?
+    /// Quelle, die sich zuletzt nicht öffnen liess. Sie bleibt ausgewählt und
+    /// in der Liste; `retryUnreachableSource` versucht es erneut.
+    private(set) var unreachableFolderID: String?
+    /// Zählt die Quellenwechsel. Kommt ein Auflösen erst zurück, wenn längst
+    /// eine andere Quelle gewählt ist, wird sein Ergebnis verworfen.
+    private var selectionGeneration = 0
+    /// Das laufende Auflösen. Wer den Scan der Quelle abwarten will, muss
+    /// zuerst darauf warten: vorher gibt es noch keinen `scanTask`.
+    private var connectTask: Task<Void, Never>?
     /// Mehrfachselektion: `Table` braucht ein `Set<Track.ID>` als Binding,
     /// damit Shift-/Cmd-Klick und Drag-Bulkaktionen funktionieren. Einzel-
     /// Track-Operationen (Re-Analyze, Player laden) greifen weiter auf
@@ -447,6 +460,7 @@ final class LibraryViewModel {
     /// fehlt — dann mit dem Listing aller Ordnerquellen, das auf einem NAS
     /// Sekunden kosten kann.
     func loadPlaylist(id: String, url: URL) {
+        supersedeSelection()
         scanTask?.cancel()
         cancelPendingWaveformPrefetches()
         let previouslySelected = Set(
@@ -1024,6 +1038,7 @@ final class LibraryViewModel {
     /// dann einmal frisch scannen und erneut nachsehen.
     @MainActor
     private func trackAfterScan(url: URL) async -> Track? {
+        await connectTask?.value
         await scanTask?.value
         if let hit = tracks.first(where: { $0.url.standardizedFileURL == url }) { return hit }
 
@@ -1047,97 +1062,124 @@ final class LibraryViewModel {
                 guard let self else { return }
                 self.folders = folders
             }
+            // Nur anstossen, nicht abwarten: Auf `restoreTask` wartet auch eine
+            // aus dem Finder geöffnete Datei, und die darf nicht an einem NAS
+            // hängen, das nicht antwortet. Ohne System-Dialoge, weil hier
+            // niemand auf die Quelle geklickt hat.
             if let target = LastSelectedSource.resolve(in: folders) {
-                await self?.selectFolder(id: target.id)
+                self?.beginSelecting(id: target.id, allowUI: false)
             }
         }
     }
 
-    /// Schaltet die aktive Quelle um: alter Scope wird freigegeben, das
-    /// gespeicherte Bookmark des neuen Ordners wird resolved, dann gescannt.
-    /// Bei verlorenem Sandbox-Zugriff (z. B. nach Reinstall/Signaturwechsel)
-    /// bleibt der Eintrag erhalten und es wird ein Fehler signalisiert —
-    /// nur wenn das Bookmark komplett unleserlich ist, wird gelöscht.
+    /// Schaltet die aktive Quelle um und wartet, bis ihr Zugriff steht (oder
+    /// gescheitert ist). Den Scan wartet es nicht ab.
     @MainActor
     func selectFolder(id: String?) async {
+        await beginSelecting(id: id, allowUI: true)?.value
+    }
+
+    /// Neuer Versuch für eine Quelle, die nicht erreichbar war.
+    func retryUnreachableSource() {
+        guard let unreachableFolderID else { return }
+        beginSelecting(id: unreachableFolderID, allowUI: true)
+    }
+
+    /// Schaltet sofort um: alter Scope wird freigegeben, die Liste geleert.
+    /// Das Bookmark der neuen Quelle löst `BookmarkResolver` im Hintergrund
+    /// auf, dann wird gescannt. Früher lief das auf dem MainActor, und die App
+    /// stand still, solange macOS ein ausgeschaltetes NAS zu verbinden
+    /// versuchte (Befund 2026-12-27, 47 s im Hang-Report).
+    ///
+    /// Lässt sich eine Quelle nicht öffnen, bleibt ihr Eintrag immer erhalten;
+    /// entfernt wird nur über `removeFolder`.
+    @discardableResult
+    private func beginSelecting(id: String?, allowUI: Bool) -> Task<Void, Never>? {
+        supersedeSelection()
+        scanTask?.cancel()
+        scanTask = nil
+        cancelPendingWaveformPrefetches()
+        isScanning = false
+        scopes.deactivate()
+        tracks = []
+        folderURL = nil
+        fileURL = nil
+        playlistURL = nil
+        playlistRows = [:]
+        lastLibraryError = nil
+
         guard let id, let record = folders.first(where: { $0.id == id }) else {
-            // Laufenden Scan stoppen, sonst pumpt der `for await`-Loop weiter
-            // Tracks in die jetzt geleerte Liste — Tabelle würde nach dem
-            // Clear sofort wieder voll laufen.
-            scanTask?.cancel()
-            scanTask = nil
-            isScanning = false
-            scopes.deactivate()
             selectedFolderID = nil
-            tracks = []
-            folderURL = nil
-            fileURL = nil
-            playlistURL = nil
-            playlistRows = [:]
-            lastLibraryError = nil
+            return nil
+        }
+        selectedFolderID = id
+        connectingSourceName = record.name
+        isScanning = true
+
+        let generation = selectionGeneration
+        let task = Task { [weak self] in
+            let result: Result<BookmarkResolver.Resolved, Error>
+            do {
+                result = .success(try await BookmarkResolver.resolve(record.bookmark_data, allowUI: allowUI))
+            } catch {
+                result = .failure(error)
+            }
+            guard let self, self.selectionGeneration == generation else { return }
+            self.finishSelecting(record, result)
+        }
+        connectTask = task
+        return task
+    }
+
+    private func finishSelecting(_ record: FolderRecord, _ result: Result<BookmarkResolver.Resolved, Error>) {
+        connectingSourceName = nil
+        isScanning = false
+
+        let resolved: BookmarkResolver.Resolved
+        switch result {
+        case .success(let value):
+            resolved = value
+        case .failure(let error):
+            let nsError = error as NSError
+            sourceLog.error("Source \(record.name, privacy: .public) not reachable: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) – \(nsError.localizedDescription, privacy: .public)")
+            unreachableFolderID = record.id
             return
         }
 
-        var isStale = false
-        do {
-            let url = try URL(
-                resolvingBookmarkData: record.bookmark_data,
-                options: .withSecurityScope,
-                relativeTo: nil,
-                bookmarkDataIsStale: &isStale
-            )
-            guard scopes.activate(url) else {
-                // TCC-Zugriff verloren (typisch nach App-Neuinstallation oder
-                // Signaturwechsel). Pfad und Bookmark sind formal intakt,
-                // aber das System verweigert den Scope. Eintrag behalten,
-                // damit der Nutzer ihn gezielt entfernen und neu hinzufügen
-                // kann.
-                scanTask?.cancel()
-                scanTask = nil
-                isScanning = false
-                scopes.deactivate()
-                selectedFolderID = id
-                tracks = []
-                folderURL = nil
-                fileURL = nil
-                playlistURL = nil
-                playlistRows = [:]
-                lastLibraryError = String(
-                    localized: "Access to ‘\(record.name)’ was lost. Remove the folder and add it again."
-                )
-                return
-            }
-
-            selectedFolderID = id
-            lastLibraryError = nil
-            switch record.kind {
-            case .folder:   scan(folder: url)
-            case .file:     scan(file: url)
-            case .playlist: loadPlaylist(id: id, url: url)
-            }
-
-            if isStale,
-               let refreshed = try? url.bookmarkData(
-                   options: .withSecurityScope,
-                   includingResourceValuesForKeys: nil,
-                   relativeTo: nil
-               ) {
-                var updated = record
-                updated.bookmark_data = refreshed
-                Task { [database] in
-                    try? await database.saveFolder(updated)
-                }
-            }
-        } catch {
-            // Bookmark komplett unleserlich → der Eintrag ist nicht mehr
-            // reparierbar. Eintrag entfernen, aber dem Nutzer zeigen warum.
+        guard scopes.activate(resolved.url) else {
+            // TCC-Zugriff verloren (typisch nach App-Neuinstallation oder
+            // Signaturwechsel). Pfad und Bookmark sind formal intakt, aber
+            // das System verweigert den Scope. Eintrag behalten, damit der
+            // Nutzer ihn gezielt entfernen und neu hinzufügen kann.
             lastLibraryError = String(
-                localized: "Removed ‘\(record.name)’: bookmark unreadable (\(error.localizedDescription))."
+                localized: "Access to ‘\(record.name)’ was lost. Remove the folder and add it again."
             )
-            try? await database.deleteFolder(id: id)
-            folders.removeAll { $0.id == id }
-            if selectedFolderID == id { selectedFolderID = nil; tracks = [] }
+            return
         }
+
+        switch record.kind {
+        case .folder:   scan(folder: resolved.url)
+        case .file:     scan(file: resolved.url)
+        case .playlist: loadPlaylist(id: record.id, url: resolved.url)
+        }
+
+        if let refreshed = resolved.refreshedBookmark {
+            var updated = record
+            updated.bookmark_data = refreshed
+            if let index = folders.firstIndex(where: { $0.id == record.id }) { folders[index] = updated }
+            Task { [database] in
+                try? await database.saveFolder(updated)
+            }
+        }
+    }
+
+    /// Verwirft ein noch laufendes Auflösen, weil jetzt etwas anderes geladen
+    /// wird. Jeder Weg, der eine Quelle anzeigt, ruft das zuerst auf.
+    private func supersedeSelection() {
+        selectionGeneration += 1
+        connectTask = nil
+        connectingSourceName = nil
+        unreachableFolderID = nil
     }
 
     /// Entfernt einen Ordner aus der Library. Datei-Inhalt bleibt
@@ -1189,6 +1231,7 @@ final class LibraryViewModel {
     /// `folderURL` bleibt bewusst `nil` — es benennt das Ziel für Ordner-
     /// Aktionen (Import-Drop, Play-Count-Reset), und die gibt es hier nicht.
     func scan(file: URL) {
+        supersedeSelection()
         scanTask?.cancel()
         cancelPendingWaveformPrefetches()
         folderURL = nil
@@ -1204,11 +1247,15 @@ final class LibraryViewModel {
                 tracks = [track]
                 prefetchWaveform(track)
             }
+            // Abgebrochen heisst: eine andere Quelle ist dran, und deren
+            // Ladeanzeige gehört nicht mehr diesem Scan.
+            guard !Task.isCancelled else { return }
             isScanning = false
         }
     }
 
     func scan(folder: URL) {
+        supersedeSelection()
         scanTask?.cancel()
         cancelPendingWaveformPrefetches()
         // `Track.id` wird beim Scan neu vergeben — die Selektion über IDs
@@ -1239,6 +1286,7 @@ final class LibraryViewModel {
                 // aus dem Cache statt synchron zu analysieren.
                 prefetchWaveform(track)
             }
+            guard !Task.isCancelled else { return }
             isScanning = false
             // Tracks während des Scans landen unsortiert am Ende — am Schluss
             // einmal in die aktuelle Sortierung bringen. Danach bleibt die

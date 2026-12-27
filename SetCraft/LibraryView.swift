@@ -69,6 +69,25 @@ struct LibraryView: View {
                     .overlay {
                         if library.isFiltering, library.visibleTracks.isEmpty, !library.tracks.isEmpty {
                             ContentUnavailableView.search(text: library.filterText)
+                        } else if let name = library.connectingSourceName {
+                            ContentUnavailableView {
+                                Label {
+                                    Text("Opening “\(name)”…")
+                                } icon: {
+                                    ProgressView()
+                                }
+                            } description: {
+                                Text("If a network drive does not respond, this can take a while. You can pick another source in the meantime.")
+                            }
+                        } else if let id = library.unreachableFolderID,
+                                  let source = library.folders.first(where: { $0.id == id }) {
+                            ContentUnavailableView {
+                                Label("Source not reachable", systemImage: "wifi.exclamationmark")
+                            } description: {
+                                Text("“\(source.name)” is not reachable right now. Check the network connection and try again.")
+                            } actions: {
+                                Button("Try again") { library.retryUnreachableSource() }
+                            }
                         } else if library.tracks.isEmpty, library.isScanning {
                             ContentUnavailableView {
                                 Label {
