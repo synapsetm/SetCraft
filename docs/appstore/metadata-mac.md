@@ -1,7 +1,7 @@
 # App Store – Texte für SetCraft DJ (macOS)
 
 Zum Kopieren nach App Store Connect, Plattform **macOS** der App «SetCraft
-DJ». Stand 2026-12-13: 1.7.2 (33) im Store. Die
+DJ». Stand 2026-12-27: 1.7.3 (34) im Store, 1.7.4 (35) eingereicht. Die
 Texte für iOS stehen in
 [`metadata.md`](metadata.md). Längen sind geprüft: Apple zählt Zeichen,
 Stichwörter höchstens 100 Zeichen, Kommas ohne Leerzeichen.
@@ -27,7 +27,7 @@ unten.
 | Support-URL | https://github.com/synapsetm/SetCraft/issues |
 | Marketing-URL | https://github.com/synapsetm/SetCraft |
 | Copyright | 2026 Beat Bühler |
-| Build | 1.7 (31) – nicht 30, dem fehlen Korrekturen und POPM; danach 1.7.1 (32), 1.7.2 (33) |
+| Build | 1.7 (31) – nicht 30, dem fehlen Korrekturen und POPM; danach 1.7.1 (32), 1.7.2 (33), 1.7.3 (34), 1.7.4 (35) |
 | Freigabe | automatisch nach der Prüfung (wie bei iOS) |
 
 ## Was in den Mac-Texten anders ist als bei iOS

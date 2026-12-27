@@ -40,6 +40,14 @@ Letzte Aktualisierung: 2026-12-27 (Mac 1.7.4 (35) und iOS 1.4.4 (48) zur Prüfun
   im Hintergrund, Rückfrage bei nicht erreichbarem Laufwerk, Discogs nur noch
   mit Token, mehr Dateinamen-Muster. Die Mac-App hat der Autor vor dem Release
   getestet; für iOS ist kein Gerätetest dokumentiert.
+- **Fix 2026-12-27 (in Mac 1.7.4 (35) und iOS 1.4.4 (48)):** Mac: Das Bookmark einer Quelle wurde auf dem MainActor
+  aufgelöst; bei ausgeschaltetem NAS stand die App beim Start still (Hang-Report:
+  47 s in `NetFSMountURLSync`), danach wurde die Quelle gelöscht. Jetzt löst
+  `BookmarkResolver` auf einer eigenen Queue auf. Volume da, Ordner weg →
+  Quelle wird mit Meldung entfernt. Volume weg oder unklar → Rückfrage im
+  Fenster («Try again» / «Remove source»). iOS macht seither dasselbe
+  (`LibraryStore.selectFolder`). Cloud-Ordner und auf iOS «Auf meinem iPhone»
+  werden nie automatisch entfernt, dort kommt immer die Rückfrage.
 - **Mac 1.7.3 (34) und iOS 1.4.3 (47) freigegeben und im App Store**
   (am 2026-12-19 per API eingereicht, Freigabe gemeldet 2026-12-19; Mac-Submission
   `3f1cb246-ae18-43b7-a22d-e9fb042ae6e2`, iOS `8d9f9f86-0cea-4590-9a74-1c136e3e8a32`).
@@ -54,8 +62,8 @@ Letzte Aktualisierung: 2026-12-27 (Mac 1.7.4 (35) und iOS 1.4.4 (48) zur Prüfun
     unterwegs nicht erreichbar), wurde beim Start still aus der Datenbank
     gelöscht. Jetzt bleibt sie ausgewählt, mit Leerzustand «Source not
     reachable» und «Try again»; der Fehler steht mit Domain und Code im Log
-    (`LibraryStore`). Entfernen nur noch von Hand (`736f68e`). Der Mac
-    fragt seit 2026-12-27 nach, wenn das Volume fehlt.
+    (`LibraryStore`). Entfernen nur noch von Hand (`736f68e`). Seit
+    2026-12-27 gilt auf beiden Plattformen die Unterscheidung oben.
   - Core: Hatte das System die Engine schon angehalten (Unterbrechung durch
     anderes Audio, Wechsel auf AirPlay/Bluetooth), lieferte
     `audiblePosition()` in `pause()` nil, und `seekFrame` blieb auf dem
@@ -492,7 +500,7 @@ Serialisierung, Active-Track-Guard).
   liest `X-Discogs-Ratelimit-Remaining` und folgt `Retry-After` bei 429.
   Der **User-Agent ist Pflicht** — generische Werte drosselt Discogs härter,
   ohne es in den Headern zu zeigen.
-- Antworten landen roh im SQLite-Cache (Migration `v6`, 30 Tage), damit ein
+- Antworten landen roh im SQLite-Cache (Migration `v6`, höchstens sechs Stunden), damit ein
   zweiter Lauf über denselben Ordner kein Budget kostet.
 - Gesucht wird über `track=` (plus `artist=`, wenn bekannt), nicht über die
   Freitextsuche `q=`: für „Higher Dimension" liefert `q=` 614 Treffer ohne die
@@ -1233,14 +1241,6 @@ Serialisierung, Active-Track-Guard).
   (`loadTrack`, Löschen) läuft auf dem Cooperative Pool und kann bei
   Netz-Quellen blockieren. Auf eine eigene Queue verlegen wie
   `folderScanQueue`. Eilt nicht, die UI ist nicht betroffen.
-- Mac, 2026-12-27 behoben: Das Bookmark einer Quelle wurde auf dem MainActor
-  aufgelöst; bei ausgeschaltetem NAS stand die App beim Start still (Hang-Report:
-  47 s in `NetFSMountURLSync`), danach wurde die Quelle gelöscht. Jetzt löst
-  `BookmarkResolver` auf einer eigenen Queue auf. Volume da, Ordner weg →
-  Quelle wird mit Meldung entfernt. Volume weg oder unklar → Rückfrage im
-  Fenster («Try again» / «Remove source»). iOS macht seither dasselbe
-  (`LibraryStore.selectFolder`). Cloud-Ordner und auf iOS «Auf meinem iPhone»
-  werden nie automatisch entfernt, dort kommt immer die Rückfrage.
 - Der Discogs-Token liegt seit 2026-10-10 im Keychain
   (`DiscogsTokenStore`, migriert den alten `UserDefaults`-Wert beim ersten Lesen).
 

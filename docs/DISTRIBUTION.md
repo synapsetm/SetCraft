@@ -529,7 +529,7 @@ Der schreibende Zugriff laeuft ueber `asc_api_patch` in `scripts/asc-auth.sh`
 - `CURRENT_PROJECT_VERSION` muss pro Upload eindeutig sein — Apple zählt
   auch abgelehnte Builds mit.
 
-### 8.3) App Store (iOS 1.4 Build 42: eingereicht 2026-11-28, 23:55, freigegeben 2026-11-30; 1.4.1 Build 43 eingereicht und freigegeben 2026-12-06; 1.4.2 Build 44 eingereicht 2026-12-12, freigegeben bis 2026-12-13)
+### 8.3) App Store (iOS 1.4 Build 42: eingereicht 2026-11-28, 23:55, freigegeben 2026-11-30; 1.4.1 Build 43 eingereicht und freigegeben 2026-12-06; 1.4.2 Build 44 eingereicht 2026-12-12, freigegeben bis 2026-12-13; 1.4.3 Build 47 eingereicht und freigegeben 2026-12-19; 1.4.4 Build 48 eingereicht 2026-12-27)
 
 Im Store: https://apps.apple.com/app/id6776962620 (Apple-ID 6776962620, ein Datensatz für iOS und macOS).
 
