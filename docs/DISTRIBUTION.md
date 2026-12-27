@@ -750,7 +750,7 @@ und Prüfer-Hinweise: `docs/appstore/metadata-mac.md`.
   erscheint er unter dem App-Namen). Wer nach `ch.buehler.beat.SetCraft.iOS`
   sucht, findet nichts und schliesst fälschlich, die App sei nie gelaufen.
 
-### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 Build 32 eingereicht und freigegeben 2026-12-06; 1.7.2 Build 33 eingereicht 2026-12-12, freigegeben bis 2026-12-13; 1.7.3 Build 34 eingereicht und freigegeben 2026-12-19)
+### 10.4) Stand (macOS 1.7 Build 31: eingereicht 2026-11-29, 10:33, freigegeben 2026-12-06; 1.7.1 Build 32 eingereicht und freigegeben 2026-12-06; 1.7.2 Build 33 eingereicht 2026-12-12, freigegeben bis 2026-12-13; 1.7.3 Build 34 eingereicht und freigegeben 2026-12-19; 1.7.4 Build 35 eingereicht 2026-12-27)
 
 Erledigt:
 
@@ -795,3 +795,9 @@ Erledigt:
   `3f1cb246-ae18-43b7-a22d-e9fb042ae6e2`), gleicher API-Ablauf. iOS 1.4.3 (47)
   zeitgleich eingereicht (Submission `8d9f9f86-0cea-4590-9a74-1c136e3e8a32`).
   **Beide freigegeben und im App Store** (gemeldet 2026-12-19).
+- **1.7.4 (35) am 2026-12-27 veröffentlicht:** DMG `v1.7.4-35` live,
+  Store-Build 35 eingereicht (Submission
+  `11bab526-57a3-474b-adcb-d3199bbf2878`), gleicher API-Ablauf, dazu
+  Beschreibung und Prüfhinweise um das nötige Discogs-Konto ergänzt.
+  iOS 1.4.4 (48) zeitgleich eingereicht (Submission
+  `f008ee10-5a79-4fcb-9091-7981e28d1439`). Freigabe ausstehend.

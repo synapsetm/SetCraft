@@ -4,7 +4,7 @@ Ergebnis-fokussierter Projektstand. Begleitend zu `CLAUDE.md` (Leitplanken)
 und `SPEC.md` (Spezifikation und Phasenplan). Die frühere sitzungsweise
 Chronologie ist bewusst entfernt — hier steht nur, was aktuell gilt.
 
-Letzte Aktualisierung: 2026-12-19 (Mac 1.7.3 (34) und iOS 1.4.3 (47) freigegeben und in beiden App Stores, DMG v1.7.3-34 live; davor 2026-12-16: eine statt zwei Fehlermeldungen, wenn sich eine Datei nicht öffnen lässt; davor iOS 1.4.3 (46) in TestFlight: nicht erreichbare Quelle bleibt erhalten, Weiterspielen nach Unterbrechung/Ausgabewechsel an der richtigen Stelle; davor 2026-12-13: iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
+Letzte Aktualisierung: 2026-12-27 (Mac 1.7.4 (35) und iOS 1.4.4 (48) zur Prüfung eingereicht, DMG v1.7.4-35 live; davor 2026-12-19: Mac 1.7.3 (34) und iOS 1.4.3 (47) freigegeben und in beiden App Stores, DMG v1.7.3-34 live; davor 2026-12-16: eine statt zwei Fehlermeldungen, wenn sich eine Datei nicht öffnen lässt; davor iOS 1.4.3 (46) in TestFlight: nicht erreichbare Quelle bleibt erhalten, Weiterspielen nach Unterbrechung/Ausgabewechsel an der richtigen Stelle; davor 2026-12-13: iOS 1.4.3 (45) mit Diagnose-Log in TestFlight, drei Code-Review-Fixes; davor Mac 1.7.2 (33) und iOS 1.4.2 (44) freigegeben und in beiden App Stores; davor 2026-12-12: DMG v1.7.2-33 live, beide Store-Builds eingereicht; davor 2026-12-06: Mac 1.7.1 (32): DMG live, «SetCraft DJ» macOS 1.7.1 (32) am 2026-12-06 freigegeben und im Mac App Store; iOS 1.4 (42) im App Store: https://apps.apple.com/app/id6776962620, iOS 1.4.1 (43) am 2026-12-06 freigegeben).
 
 ---
 
@@ -35,6 +35,11 @@ Letzte Aktualisierung: 2026-12-19 (Mac 1.7.3 (34) und iOS 1.4.3 (47) freigegeben
   nur noch zusammen:** `scripts/bump-mac-build.sh` setzt beide Targets,
   `scripts/release-mac.sh` veröffentlicht App Store und DMG mit derselben
   Nummer; die Einzelskripte brechen direkt aufgerufen ab.
+- **Mac 1.7.4 (35) und iOS 1.4.4 (48) am 2026-12-27 zur Prüfung eingereicht**,
+  DMG `v1.7.4-35` live, Sparkle-Feed aktualisiert. Enthalten: Quellen öffnen
+  im Hintergrund, Rückfrage bei nicht erreichbarem Laufwerk, Discogs nur noch
+  mit Token, mehr Dateinamen-Muster. Die Mac-App hat der Autor vor dem Release
+  getestet; für iOS ist kein Gerätetest dokumentiert.
 - **Mac 1.7.3 (34) und iOS 1.4.3 (47) freigegeben und im App Store**
   (am 2026-12-19 per API eingereicht, Freigabe gemeldet 2026-12-19; Mac-Submission
   `3f1cb246-ae18-43b7-a22d-e9fb042ae6e2`, iOS `8d9f9f86-0cea-4590-9a74-1c136e3e8a32`).
