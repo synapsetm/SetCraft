@@ -41,6 +41,12 @@ final class LibraryStore {
     /// „Try again" — Pull-to-Refresh gibt es ohne Liste nicht.
     var unreachableFolderID: String?
 
+    /// Name der Quelle, deren Zugriff gerade aufgelöst wird.
+    private(set) var connectingSourceName: String?
+    /// Zählt die Quellenwechsel, damit ein spätes Ergebnis einer verlassenen
+    /// Quelle verworfen wird.
+    private var selectionGeneration = 0
+
     /// Tracks, deren BPM-/Key-Analyse gerade läuft. Wird von der
     /// `TrackRowView` gelesen, um statt der BPM einen Spinner zu zeigen.
     var analyzing: Set<UUID> = []
@@ -274,7 +280,8 @@ final class LibraryStore {
     /// auf 0. Aus dem ContentView-Source-Menü mit Bestätigungsdialog
     /// aufgerufen.
     func resetPlayCountsInCurrentFolder() async {
-        guard let folderURL = selectedFolderURL else { return }
+        // Während des Verbindens gehört `activeURL` noch zur vorigen Quelle.
+        guard connectingSourceName == nil, let folderURL = selectedFolderURL else { return }
         try? await database.resetPlayCounts(inFolder: folderURL)
         for idx in tracks.indices {
             tracks[idx].playCount = 0
@@ -346,75 +353,88 @@ final class LibraryStore {
         await scanTask?.value
     }
 
-    /// Wechselt die aktive Quelle. Resolved das Bookmark, öffnet den Security-
-    /// Scope, startet den Scan. Stale-Bookmarks werden refresht.
+    /// Wechselt die aktive Quelle und wartet, bis ihr Zugriff steht oder
+    /// gescheitert ist. Den Scan wartet es nicht ab.
     ///
-    /// Lässt sich das Bookmark nicht auflösen, bleibt die Quelle erhalten:
-    /// Eine NAS-Quelle ist unterwegs (Mobilfunk) schlicht nicht erreichbar,
-    /// und der Resolve über den FileProvider scheitert dann. Früher löschte
-    /// dieser Pfad den Eintrag still — die Quelle war nach einem Start ohne
-    /// Netz weg. Jetzt bleibt sie ausgewählt, mit Meldung; „Try again"
-    /// oder der nächste Start versucht es erneut. Entfernen nur über
-    /// `removeFolder`.
+    /// Das Bookmark löst `BookmarkResolver` im Hintergrund auf: Der Resolve
+    /// geht über den FileProvider und kann bei einem NAS, das nicht antwortet,
+    /// lange blockieren — auf dem MainActor stünde die App so lange still.
+    ///
+    /// Lässt es sich nicht auflösen, gibt es zwei Fälle wie auf dem Mac: Ist
+    /// das Volume nachweislich da und nur der Ordner weg, wird die Quelle
+    /// entfernt. Sonst (NAS unterwegs nicht erreichbar, oder unklar) bleibt sie
+    /// ausgewählt, und der Nutzer entscheidet: erneut versuchen oder entfernen.
     func selectFolder(id: String?) async {
+        selectionGeneration += 1
+        let generation = selectionGeneration
+        scanTask?.cancel()
+        scanTask = nil
+        isScanning = false
+        connectingSourceName = nil
+        unreachableFolderID = nil
+        tracks = []
+
         guard let id, let record = folders.first(where: { $0.id == id }) else {
-            scanTask?.cancel()
-            scanTask = nil
-            isScanning = false
             scopes.deactivate()
             selectedFolderID = nil
-            unreachableFolderID = nil
-            tracks = []
             return
         }
+        // Der Scope der bisherigen Quelle bleibt offen, bis die neue steht oder
+        // gescheitert ist: ein Tag-Write während des Verbindens braucht ihn.
+        selectedFolderID = id
+        lastError = nil
+        connectingSourceName = record.name
+        isScanning = true
 
-        var isStale = false
+        let result: Result<BookmarkResolver.Resolved, Error>
         do {
-            let url = try URL(
-                resolvingBookmarkData: record.bookmark_data,
-                options: [],
-                relativeTo: nil,
-                bookmarkDataIsStale: &isStale
-            )
-            guard scopes.activate(url) else {
-                lastError = String(localized: "Source cannot be opened.")
+            result = .success(try await BookmarkResolver.resolve(record.bookmark_data))
+        } catch {
+            result = .failure(error)
+        }
+        // Inzwischen wurde eine andere Quelle gewählt.
+        guard selectionGeneration == generation else { return }
+        connectingSourceName = nil
+        isScanning = false
+
+        switch result {
+        case .success(let resolved):
+            guard scopes.activate(resolved.url) else {
+                Self.log.error("Quelle \(record.name, privacy: .public): Zugriff verweigert")
+                scopes.deactivate()
+                unreachableFolderID = id
                 return
             }
+            scan(folder: resolved.url)
 
-            selectedFolderID = id
-            unreachableFolderID = nil
-            tracks = []
-            lastError = nil
-            scan(folder: url)
-
-            if isStale,
-               let refreshed = try? url.bookmarkData(
-                   options: [],
-                   includingResourceValuesForKeys: nil,
-                   relativeTo: nil
-               ) {
+            if let refreshed = resolved.refreshedBookmark {
                 var updated = record
                 updated.bookmark_data = refreshed
-                try? await database.saveFolder(updated)
                 if let index = folders.firstIndex(where: { $0.id == id }) {
                     folders[index] = updated
                 }
+                try? await database.saveFolder(updated)
             }
-        } catch {
-            let nsError = error as NSError
+
+        case .failure(BookmarkResolver.Failure.targetGone):
+            Self.log.notice("Quelle \(record.name, privacy: .public) existiert nicht mehr, entfernt")
+            scopes.deactivate()
+            folders.removeAll { $0.id == id }
+            selectedFolderID = nil
+            lastError = String(
+                localized: "‘\(record.name)’ no longer exists and was removed from the sources."
+            )
+            try? await database.deleteFolder(id: id)
+
+        case .failure(let failure):
+            var cause = failure
+            if case BookmarkResolver.Failure.unreachable(let underlying) = failure { cause = underlying }
+            let nsError = cause as NSError
             Self.log.error(
                 "Bookmark für Quelle \(record.name, privacy: .public) nicht auflösbar: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) – \(nsError.localizedDescription, privacy: .public)"
             )
-            scanTask?.cancel()
-            scanTask = nil
-            isScanning = false
             scopes.deactivate()
-            selectedFolderID = id
             unreachableFolderID = id
-            tracks = []
-            lastError = String(
-                localized: "“\(record.name)” is not reachable right now. Check the network connection and try again."
-            )
         }
     }
 
@@ -662,6 +682,9 @@ final class LibraryStore {
                 }
                 self?.tracks.append(track)
             }
+            // Abgebrochen heisst: eine andere Quelle ist dran, und deren
+            // Ladeanzeige gehört nicht mehr diesem Scan.
+            guard !Task.isCancelled else { return }
             self?.isScanning = false
             // Tracks während des Scans landen unsortiert am Ende — am Schluss
             // einmal in die aktuelle Sortierung bringen. Danach bleibt die

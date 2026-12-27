@@ -79,12 +79,21 @@ public enum BookmarkResolver {
               let path = stored.path, let volume = stored.volume,
               let live = try? URL(fileURLWithPath: volume.path, isDirectory: true)
                 .resourceValues(forKeys: [.volumeUUIDStringKey, .volumeCreationDateKey]),
-              isSameVolume(stored, live) else { return false }
+              isSameVolume(stored, live), !isCloudPath(path) else { return false }
 
         // Ein NAS kann weg und trotzdem noch gemountet sein. Dann kommt hier
         // ein Verbindungsfehler statt ENOENT.
         var info = stat()
         return lstat(path, &info) != 0 && errno == ENOENT
+    }
+
+    /// Ordner von Cloud-Anbietern liegen auf dem lokalen Volume. Ist das Konto
+    /// abgemeldet, fehlen sie dort genauso wie nach dem Löschen — also nie
+    /// als weg werten. Auf iOS trifft das auch «Auf meinem iPhone», das sich
+    /// am Pfad nicht von einem Anbieter unterscheiden lässt.
+    static func isCloudPath(_ path: String) -> Bool {
+        ["/Library/CloudStorage/", "/Mobile Documents/", "/File Provider Storage/"]
+            .contains { (path + "/").contains($0) }
     }
 
     /// SMB-Freigaben haben oft keine UUID; dann entscheidet das

@@ -1233,8 +1233,9 @@ Serialisierung, Active-Track-Guard).
   47 s in `NetFSMountURLSync`), danach wurde die Quelle gelöscht. Jetzt löst
   `BookmarkResolver` auf einer eigenen Queue auf. Volume da, Ordner weg →
   Quelle wird mit Meldung entfernt. Volume weg oder unklar → Rückfrage im
-  Fenster («Try again» / «Remove source»). Offen: iOS (`LibraryStore.selectFolder`)
-  löst noch auf dem MainActor auf.
+  Fenster («Try again» / «Remove source»). iOS macht seither dasselbe
+  (`LibraryStore.selectFolder`). Cloud-Ordner und auf iOS «Auf meinem iPhone»
+  werden nie automatisch entfernt, dort kommt immer die Rückfrage.
 - Der Discogs-Token liegt seit 2026-10-10 im Keychain
   (`DiscogsTokenStore`, migriert den alten `UserDefaults`-Wert beim ersten Lesen).
 

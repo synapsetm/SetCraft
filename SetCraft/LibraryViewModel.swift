@@ -1085,7 +1085,7 @@ final class LibraryViewModel {
         beginSelecting(id: unreachableFolderID, allowUI: true)
     }
 
-    /// Schaltet sofort um: alter Scope wird freigegeben, die Liste geleert.
+    /// Schaltet sofort um und leert die Liste.
     /// Das Bookmark der neuen Quelle löst `BookmarkResolver` im Hintergrund
     /// auf, dann wird gescannt. Früher lief das auf dem MainActor, und die App
     /// stand still, solange macOS ein ausgeschaltetes NAS zu verbinden
@@ -1102,7 +1102,6 @@ final class LibraryViewModel {
         scanTask = nil
         cancelPendingWaveformPrefetches()
         isScanning = false
-        scopes.deactivate()
         tracks = []
         folderURL = nil
         fileURL = nil
@@ -1110,7 +1109,10 @@ final class LibraryViewModel {
         playlistRows = [:]
         lastLibraryError = nil
 
+        // Der Scope der bisherigen Quelle bleibt offen, bis die neue steht
+        // oder gescheitert ist: ein Tag-Write während des Verbindens braucht ihn.
         guard let id, let record = folders.first(where: { $0.id == id }) else {
+            scopes.deactivate()
             selectedFolderID = nil
             return nil
         }
@@ -1144,6 +1146,7 @@ final class LibraryViewModel {
         case .failure(BookmarkResolver.Failure.targetGone):
             // Das Volume ist da, der Ordner nicht mehr: Eintrag entfernen und
             // sagen, warum. Dateien werden dabei nie angefasst.
+            scopes.deactivate()
             sourceLog.notice("Source \(record.name, privacy: .public) no longer exists, removed")
             folders.removeAll { $0.id == record.id }
             selectedFolderID = nil
@@ -1158,6 +1161,7 @@ final class LibraryViewModel {
             var cause = failure
             if case BookmarkResolver.Failure.unreachable(let underlying) = failure { cause = underlying }
             let nsError = cause as NSError
+            scopes.deactivate()
             sourceLog.error("Source \(record.name, privacy: .public) not reachable: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) – \(nsError.localizedDescription, privacy: .public)")
             unreachableFolderID = record.id
             return
@@ -1168,6 +1172,7 @@ final class LibraryViewModel {
             // Signaturwechsel). Pfad und Bookmark sind formal intakt, aber
             // das System verweigert den Scope. Eintrag behalten, damit der
             // Nutzer ihn gezielt entfernen und neu hinzufügen kann.
+            scopes.deactivate()
             lastLibraryError = String(
                 localized: "Access to ‘\(record.name)’ was lost. Remove the folder and add it again."
             )

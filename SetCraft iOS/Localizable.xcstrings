@@ -1364,12 +1364,52 @@
         }
       }
     },
-    "Source cannot be opened." : {
+    "If a network drive does not respond, this can take a while. You can pick another source in the meantime." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelle kann nicht geöffnet werden."
+            "value" : "Wenn ein Netzlaufwerk nicht antwortet, kann das eine Weile dauern. Du kannst inzwischen eine andere Quelle wählen."
+          }
+        }
+      }
+    },
+    "Opening “%@”…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird geöffnet…"
+          }
+        }
+      }
+    },
+    "Remove source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle entfernen"
+          }
+        }
+      }
+    },
+    "“%@” is not reachable right now. Try again once the drive is connected, or remove the source. Your files are not touched." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist gerade nicht erreichbar. Versuche es erneut, sobald das Laufwerk verbunden ist, oder entferne die Quelle. Deine Dateien bleiben unberührt."
+          }
+        }
+      }
+    },
+    "‘%@’ no longer exists and was removed from the sources." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ gibt es nicht mehr und wurde aus den Quellen entfernt."
           }
         }
       }
@@ -1586,16 +1626,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“ ist ein DJ-Mix — trotzdem analysieren?"
-          }
-        }
-      }
-    },
-    "“%@” is not reachable right now. Check the network connection and try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ ist gerade nicht erreichbar. Prüfe die Netzwerkverbindung und versuche es erneut."
           }
         }
       }

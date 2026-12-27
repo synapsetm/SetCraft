@@ -251,16 +251,29 @@ private struct LibraryScreen: View {
 
     @ViewBuilder
     private func trackList(for folder: FolderRecord) -> some View {
-        if libraryStore.unreachableFolderID == folder.id {
-            // NAS ohne Netz: Quelle bleibt erhalten, statt still gelöscht zu
-            // werden (siehe `LibraryStore.selectFolder`).
+        if let name = libraryStore.connectingSourceName {
+            ContentUnavailableView {
+                Label {
+                    Text("Opening “\(name)”…")
+                } icon: {
+                    ProgressView()
+                }
+            } description: {
+                Text("If a network drive does not respond, this can take a while. You can pick another source in the meantime.")
+            }
+        } else if libraryStore.unreachableFolderID == folder.id {
+            // NAS ohne Netz: Quelle bleibt erhalten, der Nutzer entscheidet
+            // (siehe `LibraryStore.selectFolder`).
             ContentUnavailableView {
                 Label("Source not reachable", systemImage: "wifi.exclamationmark")
             } description: {
-                Text(libraryStore.lastError ?? "")
+                Text("“\(folder.name)” is not reachable right now. Try again once the drive is connected, or remove the source. Your files are not touched.")
             } actions: {
                 Button("Try again") {
                     Task { await libraryStore.refresh() }
+                }
+                Button("Remove source", role: .destructive) {
+                    Task { await libraryStore.removeFolder(id: folder.id) }
                 }
             }
         } else if libraryStore.tracks.isEmpty && libraryStore.isScanning {

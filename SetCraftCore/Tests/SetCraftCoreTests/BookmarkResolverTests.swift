@@ -28,6 +28,13 @@ final class BookmarkResolverTests: XCTestCase {
         } catch { XCTFail("targetGone erwartet, nicht \(error)") }
     }
 
+    func test_cloudFolders_areNeverTreatedAsGone() {
+        XCTAssertTrue(BookmarkResolver.isCloudPath("/Users/x/Library/CloudStorage/Dropbox/Musik"))
+        XCTAssertTrue(BookmarkResolver.isCloudPath("/Users/x/Library/Mobile Documents/com~apple~CloudDocs/Musik"))
+        XCTAssertTrue(BookmarkResolver.isCloudPath("/private/var/mobile/Containers/Shared/AppGroup/A/File Provider Storage"))
+        XCTAssertFalse(BookmarkResolver.isCloudPath("/Volumes/share/Musik"))
+    }
+
     /// Ohne Beleg nie „weg" — sonst würde die Quelle gelöscht.
     func test_unreadableBookmark_isOnlyUnreachable() async {
         do {
